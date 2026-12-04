@@ -392,3 +392,46 @@ No guarantees are made regarding performance, reliability, manufacturability, co
 ---
 
 **OMA — Exploring the future of optical-first motherboard communication.**
+
+## Working research foundation and interactive workbench
+
+The original project description above is preserved. The implementation below
+adds an analytical software foundation; it does not validate physical hardware.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/oma validate scenarios
+.venv/bin/oma run scenarios/short-optical.yaml --output results --plots
+.venv/bin/oma benchmark scenarios --output results
+.venv/bin/pytest -q
+```
+
+Requires Python 3.12+. The installable `oma-sim` package is under `src/oma`;
+configurations are under `scenarios`, tests under `tests`, and local generated
+results under ignored `results/`. CSV/JSON reports and six figure types are
+reproducible from the example scenarios. Every example numeric input is explicitly
+hypothetical. The CLI prints raw/useful bandwidth and modeled power. JSON includes
+all assumptions, propagation/packet latency, loss, availability and energy metrics.
+See [model equations](docs/research/models.md), [assumptions](docs/research/assumptions.md),
+[limitations](docs/research/limitations.md), and [next milestones](docs/roadmap.md).
+The roadmap checkboxes above remain the original conceptual plan, not a hardware
+completion claim; current software capabilities are listed in
+[system requirements](docs/specifications/system-requirements.md).
+
+The interactive model is local in [`visualization/`](visualization/README.md):
+
+```bash
+cd visualization
+npm ci
+npm run dev
+```
+
+It provides original 3D motherboard geometry, optical routes, route-following
+logical pulses, inspection, layer toggles/exploded view, electrical comparison,
+validated simulator JSON import and PNG/GLB/configuration exports. No performance
+values are displayed until matching simulation data is loaded. See the
+[3D architecture specification](docs/architecture/3d-architecture.md).
+
+All Rights Reserved notices remain in force. CI checks software only and does
+not publish releases, models, documentation or deployment artifacts.

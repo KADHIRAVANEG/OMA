@@ -1,0 +1,49 @@
+schema_version: 1
+name: short-electrical
+provenance:
+  classification: hypothetical_exploration
+  rationale: All numeric parameters, topology and traffic values in this file are
+    hypothetical exploration values, not measurements. Zero means explicitly omitted
+    or inapplicable. No device calibration.
+links:
+  cpu-gpu:
+    source: cpu
+    destination: gpu
+    parameters:
+      kind: electrical
+      length_m: 0.15
+      rate_bps: 25000000000.0
+      channels: 1
+      group_index: 1.8
+      attenuation_db_per_m: 12.0
+      frequency_hz: 12500000000.0
+      reference_frequency_hz: 12500000000.0
+      attenuation_exponent: 0.5
+      coupling_loss_db: 0.0
+      fixed_loss_db: 1.0
+      loss_budget_db: 15.0
+      tx_latency_s: 1.0e-09
+      rx_latency_s: 1.0e-09
+      equalization_latency_s: 2.0e-09
+      switching_latency_s: 0.0
+      protocol_efficiency: 0.94
+      si_efficiency: 0.95
+      active_power_w: 0.8
+      idle_power_w: 0.2
+      laser_power_w: 0.0
+      equalization_power_w: 0.15
+      utilization: 0.7
+      ber: 1.0e-12
+      availability: 0.999
+      packet_bits: 12000
+      retry_overhead_s: 5.0e-08
+      failed: false
+topology:
+  kind: point_to_point
+  endpoints: 2
+  link_id: cpu-gpu
+  flows:
+  - source: n0
+    target: n1
+    demand_bps: 10000000000.0
+  failed_edges: []

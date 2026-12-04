@@ -1,0 +1,61 @@
+# Analytical model definitions
+
+Python 3.12+. Internally: meters, seconds, bits/s, watts, joules; loss in power dB.
+`channels` counts lanes for electrical links and WDM wavelengths for optical links.
+`rate_bps` is encoded bits/s/channel; symbol rate needs modulation-format information
+not currently modeled. No hidden parameter defaults exist in `Link`.
+
+For length L and group index n, propagation delay = L n / c with exact vacuum
+c = 299792458 m/s. Both media use configurable n (electrical effective group index
+approximates trace velocity). Unit helpers convert seconds to ns and dB power loss
+to ratio 10^(−loss/10).
+
+Electrical loss = fixed + coupling + L α_ref (f/f_ref)^exponent.
+The power law is a user-supplied surrogate, not an electromagnetic model. Optical
+loss = fixed + coupling + L α; coupling is total end-to-end coupling loss, not
+per connector. Optical launch/receiver limits are summarized by `loss_budget_db`.
+Above the budget the link is unavailable. Loss does not otherwise predict BER.
+
+Raw bandwidth R = channels × rate. Service bit rate S = R × si_efficiency.
+Signal-integrity penalty is a configurable effective service-rate reduction,
+not a prediction derived from electrical loss. Use optical SI efficiency 1 unless
+an explicit implementation penalty is intended. WDM multiplies raw capacity; it
+does not remove power, coupling, arbitration or switching costs.
+
+For packet wire length N bits and bit error probability b, packet success
+q = (1−b)^N, computed stably with log1p. Unlimited idealized retries and failed
+attempt overhead h give retry stall factor k = 1/[1+(1−q)hS/N].
+Transmitted wire attempts per second T = S × utilization × effective availability × k.
+Useful delivered payload U = T × protocol_efficiency × q.
+Availability is externally specified, then gated by loss budget and `failed`.
+
+Expected successful packet latency conditional on operation is
+[N/S + propagation + TX + RX + equalization + configured link switching +
+(1−q)h]/q. This includes packet serialization and repeat attempts; it is not
+first-bit propagation latency. No queuing or unavailable-period delay is inferred.
+The throughput model permits pipelining, so it is not inverse packet latency.
+
+Power P = idle + utilization(active−idle) + laser + equalization power.
+Active/idle excludes the separately accounted laser and equalizer. Power is the
+whole modeled link (both endpoint electronics). It remains provisioned during
+outages; laser stays on at zero utilization. Converter/controller/tuning power
+must be included in active and idle parameters by the scenario author.
+Energy/wire bit = P/T; energy/useful bit = P/U. Zero denominators produce null,
+never zero energy. Latency is null for unavailable or zero-success/service links.
+
+Graph analysis routes deterministic shortest-hop paths. Each undirected edge has
+the representative link capacity; shared topology additionally constrains the
+whole medium. All connected demands scale uniformly by the worst overload.
+This is a feasible fluid allocation, not fair scheduling or a packet simulation.
+Uncongested path latency sums serialization and propagation per hop plus an
+explicit intermediate-node switching delay. Failures remove edges before routing.
+A mixed scenario evaluates both technologies independently; its graph is an
+optical shared-fabric abstraction, not a heterogeneous hardware simulation.
+
+Distance sweeps cover 0–1 m in 0.01 m steps with other values fixed. Reliability
+sweeps cover 25 logarithmically spaced BER values from 1e-15 to 1e-3, retaining
+availability, packet length and other parameters. Both are exported to CSV. Break-even
+reports the first sampled point with lower optical energy/useful bit and no lower
+useful throughput; it is not an interpolated crossover or a cost/manufacturing
+feasibility threshold. Raw example charts compare configured operating points;
+only break-even normalizes raw bandwidth and traffic/reliability conditions.

@@ -1,0 +1,18 @@
+# Prior art and evidence boundaries
+
+This milestone implements generic propagation, power-loss budgeting, WDM capacity
+accounting and graph models. It does not establish architectural novelty.
+Optical transport, electro-optical conversion, WDM and conventional PCB electrical
+routing are established technology categories; their board-level realization and
+processor integration in OMA are proposed and unverified.
+
+No academic citation or DOI is invented. The bibliography contains explicit
+reference TODOs pending primary-source verification. Do not use these placeholders
+as evidence for numerical inputs or comparative claims. A follow-up review must
+record publication, authors, date, persistent link, accessed date, relevant page,
+measured conditions and permission status. Compare board-level optical interconnects,
+co-packaged optics and optical I/O without claiming all are interchangeable.
+
+User-supplied visual references guided only general spatial presentation. They
+are not copied into repository assets, used as CAD sources or treated as hardware
+validation. Their authorship and reuse permissions are not established here.

@@ -1,0 +1,38 @@
+{
+  "planning": "deep",
+  "context_depth": "dependency",
+  "verification_depth": "impact",
+  "delegation": "none",
+  "reason_codes": [
+    "new-architecture",
+    "multiple-files"
+  ],
+  "scope": "Add initial research and Python simulation foundation; preserve README and rights; no publication or physical designs",
+  "sequence": [
+    "Architecture and assumptions",
+    "Link and reliability equations",
+    "Scenarios and comparisons",
+    "CLI, exports and figures",
+    "Tests and CI",
+    "Documentation and verification"
+  ],
+  "acceptance": [
+    "Editable and wheel installation",
+    "Six scenarios validate and run",
+    "Analytical unit tests pass",
+    "CLI creates CSV JSON and six figure types",
+    "Lint, types, package build pass"
+  ],
+  "phase2": {
+    "scope": "Local-only React/TypeScript 3D architecture viewer in visualization/",
+    "design": "Graphite workbench, original PCB geometry, shared route curves, layered explorer and inspector",
+    "acceptance": [
+      "Interactive WebGL scene and original components",
+      "Route geometry shared with pulse animation",
+      "Layer toggles and exploded/comparison modes",
+      "Validated Python schema-1 import",
+      "PNG high-resolution GLB and configuration exports",
+      "Types, lint, unit tests and browser tests"
+    ]
+  }
+}

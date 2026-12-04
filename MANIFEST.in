@@ -1,0 +1,7 @@
+include LICENSE NOTICE.md README.md
+recursive-include scenarios *.yaml
+recursive-include tests *.py
+recursive-include docs *.md *.json
+recursive-include references *.md
+recursive-include hardware *.md
+recursive-include benchmarks *.md

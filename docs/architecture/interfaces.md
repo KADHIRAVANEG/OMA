@@ -1,0 +1,20 @@
+# Logical interfaces
+
+No pinouts, PCB artwork, standard connector definitions or commercial compliance
+claims are supplied. All interfaces below are proposed responsibility contracts.
+
+| Boundary | Request/input | Response/output | Open questions |
+|---|---|---|---|
+| Endpoint ↔ PAL | Payload, ordering and destination | Payload, completion/error | Endpoint access, protocol timing and coherency |
+| PAL ↔ EOI | Framed bits, enable | Recovered bits, counters | Clocking, framing, FEC and flow control |
+| EOI ↔ PRL | Optical launch, coupling | Received optical power | Sensitivity, wavelength, polarization, loss |
+| OLM ↔ EOI/OCF | State query, allocation | Health and channel status | Failure detection and recovery time |
+| HECL ↔ all | Power, boot, reset, management | Ready/fault | Rail sequencing, control availability |
+
+Simulation interchange schema 1: a scenario name, provenance, link records and
+logical topology report. Each link has `id`, `source`, `destination`, `link_type`,
+`distance_m`, `validation_status: simulated_unvalidated`, parameters, and all
+metrics named in [models](../research/models.md). Unavailable latency or energy
+is JSON `null`; NaN and infinity are prohibited in exported files.
+The visualization validates these records locally. No performance is inferred
+from mesh dimensions. Link IDs must match the scene and technology mode.

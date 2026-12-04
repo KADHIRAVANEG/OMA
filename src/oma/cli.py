@@ -1,0 +1,104 @@
+"""Command line research runner. All files stay local."""
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from oma.analysis import break_even, distance_sweep, reliability_sweep, run
+from oma.config import load
+from oma.plots import generate
+
+
+def export(results: list[dict[str, Any]], output: Path) -> None:
+    """Export strict JSON (null for unavailable energy/latency) and flattened CSV."""
+    output.mkdir(parents=True, exist_ok=True)
+    for result in results:
+        (output / f"{result['scenario']}.json").write_text(
+            json.dumps(result, indent=2, allow_nan=False) + "\n"
+        )
+    rows = [
+        {"scenario": result["scenario"], **link} for result in results for link in result["links"]
+    ]
+    pd.json_normalize(rows).to_csv(output / "links.csv", index=False)
+    print(
+        pd.DataFrame(rows)[
+            ["scenario", "id", "raw_bandwidth_bps", "useful_throughput_bps", "total_power_w"]
+        ].to_string(index=False)
+    )
+    print("Analytical simulation only; all example parameters are hypothetical.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    validate = sub.add_parser("validate", help="Validate all YAML scenarios")
+    validate.add_argument("directory", type=Path)
+    single = sub.add_parser("run", help="Run one scenario")
+    single.add_argument("scenario", type=Path)
+    single.add_argument("--output", type=Path, default=Path("results"))
+    single.add_argument("--plots", action="store_true")
+    benchmark = sub.add_parser("benchmark", help="Run scenarios, sweeps, break-even and figures")
+    benchmark.add_argument("directory", type=Path)
+    benchmark.add_argument("--output", type=Path, default=Path("results"))
+    args = parser.parse_args()
+    try:
+        paths = [args.scenario] if args.command == "run" else sorted(args.directory.glob("*.yaml"))
+        if not paths:
+            raise ValueError("No YAML scenarios found")
+        scenarios = [load(path) for path in paths]
+        # Validate routing and failed-edge definitions, too.
+        results = [run(scenario) for scenario in scenarios]
+        if len({s.name for s in scenarios}) != len(scenarios):
+            raise ValueError("Scenario names must be unique")
+        if args.command == "validate":
+            print(f"Validated {len(scenarios)} scenarios")
+            return
+        export(results, args.output)
+        if args.command == "benchmark" or args.plots:
+            generate(scenarios, results, args.output / "plots")
+        if args.command == "benchmark":
+            electrical = next(
+                (
+                    link
+                    for scenario in scenarios
+                    for link in scenario.links.values()
+                    if link.kind == "electrical"
+                ),
+                None,
+            )
+            optical = next(
+                (
+                    link
+                    for scenario in scenarios
+                    for link in scenario.links.values()
+                    if link.kind == "optical"
+                ),
+                None,
+            )
+            if electrical and optical:
+                (args.output / "break-even.json").write_text(
+                    json.dumps(break_even(electrical, optical), indent=2, allow_nan=False) + "\n"
+                )
+            sweeps = [
+                {"scenario": s.name, "id": key, **row}
+                for s in scenarios
+                for key, link in s.links.items()
+                for row in distance_sweep(link)
+            ]
+            pd.DataFrame(sweeps).to_csv(args.output / "distance-sweep.csv", index=False)
+            reliability = [
+                {"scenario": scenario.name, "id": key, **row}
+                for scenario in scenarios
+                for key, link in scenario.links.items()
+                for row in reliability_sweep(link)
+            ]
+            pd.DataFrame(reliability).to_csv(args.output / "reliability-sweep.csv", index=False)
+    except (ValueError, OSError) as error:
+        parser.exit(2, f"oma: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

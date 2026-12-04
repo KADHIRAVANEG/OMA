@@ -1,0 +1,45 @@
+name: Research foundation checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e '.[dev]'
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+      - run: pytest -q
+      - run: oma validate scenarios
+      - run: oma benchmark scenarios --output results
+      - run: python -m build
+  visualization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: visualization/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      - run: oma run scenarios/short-optical.yaml --output results
+      - run: npm ci
+        working-directory: visualization
+      - run: npm run typecheck && npm run lint && npm run format:check && npm test && npm run build
+        working-directory: visualization
+      - run: npx playwright install --with-deps chromium
+        working-directory: visualization
+      - run: npm run test:browser
+        working-directory: visualization
