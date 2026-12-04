@@ -22,7 +22,9 @@ function Metric({
     </div>
   );
 }
-export function ComponentInspector() {
+export function ComponentInspector({
+  metricsOnly = false,
+}: { metricsOnly?: boolean } = {}) {
   const selected = useArchitecture((s) => s.selected),
     select = useArchitecture((s) => s.select);
   const simulation = useArchitecture((s) => s.simulation),
@@ -40,7 +42,7 @@ export function ComponentInspector() {
   return (
     <section className="inspector">
       <div className="section-title">
-        <h2>Architecture inspector</h2>
+        <h2>{metricsOnly ? "Pathway results" : "Architecture inspector"}</h2>
         <span className="crosshair">⌖</span>
       </div>
       {component || link ? (
@@ -57,34 +59,40 @@ export function ComponentInspector() {
             </div>
           </div>
           <span className="status-tag">Conceptual · unvalidated</span>
-          <dl className="detail-list">
-            <dt>Architectural role</dt>
-            <dd>
-              {component?.role ??
-                "Proposed routed optical payload connection with electrical adaptation at each end."}
-            </dd>
-            <dt>Proposed interfaces</dt>
-            <dd>
-              {component?.interfaces.join("; ") ??
-                "EOI coupling → waveguide → EOI coupling."}
-            </dd>
-            <dt>Data flow</dt>
-            <dd>
-              {component?.direction ??
-                `${link?.source} → ${link?.destination}; animation shows this direction.`}
-            </dd>
-            <dt>Assumptions</dt>
-            <dd>
-              {component?.assumptions ??
-                "Geometry is illustrative; display width and colors do not represent optical mode dimensions or wavelengths."}
-            </dd>
-            <dt>Engineering limitations</dt>
-            <dd>
-              {component?.limitations ??
-                "Bends, crossings, coupling, thermal drift and optical budgets require physical verification."}
-            </dd>
-          </dl>
-          {related.length > 0 && (
+          {!metricsOnly && (
+            <>
+              <p className="component-role">
+                {component?.role ??
+                  "Proposed routed optical payload connection with electrical adaptation at each end."}
+              </p>
+              <details className="engineering-details">
+                <summary>Interfaces & engineering notes</summary>{" "}
+                <dl className="detail-list">
+                  <dt>Proposed interfaces</dt>
+                  <dd>
+                    {component?.interfaces.join("; ") ??
+                      "EOI coupling → waveguide → EOI coupling."}
+                  </dd>
+                  <dt>Data flow</dt>
+                  <dd>
+                    {component?.direction ??
+                      `${link?.source} → ${link?.destination}; animation shows this direction.`}
+                  </dd>
+                  <dt>Assumptions</dt>
+                  <dd>
+                    {component?.assumptions ??
+                      "Geometry is illustrative; display width and colors do not represent optical mode dimensions or wavelengths."}
+                  </dd>
+                  <dt>Engineering limitations</dt>
+                  <dd>
+                    {component?.limitations ??
+                      "Bends, crossings, coupling, thermal drift and optical budgets require physical verification."}
+                  </dd>
+                </dl>
+              </details>
+            </>
+          )}
+          {!metricsOnly && related.length > 0 && (
             <div className="related-links">
               <h4>Connected pathways</h4>
               {related.map((l) => (

@@ -77,3 +77,31 @@ deployment, remote upload or repository visibility change was performed.
 See [limitations](research/limitations.md) and [next research milestones](roadmap.md).
 
 VERDICT: PASS
+
+## Section layout revision
+
+The simultaneous sidebars were replaced with six task sections and a single
+contextual panel. Browser coverage additionally checks default Overview, absence
+of unrelated controls, visibility/animation state preservation across sections,
+and the identity of the Canvas element throughout navigation. Existing picking,
+exports, imports, mobile inspection and WebGL fallback checks were adapted to the
+new navigation. See the current Playwright suite for executable assertions.
+
+Section revision verification: TypeScript, ESLint, Prettier and production build
+passed; 17 Vitest tests and all 5 Playwright browser tests passed. Local workbench
+responded HTTP 200. The existing Vite bundle-size warning remains.
+
+VERDICT: PASS
+
+## Camera framing revision and final milestone checks
+
+Responsive camera framing accounts for board dimensions, exploded stack height
+and horizontal/vertical field of view. The Fit board action recenters after manual
+pan/zoom. Analytical projection tests cover all board bounding-box corners across
+mobile, square and wide aspect ratios, assembled/exploded views and camera presets.
+The browser export/control suite exercises the Fit board action.
+
+Current suite: 29 Python tests, 19 visualization unit tests and 5 browser tests.
+The initial software milestone is implemented; physical calibration and hardware
+validation remain outstanding. This report records local verification; hosted CI
+status must be assessed separately from local results.

@@ -34,5 +34,15 @@
       "PNG high-resolution GLB and configuration exports",
       "Types, lint, unit tests and browser tests"
     ]
+  },
+  "section_reorganization": {
+    "planning": "compact",
+    "delegation": "none",
+    "scope": "Visualization layout, section components, navigation regression tests and documentation",
+    "decision": "Replace simultaneous sidebars with primary sections and one contextual panel; keep Canvas and Zustand state mounted",
+    "verification": [
+      "TypeScript, lint, format, unit tests and production build",
+      "Browser section isolation, state persistence, existing exports and mobile usability"
+    ]
   }
 }

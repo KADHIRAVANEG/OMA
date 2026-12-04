@@ -41,7 +41,8 @@ export interface OpticalLink {
 }
 export type FlowMode =
   "cpu-gpu" | "cpu-memory" | "cpu-storage" | "gpu-memory" | "multi";
-export type CameraPreset = "isometric" | "top" | "side" | "reset" | "saved";
+export type CameraPreset =
+  "isometric" | "top" | "side" | "reset" | "saved" | "fit";
 export interface BoardConfig {
   widthMm: number;
   depthMm: number;

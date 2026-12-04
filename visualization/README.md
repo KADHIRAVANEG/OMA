@@ -73,3 +73,15 @@ third-party source or CAD assets are vendored. See repository NOTICE.md.
 For a preinstalled Chromium-based browser, browser tests also accept
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/browser npm run test:browser`.
 Local verification used this override; CI installs Playwright Chromium.
+
+## Focused workbench sections
+
+Use the navigation below the project header to switch between Overview,
+Components, Layers, Data flow, Simulation and Settings. Only one task panel is
+shown at a time. The 3D scene stays mounted, retaining its camera and board state.
+Clicking a component or route opens Components; detailed interfaces and engineering
+notes expand on demand. Simulation contains JSON import and a result-pathway picker.
+On mobile, swipe the navigation horizontally to reach all six sections.
+
+If manual pan or zoom moves the board out of view, use **Fit board** in the camera
+bar. Presets adapt to the viewport aspect ratio and exploded layer spacing.

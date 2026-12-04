@@ -16,3 +16,16 @@
 The interactive 3D model supports architecture review; it is not an intermediate
 manufacturing file. Novel implementation details require private maintainer review
 before any public disclosure or release. No deployment or publication is automated.
+
+## Completed software milestone
+
+The initial research foundation and interactive architecture workbench are
+implemented. The package includes validated electrical/optical analytical models,
+energy and reliability accounting, five graph topology forms, six scenarios,
+comparison exports and plots. The local 3D viewer includes six focused sections,
+component inspection, layered geometry, route animations, simulation imports,
+camera framing and local PNG/GLB/configuration exports. Automated checks cover
+these behaviors; see [verification evidence](testing-report.md).
+
+This completes the initial software milestone only. Calibration, measured hardware
+validation and detailed physical integration remain the research milestones above.

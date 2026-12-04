@@ -435,3 +435,12 @@ values are displayed until matching simulation data is loaded. See the
 
 All Rights Reserved notices remain in force. CI checks software only and does
 not publish releases, models, documentation or deployment artifacts.
+
+### Initial software milestone status
+
+The simulation foundation and interactive architecture workbench are implemented.
+The viewer organizes tools into Overview, Components, Layers, Data flow, Simulation
+and Settings; **Fit board** restores the full model after zooming or panning.
+See [testing evidence](docs/testing-report.md) and the
+[next research milestones](docs/roadmap.md). This is completion of the initial
+software milestone, not experimental validation of an optical motherboard.

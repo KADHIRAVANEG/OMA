@@ -87,3 +87,20 @@ is exported. Instanced meshes may use exporter instancing extensions.
 Architecture JSON preserves source definitions, dimensions, visible layers,
 active paths, separation, channel color, comparison mode and saved camera.
 It is a review artifact, not an importable CAD format or saved-state loader.
+
+## Section organization
+
+The workbench has six focused sections: Overview, Components, Layers, Data flow,
+Simulation and Settings. One contextual panel is mounted at a time beside the
+persistent Canvas. Selecting a component or route opens its inspector, including
+when the same part is selected again. Component selection uses an explicit event
+revision in the store; changing the simulation result picker updates the selected
+route without navigating away from Simulation. Detailed engineering notes are
+expandable. Camera, imported results, geometry, visibility and animation settings
+are preserved across section changes. The mobile navigation scrolls horizontally.
+
+Camera framing uses a bounding sphere covering the board, tallest components and
+exploded layers. Both horizontal and vertical field of view constrain the fit.
+Presets refit when viewport dimensions, board size or layer separation change.
+**Fit board** recenters the view after manual zoom/pan while retaining the current
+view direction. Manually saved camera positions are restored as recorded.

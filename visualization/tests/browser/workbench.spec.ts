@@ -9,14 +9,18 @@ test("3D workbench, controls, imports and mesh exports", async ({ page }) => {
   await expect(
     page.locator(".scene-label").filter({ hasText: /^CPU$/ }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Components", exact: true }).click();
+  await page.getByLabel("Component", { exact: true }).selectOption("cpu");
   await expect(
     page.getByRole("heading", { name: "Processor package", exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Layers", exact: true }).click();
   await page.getByRole("button", { name: "Exploded", exact: true }).click();
   await expect(page.locator("#explosion")).toHaveValue("1");
   await page.getByLabel("Show Optical fabric · L1").uncheck();
   await expect(page.getByLabel("Show Optical fabric · L1")).not.toBeChecked();
   await page.getByLabel("Show Optical fabric · L1").check();
+  await page.getByRole("button", { name: "Fit board", exact: true }).click();
   for (const name of ["Top", "Side", "Isometric"])
     await page.getByRole("button", { name, exact: true }).click();
   await page.getByRole("button", { name: "Save view", exact: true }).click();
@@ -29,9 +33,7 @@ test("3D workbench, controls, imports and mesh exports", async ({ page }) => {
   ).toBeVisible();
   await page.getByRole("button", { name: "OMA optical", exact: true }).click();
   await page.getByRole("button", { name: "Components", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Memory PAL / EOI", exact: true })
-    .click();
+  await page.getByLabel("Component", { exact: true }).selectOption("memory");
   await expect(
     page.getByRole("heading", { name: "Memory subsystem", exact: true }),
   ).toBeVisible();
@@ -41,6 +43,7 @@ test("3D workbench, controls, imports and mesh exports", async ({ page }) => {
   await expect(
     page.getByText("No matching data", { exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Simulation", exact: true }).click();
   const file = await readFile("../results/short-optical.json");
   await page.locator("input[type=file]").setInputFiles({
     name: "result.json",
@@ -51,9 +54,7 @@ test("3D workbench, controls, imports and mesh exports", async ({ page }) => {
     page.getByRole("status", { name: "Workbench status" }),
   ).toContainText("Loaded 1 simulated link");
   await page.getByRole("button", { name: "Components", exact: true }).click();
-  await page
-    .getByRole("button", { name: "CPU PAL / EOI", exact: true })
-    .click();
+  await page.getByLabel("Component", { exact: true }).selectOption("cpu");
   await page
     .getByRole("button", { name: "Processor → accelerator", exact: true })
     .click();
@@ -123,9 +124,7 @@ test("mobile layout and keyboard inspection remain usable", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: "Components", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Storage PAL / EOI", exact: true })
-    .click();
+  await page.getByLabel("Component", { exact: true }).selectOption("storage");
   await expect(
     page.getByRole("heading", { name: "Storage endpoint", exact: true }),
   ).toBeVisible();
@@ -147,6 +146,7 @@ test("canvas picking, route animation, reduced motion and malformed imports", as
   await expect(
     page.getByRole("heading", { name: "Accelerator module", exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Data flow", exact: true }).click();
   await page.getByLabel("Logical data flow").selectOption("multi");
   await page.getByLabel("Reduced motion", { exact: true }).check();
   await expect(
@@ -159,6 +159,7 @@ test("canvas picking, route animation, reduced motion and malformed imports", as
   const after = await page.locator("canvas").screenshot();
   expect(before.equals(after)).toBe(false);
   await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("button", { name: "Simulation", exact: true }).click();
   await page.locator("input[type=file]").setInputFiles({
     name: "bad.json",
     mimeType: "application/json",
@@ -180,14 +181,52 @@ test("WebGL failure preserves the inspector and controls", async ({ page }) => {
   await expect(
     page.getByText(/3D view unavailable|WebGL is unavailable/),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Components", exact: true }).click();
+  await page.getByLabel("Component", { exact: true }).selectOption("cpu");
   await expect(
     page.getByRole("heading", { name: "Processor package", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Components", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Memory PAL / EOI", exact: true })
-    .click();
+  await page.getByLabel("Component", { exact: true }).selectOption("memory");
   await expect(
     page.getByRole("heading", { name: "Memory subsystem", exact: true }),
   ).toBeVisible();
+});
+
+test("sections reveal only relevant controls and preserve the scene state", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Workbench sections" });
+  await expect(
+    nav.getByRole("button", { name: "Overview", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("heading", {
+      name: "Explore the architecture",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Logical data flow")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Simulation data", exact: true }),
+  ).toHaveCount(0);
+  const canvas = await page.locator("canvas").elementHandle();
+  await nav.getByRole("button", { name: "Layers", exact: true }).click();
+  await page.getByRole("button", { name: "Exploded", exact: true }).click();
+  await page.getByLabel("Show Optical fabric · L1").uncheck();
+  await nav.getByRole("button", { name: "Data flow", exact: true }).click();
+  await page.getByLabel("Logical data flow").selectOption("multi");
+  await expect(page.getByLabel("Show Optical fabric · L1")).toHaveCount(0);
+  await nav.getByRole("button", { name: "Layers", exact: true }).click();
+  await expect(page.locator("#explosion")).toHaveValue("1");
+  await expect(page.getByLabel("Show Optical fabric · L1")).not.toBeChecked();
+  await nav.getByRole("button", { name: "Data flow", exact: true }).click();
+  await expect(page.getByLabel("Logical data flow")).toHaveValue("multi");
+  expect(
+    await canvas!.evaluate((node) => node === document.querySelector("canvas")),
+  ).toBe(true);
+  await nav.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByLabel("Board width (mm)")).toBeVisible();
+  await expect(page.getByLabel("Logical data flow")).toHaveCount(0);
 });

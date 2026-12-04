@@ -11,6 +11,7 @@ import type {
 
 interface State {
   selected: string | null;
+  selectionRevision: number;
   select: (id: string | null) => void;
   visible: Record<LayerId, boolean>;
   toggleLayer: (id: LayerId) => void;
@@ -38,8 +39,13 @@ const visibility = Object.fromEntries(
   layers.map((l) => [l.id, true]),
 ) as Record<LayerId, boolean>;
 export const useArchitecture = create<State>((set) => ({
-  selected: "cpu",
-  select: (selected) => set({ selected }),
+  selected: null,
+  selectionRevision: 0,
+  select: (selected) =>
+    set((state) => ({
+      selected,
+      selectionRevision: state.selectionRevision + 1,
+    })),
   visible: visibility,
   toggleLayer: (id) =>
     set((s) => ({ visible: { ...s.visible, [id]: !s.visible[id] } })),

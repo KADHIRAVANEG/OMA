@@ -1,70 +1,28 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MotherboardScene } from "./components/MotherboardScene";
 import { PCBLayerExplorer } from "./components/PCBLayerExplorer";
-import { ComponentInspector } from "./components/ComponentInspector";
+import { Icon } from "./components/Icon";
+import {
+  ComponentBrowser,
+  FlowControls,
+  GeometrySettings,
+  OverviewPanel,
+  SimulationPanel,
+} from "./components/WorkbenchPanels";
+import {
+  workbenchSections,
+  type WorkbenchSection,
+} from "./data/workbenchSections";
 import { useArchitecture } from "./hooks/useArchitecture";
-import { components } from "./data/components";
-import { opticalLinks } from "./data/opticalLinks";
-import { parseSimulation } from "./lib/simulation";
 import { exportConfiguration } from "./lib/exports";
-import type { BoardConfig, CameraPreset, FlowMode } from "./types";
-
-function Icon({
-  name,
-}: {
-  name:
-    | "reset"
-    | "expand"
-    | "download"
-    | "cube"
-    | "layers"
-    | "play"
-    | "pause"
-    | "top"
-    | "side";
-}) {
-  const paths = {
-    reset: "M3 10a9 9 0 1 1 2 9 M3 3v7h7",
-    expand: "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5",
-    download: "M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4",
-    cube: "m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10v10M3 7l9 5 9-5",
-    layers: "m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5",
-    play: "m8 4 12 8-12 8V4Z",
-    pause: "M8 4v16M16 4v16",
-    top: "M4 4h16v16H4V4Zm8 0v16M4 12h16",
-    side: "M3 12h18v7H3v-7Zm3 0V7h12v5",
-  };
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
-}
-const flowOptions: { value: FlowMode; label: string }[] = [
-  { value: "cpu-gpu", label: "CPU → Accelerator" },
-  { value: "cpu-memory", label: "CPU → Memory bridge" },
-  { value: "cpu-storage", label: "CPU → Storage" },
-  { value: "gpu-memory", label: "Accelerator → Memory" },
-  { value: "multi", label: "Multi-endpoint communication" },
-];
+import type { CameraPreset } from "./types";
 export default function App() {
   const s = useArchitecture();
   const [status, setStatus] = useState(
     "Ready. Select a component to inspect its role.",
   );
-  const [tab, setTab] = useState<"layers" | "components">("layers");
+  const [section, setSection] = useState<WorkbenchSection>("overview");
   const [exportOpen, setExportOpen] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const onStatus = useCallback((message: string) => setStatus(message), []);
   const exportScene = (kind: string) => {
@@ -78,8 +36,6 @@ export default function App() {
     setStatus("Preparing export…");
     window.dispatchEvent(new CustomEvent("oma-export", { detail: kind }));
   };
-  const updateBoard = (key: keyof BoardConfig, value: number) =>
-    s.set({ board: { ...s.board, [key]: value } });
   const fullscreen = () => {
     if (!document.fullscreenEnabled || !root.current?.requestFullscreen) {
       setStatus("Fullscreen is not supported in this browser context.");
@@ -92,6 +48,17 @@ export default function App() {
       setStatus("Fullscreen is not supported in this browser context."),
     );
   };
+  useEffect(
+    () =>
+      useArchitecture.subscribe((state, previous) => {
+        if (
+          state.selected &&
+          state.selectionRevision !== previous.selectionRevision
+        )
+          setSection("components");
+      }),
+    [],
+  );
   return (
     <div className="workbench" ref={root}>
       <header className="main-header">
@@ -160,214 +127,19 @@ export default function App() {
           Proposed design. No experimentally validated hardware.
         </span>
       </div>
-      <div className="workbench-body">
-        <aside className="left-panel">
-          <div className="panel-tabs">
-            <button
-              className={tab === "layers" ? "active" : ""}
-              onClick={() => setTab("layers")}
-            >
-              <Icon name="layers" />
-              Layers
-            </button>
-            <button
-              className={tab === "components" ? "active" : ""}
-              onClick={() => setTab("components")}
-            >
-              <Icon name="cube" />
-              Components
-            </button>
-          </div>
-          <div className="left-scroll">
-            {tab === "layers" ? (
-              <PCBLayerExplorer />
-            ) : (
-              <section className="component-list">
-                <h2>Board components</h2>
-                <p className="muted text-sm">
-                  Select an endpoint or interface.
-                </p>
-                {components.map((c) => (
-                  <button
-                    key={c.id}
-                    className={s.selected === c.id ? "active" : ""}
-                    onClick={() => s.select(c.id)}
-                  >
-                    <span>{c.shortName}</span>
-                    <small>{c.subsystem}</small>
-                  </button>
-                ))}
-              </section>
-            )}
-            <section className="flow-controls">
-              <div className="section-title">
-                <h2>Data communication</h2>
-                <span className="optical-dot" />
-              </div>
-              <label htmlFor="flow">Logical data flow</label>
-              <select
-                id="flow"
-                value={s.flow}
-                onChange={(e) => s.set({ flow: e.target.value as FlowMode })}
-              >
-                {flowOptions.map((f) => (
-                  <option key={f.value} value={f.value}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-              <div className="playback-row">
-                <button
-                  className="play-button"
-                  onClick={() => s.set({ playing: !s.playing })}
-                  disabled={s.reducedMotion || s.mode === "conventional"}
-                >
-                  <Icon name={s.playing ? "pause" : "play"} />
-                  {s.playing ? "Pause" : "Play"}
-                </button>
-                <label htmlFor="speed">Speed</label>
-                <select
-                  id="speed"
-                  value={s.speed}
-                  onChange={(e) => s.set({ speed: Number(e.target.value) })}
-                >
-                  {[0.5, 1, 2, 4].map((n) => (
-                    <option key={n} value={n}>
-                      {n}×
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="wavelength-row">
-                <span>Channel color</span>
-                <div>
-                  {["#55d6e0", "#9ba7ef", "#d6bd78"].map((c) => (
-                    <button
-                      key={c}
-                      aria-label={`Channel color ${c}`}
-                      aria-pressed={s.wavelength === c}
-                      className={s.wavelength === c ? "chosen" : ""}
-                      style={{ background: c }}
-                      onClick={() => s.set({ wavelength: c })}
-                    />
-                  ))}
-                </div>
-              </div>
-              <details>
-                <summary>Active pathways</summary>
-                {opticalLinks.map((l) => (
-                  <label className="check-row" key={l.id}>
-                    <input
-                      type="checkbox"
-                      checked={s.activeLinks.includes(l.id)}
-                      onChange={() =>
-                        s.set({
-                          activeLinks: s.activeLinks.includes(l.id)
-                            ? s.activeLinks.filter((id) => id !== l.id)
-                            : [...s.activeLinks, l.id],
-                        })
-                      }
-                    />
-                    {l.name}
-                  </label>
-                ))}
-              </details>
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={s.reducedMotion}
-                  onChange={(e) =>
-                    s.set({ reducedMotion: e.target.checked, playing: false })
-                  }
-                />
-                Reduced motion
-              </label>
-              <p className="note">
-                Pulses show logical movement. Channel colors are identifiers,
-                not physical wavelengths.
-              </p>
-            </section>
-            <section className="geometry-controls">
-              <details>
-                <summary>Geometry & rendering</summary>
-                <p className="note">
-                  Dimensions rescale an illustrative layout; placement is not
-                  fabrication-validated.
-                </p>
-                {(
-                  [
-                    {
-                      key: "widthMm",
-                      label: "Board width (mm)",
-                      min: 220,
-                      max: 280,
-                      step: 1,
-                    },
-                    {
-                      key: "depthMm",
-                      label: "Board depth (mm)",
-                      min: 280,
-                      max: 340,
-                      step: 1,
-                    },
-                    {
-                      key: "bendRadiusMm",
-                      label: "Bend trim (mm)",
-                      min: 2,
-                      max: 10,
-                      step: 0.5,
-                    },
-                    {
-                      key: "clearanceMm",
-                      label: "Display clearance (mm)",
-                      min: 1,
-                      max: 3,
-                      step: 0.1,
-                    },
-                  ] as const
-                ).map((control) => (
-                  <label className="config-field" key={control.key}>
-                    {control.label}
-                    <input
-                      type="number"
-                      min={control.min}
-                      max={control.max}
-                      step={control.step}
-                      value={s.board[control.key]}
-                      onChange={(e) => {
-                        const n = Number(e.target.value);
-                        if (
-                          Number.isFinite(n) &&
-                          n >= control.min &&
-                          n <= control.max
-                        )
-                          updateBoard(control.key, n);
-                      }}
-                    />
-                  </label>
-                ))}
-                <label className="config-field">
-                  Rendering quality
-                  <select
-                    value={s.quality}
-                    onChange={(e) =>
-                      s.set({ quality: e.target.value as typeof s.quality })
-                    }
-                  >
-                    <option value="adaptive">Adaptive</option>
-                    <option value="low">Low</option>
-                    <option value="high">High</option>
-                  </select>
-                </label>
-              </details>
-            </section>
-          </div>
-          <div className="ownership">
-            © 2026 Kadhiravan EG
-            <br />
-            <span>All Rights Reserved</span>
-          </div>
-        </aside>
+      <nav className="section-navigation" aria-label="Workbench sections">
+        {workbenchSections.map((item) => (
+          <button
+            key={item.id}
+            aria-current={section === item.id ? "page" : undefined}
+            className={section === item.id ? "active" : ""}
+            onClick={() => setSection(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+      <div className="workbench-body sectioned-workbench">
         <main className="viewport-column">
           <div className="viewport-toolbar">
             <div className="mode-switch" aria-label="Architecture comparison">
@@ -435,6 +207,13 @@ export default function App() {
           </div>
           <div className="camera-bar">
             <div className="camera-buttons">
+              <button
+                className="fit-board-button"
+                onClick={() => s.setCamera("fit")}
+              >
+                <Icon name="expand" />
+                Fit board
+              </button>
               {(
                 [
                   { id: "isometric", name: "Isometric", icon: "cube" },
@@ -492,63 +271,25 @@ export default function App() {
             <small>Routes shown at enlarged scale</small>
           </div>
         </main>
-        <aside className="right-panel">
-          <ComponentInspector />
-          <section className="simulation-import">
-            <div className="section-title">
-              <h2>Simulation data</h2>
-              <span>JSON</span>
-            </div>
-            <p>{s.simulation ? s.simulation.scenario : "No results loaded"}</p>
-            <p className="note">
-              Import output from the OMA Python simulator. Values are never
-              inferred from the 3D model.
-            </p>
-            <input
-              type="file"
-              ref={fileInput}
-              accept=".json,application/json"
-              hidden
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                try {
-                  if (file.size > 5_000_000)
-                    throw new Error(
-                      "Use a JSON result file smaller than 5 MB.",
-                    );
-                  const result = parseSimulation(JSON.parse(await file.text()));
-                  s.set({ simulation: result });
-                  setStatus(
-                    `Loaded ${result.links.length} simulated link(s) from ${result.scenario}.`,
-                  );
-                } catch (error: unknown) {
-                  setStatus(
-                    error instanceof Error
-                      ? error.message
-                      : "Could not load simulation data.",
-                  );
-                } finally {
-                  e.target.value = "";
-                }
-              }}
-            />
-            <button
-              className="import-button"
-              onClick={() => fileInput.current?.click()}
-            >
-              <Icon name="download" />
-              Import simulation JSON
-            </button>
-            {s.simulation && (
-              <button
-                className="clear-button"
-                onClick={() => s.set({ simulation: null })}
-              >
-                Clear results
-              </button>
+        <aside
+          className="section-panel"
+          aria-label={`${workbenchSections.find((item) => item.id === section)?.label} section`}
+        >
+          <div className="section-content" key={section}>
+            {section === "overview" && (
+              <OverviewPanel onNavigate={setSection} />
             )}
-          </section>
+            {section === "components" && <ComponentBrowser />}
+            {section === "layers" && <PCBLayerExplorer />}
+            {section === "flow" && <FlowControls />}
+            {section === "simulation" && (
+              <SimulationPanel onStatus={onStatus} />
+            )}
+            {section === "settings" && <GeometrySettings />}
+          </div>
+          <div className="section-ownership">
+            © 2026 Kadhiravan EG <span>All Rights Reserved</span>
+          </div>
         </aside>
       </div>
       <footer className="status-bar">
