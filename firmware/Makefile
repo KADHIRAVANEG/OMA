@@ -10,6 +10,6 @@ test: build
 avr: build
 	$(AVR_PREFIX)gcc -std=gnu11 -Os -Wall -Wextra -Werror -mmcu=atmega2560 -DF_CPU=16000000UL -Iinclude src/oma_protocol.c src/mega2560.c -o build/oma_mega2560.elf
 	$(AVR_PREFIX)objcopy -O ihex -R .eeprom build/oma_mega2560.elf build/oma_mega2560.hex
-	$(AVR_PREFIX)size -C --mcu=atmega2560 build/oma_mega2560.elf
+	$(AVR_PREFIX)size -A build/oma_mega2560.elf
 clean:
 	$(RM) build/test_protocol build/oma_mega2560.elf build/oma_mega2560.hex
