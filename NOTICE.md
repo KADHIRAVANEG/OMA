@@ -24,3 +24,13 @@ included in exported application assets. Before distributing built bundles,
 retain applicable dependency copyright and license notices, including transitive
 packages; inspect installed package LICENSE/NOTICE files rather than relying
 solely on this inventory. OMA source and original geometry remain proprietary.
+
+Hardware iteration: original schematic symbols, footprints, routing code, CAD source,
+firmware and HDL were authored for OMA. Manufacturer datasheets were consulted for
+factual specifications; no vendor schematic artwork, CAD source or PDF is vendored.
+References are in references/hardware-reference-register.md. The Arduino board is
+a purchased external endpoint; its original schematic/PCB code is not copied.
+KiCad (GPL), Icarus (GPL), AVR GCC (GPL with relevant runtime exceptions), avr-libc
+and OpenCascade/OCP retain their own licenses; tools are installed separately and
+not distributed as OMA source. Generated manufacturing release is not authorized.
+Review dependency/runtime redistribution terms if binaries are shared later.

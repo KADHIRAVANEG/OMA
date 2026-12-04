@@ -1,0 +1,19 @@
+{
+  "status": "Design-rule checked",
+  "hardware_validation": "Not available",
+  "note": "Hashes guard stale evidence; native reports and laboratory gates are separate.",
+  "inputs_sha256": {
+    "hardware/prototype/design.json": "a7ad56c08f36b3744c38db2d7bf5a9a8c5dbbe539594d3bda9b8bd3523455c82",
+    "hardware/prototype/schematics/oma_link_adapter.kicad_sch": "1f948054b8fcc3a67bc5104362715e3bf5c7d7436769915f6bd8689bbb2d2047",
+    "hardware/prototype/pcb/oma_link_adapter.kicad_pcb": "032f561023daa374ad5d16e7ca0a7d4dee23a043ea7104db63568035c4a986b8",
+    "tools/generate_prototype.py": "955cd41623e4dbc8b7e2664a6a5721fb9327f2b8e0cf3161980e16b08cceaca2",
+    "tools/route_prototype.py": "d9ad3f615dff5b58f6e64126ee890e137d831850d8537d20da08ac35d8166866",
+    "cad/source/prototype_assembly.py": "24ca1d01e319f9c74a1298e4a44a93b35584d55647300ca63f0797a4fc34f788",
+    "firmware/include/oma_protocol.h": "cb8af3fbd890424d50015b6e6d61ed41cea01dc8ed754ec5f2d8d9cb3b35ad30",
+    "firmware/src/oma_protocol.c": "aa534148a45d15dc6c4762e6b3f88f59638cdb6acded24121f1aaa835faf4ff1",
+    "firmware/src/mega2560.c": "267912ab435c0ece05fa559b5fe0118b52bd88edb3adbdea9c9271048833e91c",
+    "fpga/rtl/oma_prbs7.v": "a4440571f2db4be0ee3aca1960b7453b1daa7b6102f2e9b72379aadf7c97e4aa",
+    "fpga/testbench/tb_prbs7.v": "29de0f59752061ddaba95e146fcce206eec3d48a44151610e917119caa3c1889",
+    "src/oma/engineering.py": "f5569b00dd1765cd197298044b04d7ce4add41a7c62c7fb49220bb47cff1c698"
+  }
+}

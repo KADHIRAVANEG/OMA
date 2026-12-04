@@ -1,0 +1,8 @@
+item,quantity_for_pair,part_or_definition,status
+Adapters,2,All fitted quantities in adapter.csv multiplied by 2,Designed; not released
+Digital endpoints,2,Arduino Mega 2560 Rev3 A000067,Documented purchased-board target; not ordered
+Optical cables,2,Broadcom HFBR-RNS001Z,1 m simplex; current authorized-distributor quote required
+Mounting hardware,8,M3 stand-off and screw sets; 6 mm support height,Engineering geometry only; supplier fit and thread review required
+Bench supplies,2,9–12 V SELV DC with adjustable current limit,Laboratory equipment; not part of adapter assembly
+USB leads,2,Compatible with selected endpoint connector,Procurement not completed
+Interconnect leads,2,TX/RX/GND local wiring per J2 interface document,Lengths/strain relief to be reviewed

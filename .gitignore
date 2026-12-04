@@ -13,3 +13,9 @@ visualization/dist/
 *.tsbuildinfo
 playwright-report/
 test-results/
+.venv-hardware/
+*.vvp
+firmware/build/
+*.kicad_prl
+*-backups/
+fp-info-cache

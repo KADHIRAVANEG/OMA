@@ -1,0 +1,23 @@
+reference,quantity,manufacturer_part_number,value,source,procurement_status,footprint_status
+J1,1,Solder wire connection; no fitted connector,9–12 V bench input,OMA engineered wire pads,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+D1,1,SS14-E3/61T,SS14-E3/61T,https://www.vishay.com/docs/88746/ss12.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+U1,1,R-78E5.0-0.5,R-78E5.0-0.5,https://recom-power.com/pdf/Innoline/R-78E-0.5.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+U2,1,SN75451BP,SN75451BP,https://www.ti.com/lit/ds/symlink/sn75451b.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+TX1,1,HFBR-1521Z,HFBR-1521Z,https://docs.broadcom.com/doc/AV02-1501EN,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+RX1,1,HFBR-2521Z,HFBR-2521Z,https://docs.broadcom.com/doc/AV02-1501EN,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+R1,1,CFR-50JB-52-51R,51 ohm 5% 0.5 W,https://www.yageo.com/en/Product/Index/Leaded-Resistors,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+R2,1,CFR-25JB-52-10K,10k 5%,https://www.yageo.com/en/Product/Index/Leaded-Resistors,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+R3,1,CFR-25JB-52-1K,1k 5%,https://www.yageo.com/en/Product/Index/Leaded-Resistors,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+LED1,1,WP710A10SGC,Power indicator,https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10SGC.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+C1,1,EEU-FR1H100,10uF 50V,https://mediap.industry.panasonic.eu/assets/imported/industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/RDF0000C1266.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+C2,1,EEU-FR1H100,10uF 50V,https://mediap.industry.panasonic.eu/assets/imported/industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/RDF0000C1266.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+C3,1,EEU-FR1H100,10uF 50V,https://mediap.industry.panasonic.eu/assets/imported/industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/RDF0000C1266.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+C4,1,C315C104K5R5TA,100nF 50V,https://content.kemet.com/datasheets/KEM_C1003_CER_RAD.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+C5,1,C315C104K5R5TA,100nF 50V,https://content.kemet.com/datasheets/KEM_C1003_CER_RAD.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+J2,1,TSW-103-07-G-S,Endpoint TX / RX / GND,https://suddendocs.samtec.com/prints/tsw-1xx-xx-xxx-x-xx-xxx-xx-mkt.pdf,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+TP1,1,Bare copper test pad; no component,+5V,OMA engineered 1.5 mm probe pad,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+TP2,1,Bare copper test pad; no component,GND,OMA engineered 1.5 mm probe pad,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+TP3,1,Bare copper test pad; no component,TXD,OMA engineered 1.5 mm probe pad,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+TP4,1,Bare copper test pad; no component,RXD,OMA engineered 1.5 mm probe pad,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+TP5,1,Bare copper test pad; no component,LED_A,OMA engineered 1.5 mm probe pad,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing
+TP6,1,Bare copper test pad; no component,LED_K,OMA engineered 1.5 mm probe pad,Not purchased; authorized-distributor quotation and lifecycle check required,Review required against current drawing

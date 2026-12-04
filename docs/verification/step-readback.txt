@@ -1,0 +1,2 @@
+PASS: prototype-assembly STEP readback valid with 20 solids
+PASS: prototype-exploded STEP readback valid with 20 solids

@@ -1,0 +1,5 @@
+make: Entering directory '/home/kadhir/Projects/OMA/firmware'
+cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iinclude src/oma_protocol.c tests/test_protocol.c -o build/test_protocol
+./build/test_protocol
+PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error and 10000-frame stream
+make: Leaving directory '/home/kadhir/Projects/OMA/firmware'

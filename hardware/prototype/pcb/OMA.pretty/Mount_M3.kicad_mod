@@ -1,0 +1,1 @@
+(footprint "OMA:Mount_M3" (version 20241229) (generator "oma_engineering") (layer "F.Cu") (property "Reference" "REF**" (at 0 -3) (layer "F.Fab") (effects (font (size 1 1) (thickness .15)))) (pad "" np_thru_hole circle (at 0 0) (size 3.2 3.2) (drill 3.2) (layers "*.Cu" "*.Mask")))

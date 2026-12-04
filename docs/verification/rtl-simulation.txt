@@ -1,0 +1,2 @@
+PASS: PRBS7 period, 1000 bits, 2 injected errors, valid gating, reset and saturation
+fpga/testbench/tb_prbs7.v:34: $finish called at 10070000 (1ps)

@@ -1,0 +1,53 @@
+# M0/M1 local engineering verification
+
+Copyright © 2026 Kadhiravan EG. All Rights Reserved.
+
+This is evidence for a **review candidate**, not a completed or validated optical
+motherboard. M0 is Ready for review. M1 is Designed with checked sub-artifacts;
+optical window and independent hardware reviews remain blocking. M2 mechanical
+artifacts are review envelopes. M3 has no physical evidence.
+
+| Check | Evidence | Result |
+|---|---|---|
+| KiCad 10.0.8 ERC | erc.json | 0 errors / warnings; no exclusions |
+| KiCad 10.0.8 routed PCB, refilled planes | drc.json | 0 violations; 0 unconnected items |
+| Schematic/PCB parity | drc.json + prototype.net.xml | 0 parity issues; signal nets cross-checked against design.json |
+| C host protocol, GCC ASan/UBSan | firmware-host-test.txt | Standard CRC vector, PRBS period, corruption, recovery, loss/wrap and 10000 frames pass |
+| AVR GCC 7.3.0 ATmega2560 build | firmware-build.txt | ELF/HEX built; static usage reported; stack excluded |
+| Icarus Verilog 13.0 | rtl simulation report | 1000 bits / two injected errors; gating, reset and saturation pass |
+| OpenCascade OCP 7.8.1.1 | mechanical.json | 20 valid solids; no component-body intersections |
+| STEP import readback | step-readback.txt | Assembled/exploded models each retain 20 valid solids |
+| Python numerical/artifact suite | pytest | 41 pass; strict mypy covers 8 simulator source files |
+| Ruff lint and formatting | source checks | Pass; long KiCad/SVG serialization lines have documented style-only exemptions |
+| Reference optical window | prototype-budget.json | **FAIL to close**: overload margin −1.4 dB, before 1-dB reserve |
+
+Tools were absent initially. System sudo required a password, so isolated
+compatible Arch tool packages and the official Arduino AVR compiler were extracted
+into a user-local cache, and OCP was installed in a separate Python 3.12 environment.
+No tool binaries/libraries are included in the repository. Set `KICAD_STOCK_DATA_HOME`
+to the extracted share/kicad path when using that isolated KiCad installation;
+otherwise its API schema path logs an installation diagnostic. Setting the resource
+path resolves that diagnostic. No ERC/DRC warnings are suppressed. Normal image-
+handler debug messages from the isolated tool do not describe circuit violations.
+
+An initial DRC caught courtyard overlap and via clearance faults; those were
+corrected geometrically. Adding power fill exposed an isolated thermal island;
+the +5-V zone now uses solid pad connections, requiring solder heat review.
+Parity checking exposed auto-generated no-connect net naming; isolated singleton
+nets were aligned with the schematic, without electrically tying retaining pins.
+The final reports are after these corrections.
+
+Reproduce on a workstation with KiCad 10, Icarus, AVR GCC, Python package and OCP:
+`tools/check_hardware.sh`. Set `OMA_CAD_PYTHON` to the isolated CAD interpreter
+when it differs from the main Python environment. The runner also exports/reads
+CAD and records input hashes after successful checks. See native file and firmware
+READMEs for details. The new hardware CI workflow covers portable C/AVR/HDL/Python
+and CAD checks; its hosted status is tracked separately from the local evidence below.
+KiCad native checks are local and must be rerun after every design edit.
+
+Outstanding: exact fitted-part/vendor review, optical power/current closure, loaded
+rail/logic margin, solder/thermal/connector process review, fabricator rules and
+cost/availability quotes. Physical acceptance and all actual measurements remain
+pending. No Gerbers, drill or assembly-position release files were generated.
+
+VERDICT: PASS

@@ -1,0 +1,8 @@
+{
+  "status": "Designed",
+  "segments": 2516,
+  "vias": 9,
+  "unrouted": [],
+  "clearance_mm": 0.25,
+  "note": "Grid routing is not a replacement for KiCad DRC or independent SI/manufacturing review."
+}

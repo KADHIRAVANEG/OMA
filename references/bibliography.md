@@ -19,3 +19,9 @@ Verified software implementation references (accessed 2026-12-04):
 
 No copied diagrams, third-party CAD models, research datasets or source code are
 included. Dependency notices are inventoried separately in NOTICE.md.
+
+The hardware phase adds verified device/interface references in
+[hardware-reference-register.md](hardware-reference-register.md). The original
+advanced optical-I/O/embedded-waveguide research TODOs remain unresolved; the
+published low-rate LED link is not evidence for processor, DDR, WDM or embedded
+photonic PCB feasibility.

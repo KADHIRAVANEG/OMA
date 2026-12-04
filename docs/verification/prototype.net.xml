@@ -1,0 +1,1025 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/home/kadhir/Projects/OMA/hardware/prototype/schematics/oma_link_adapter.kicad_sch</source>
+    <date>2026-12-04T20:42:49</date>
+    <tool>Eeschema 10.0.8</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>OMA Target A optical adapter — DESIGN REVIEW ONLY</title>
+        <company>Kadhiravan EG — All Rights Reserved</company>
+        <rev>A0</rev>
+        <date/>
+        <source>oma_link_adapter.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>10uF 50V</value>
+      <footprint>OMA:C1</footprint>
+      <fields>
+        <field name="Footprint">OMA:C1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_C1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>cae8636d-76c7-59fd-a81f-107b483e2075</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2">
+      <value>10uF 50V</value>
+      <footprint>OMA:C2</footprint>
+      <fields>
+        <field name="Footprint">OMA:C2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_C2" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d0391066-59f1-5341-9ab0-ee4d588e3697</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C3">
+      <value>10uF 50V</value>
+      <footprint>OMA:C3</footprint>
+      <fields>
+        <field name="Footprint">OMA:C3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_C3" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>34756ba2-8f72-5afc-a7ef-635951ea9c43</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4">
+      <value>100nF 50V</value>
+      <footprint>OMA:C4</footprint>
+      <fields>
+        <field name="Footprint">OMA:C4</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_C4" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>17a8d96b-3b32-5877-994b-0e199bb9222f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C5">
+      <value>100nF 50V</value>
+      <footprint>OMA:C5</footprint>
+      <fields>
+        <field name="Footprint">OMA:C5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_C5" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b3c2158c-96f0-5d9f-9539-dbd14f241277</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D1">
+      <value>SS14-E3/61T</value>
+      <footprint>OMA:D1</footprint>
+      <fields>
+        <field name="Footprint">OMA:D1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_D1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0186bcbc-7c42-579c-b73a-c851e94da34b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H1">
+      <value>Mount_M3</value>
+      <footprint>OMA:Mount_M3</footprint>
+      <fields>
+        <field name="Footprint">OMA:Mount_M3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_H1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>14559b53-1f29-5f57-aa7d-9ffa79a01bbb</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H2">
+      <value>Mount_M3</value>
+      <footprint>OMA:Mount_M3</footprint>
+      <fields>
+        <field name="Footprint">OMA:Mount_M3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_H2" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8c93abb6-23cd-5e68-ac4e-547f90d58804</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H3">
+      <value>Mount_M3</value>
+      <footprint>OMA:Mount_M3</footprint>
+      <fields>
+        <field name="Footprint">OMA:Mount_M3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_H3" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9cf4ab6e-81d0-55d4-b8a2-7b9fc78eff63</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="H4">
+      <value>Mount_M3</value>
+      <footprint>OMA:Mount_M3</footprint>
+      <fields>
+        <field name="Footprint">OMA:Mount_M3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_H4" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>63806fd2-c499-53f7-88bf-bfd88404b667</tstamps>
+      <units>
+        <unit name="A">
+          <pins/>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J1">
+      <value>9–12 V bench input</value>
+      <footprint>OMA:J1</footprint>
+      <fields>
+        <field name="Footprint">OMA:J1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_J1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7c01e999-46d5-5049-aae4-a37dbf968427</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J2">
+      <value>Endpoint TX / RX / GND</value>
+      <footprint>OMA:J2</footprint>
+      <fields>
+        <field name="Footprint">OMA:J2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_J2" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>326d6173-4c5a-58f3-8814-0653b6e771b6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="LED1">
+      <value>Power indicator</value>
+      <footprint>OMA:LED1</footprint>
+      <fields>
+        <field name="Footprint">OMA:LED1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_LED1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>128f9e0c-448a-57e3-990d-d19bfb6f250b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>51 ohm 5% 0.5 W</value>
+      <footprint>OMA:R1</footprint>
+      <fields>
+        <field name="Footprint">OMA:R1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_R1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>e244f545-4275-5241-a5b6-04d61e612357</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2">
+      <value>10k 5%</value>
+      <footprint>OMA:R2</footprint>
+      <fields>
+        <field name="Footprint">OMA:R2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_R2" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>535dc5ce-f247-58bc-a011-1db4bf9ac590</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3">
+      <value>1k 5%</value>
+      <footprint>OMA:R3</footprint>
+      <fields>
+        <field name="Footprint">OMA:R3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_R3" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3f897279-5c01-51ff-9f08-31ee25c9ec91</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="RX1">
+      <value>HFBR-2521Z</value>
+      <footprint>OMA:RX1</footprint>
+      <fields>
+        <field name="Footprint">OMA:RX1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_RX1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6ce8bf51-4917-5789-ba04-cc8d7d750f80</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="8"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP1">
+      <value>+5V</value>
+      <footprint>OMA:TP1</footprint>
+      <fields>
+        <field name="Footprint">OMA:TP1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_TP1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>74baa02b-9004-5e59-a46f-872df0b5aed8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP2">
+      <value>GND</value>
+      <footprint>OMA:TP2</footprint>
+      <fields>
+        <field name="Footprint">OMA:TP2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_TP2" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>65de1604-24e1-5199-9b90-e137c872649e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP3">
+      <value>TXD</value>
+      <footprint>OMA:TP3</footprint>
+      <fields>
+        <field name="Footprint">OMA:TP3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_TP3" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>92668ed5-7ce0-5184-b7a9-cd2678c461cd</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP4">
+      <value>RXD</value>
+      <footprint>OMA:TP4</footprint>
+      <fields>
+        <field name="Footprint">OMA:TP4</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_TP4" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>72d4469e-54ab-5976-8012-a45b893ef9bf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP5">
+      <value>LED_A</value>
+      <footprint>OMA:TP5</footprint>
+      <fields>
+        <field name="Footprint">OMA:TP5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_TP5" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1d95a41f-59c5-594a-b662-9b6faaeb4a23</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP6">
+      <value>LED_K</value>
+      <footprint>OMA:TP6</footprint>
+      <fields>
+        <field name="Footprint">OMA:TP6</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_TP6" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>30cfa801-4d76-54c2-a1ca-bd9446978c52</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TX1">
+      <value>HFBR-1521Z</value>
+      <footprint>OMA:TX1</footprint>
+      <fields>
+        <field name="Footprint">OMA:TX1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_TX1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>81e93158-2aab-5b48-8b0d-a558d55efeb8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="8"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U1">
+      <value>R-78E5.0-0.5</value>
+      <footprint>OMA:U1</footprint>
+      <fields>
+        <field name="Footprint">OMA:U1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_U1" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6c8467cb-a31b-5c34-8bf7-191d3e1f87bf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U2">
+      <value>SN75451BP</value>
+      <footprint>OMA:U2</footprint>
+      <fields>
+        <field name="Footprint">OMA:U2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="OMA" part="OMA_U2" description=""/>
+      <property name="Sheetname" value="oma_link_adapter"/>
+      <property name="Sheetfile" value="oma_link_adapter.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ef1f66c9-ba8e-5d49-ba73-df0a6234569f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="4"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="3"/>
+            <pin num="5"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="OMA" part="OMA_C1">
+      <fields>
+        <field name="Reference">C1</field>
+        <field name="Value">10uF 50V</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VIN_PROTECTED" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_C2">
+      <fields>
+        <field name="Reference">C2</field>
+        <field name="Value">10uF 50V</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+5V" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_C3">
+      <fields>
+        <field name="Reference">C3</field>
+        <field name="Value">10uF 50V</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+5V" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_C4">
+      <fields>
+        <field name="Reference">C4</field>
+        <field name="Value">100nF 50V</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+5V" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_C5">
+      <fields>
+        <field name="Reference">C5</field>
+        <field name="Value">100nF 50V</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+5V" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_D1">
+      <fields>
+        <field name="Reference">D1</field>
+        <field name="Value">SS14-E3/61T</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VIN_PROTECTED" type="passive"/>
+        <pin num="2" name="VIN" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_H1">
+      <fields>
+        <field name="Reference">H1</field>
+        <field name="Value">Mount_M3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+    </libpart>
+    <libpart lib="OMA" part="OMA_H2">
+      <fields>
+        <field name="Reference">H2</field>
+        <field name="Value">Mount_M3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+    </libpart>
+    <libpart lib="OMA" part="OMA_H3">
+      <fields>
+        <field name="Reference">H3</field>
+        <field name="Value">Mount_M3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+    </libpart>
+    <libpart lib="OMA" part="OMA_H4">
+      <fields>
+        <field name="Reference">H4</field>
+        <field name="Value">Mount_M3</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+    </libpart>
+    <libpart lib="OMA" part="OMA_J1">
+      <fields>
+        <field name="Reference">J1</field>
+        <field name="Value">9–12 V bench input</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VIN" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_J2">
+      <fields>
+        <field name="Reference">J2</field>
+        <field name="Value">Endpoint TX / RX / GND</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="TXD" type="passive"/>
+        <pin num="2" name="RXD" type="passive"/>
+        <pin num="3" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_LED1">
+      <fields>
+        <field name="Reference">LED1</field>
+        <field name="Value">Power indicator</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="POWER_LED_A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_R1">
+      <fields>
+        <field name="Reference">R1</field>
+        <field name="Value">51 ohm 5% 0.5 W</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+5V" type="passive"/>
+        <pin num="2" name="LED_A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_R2">
+      <fields>
+        <field name="Reference">R2</field>
+        <field name="Value">10k 5%</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+5V" type="passive"/>
+        <pin num="2" name="TXD" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_R3">
+      <fields>
+        <field name="Reference">R3</field>
+        <field name="Value">1k 5%</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+5V" type="passive"/>
+        <pin num="2" name="POWER_LED_A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_RX1">
+      <fields>
+        <field name="Reference">RX1</field>
+        <field name="Value">HFBR-2521Z</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="RXD" type="open_collector"/>
+        <pin num="2" name="GND" type="power_in"/>
+        <pin num="3" name="+5V" type="power_in"/>
+        <pin num="4" name="+5V" type="passive"/>
+        <pin num="5" name="NC" type="no_connect"/>
+        <pin num="8" name="NC" type="no_connect"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_TP1">
+      <fields>
+        <field name="Reference">TP1</field>
+        <field name="Value">+5V</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+5V" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_TP2">
+      <fields>
+        <field name="Reference">TP2</field>
+        <field name="Value">GND</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_TP3">
+      <fields>
+        <field name="Reference">TP3</field>
+        <field name="Value">TXD</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="TXD" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_TP4">
+      <fields>
+        <field name="Reference">TP4</field>
+        <field name="Value">RXD</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="RXD" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_TP5">
+      <fields>
+        <field name="Reference">TP5</field>
+        <field name="Value">LED_A</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="LED_A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_TP6">
+      <fields>
+        <field name="Reference">TP6</field>
+        <field name="Value">LED_K</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="LED_K" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_TX1">
+      <fields>
+        <field name="Reference">TX1</field>
+        <field name="Value">HFBR-1521Z</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="LED_A" type="passive"/>
+        <pin num="2" name="LED_K" type="passive"/>
+        <pin num="3" name="NC" type="no_connect"/>
+        <pin num="4" name="NC" type="no_connect"/>
+        <pin num="5" name="NC" type="no_connect"/>
+        <pin num="8" name="NC" type="no_connect"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_U1">
+      <fields>
+        <field name="Reference">U1</field>
+        <field name="Value">R-78E5.0-0.5</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VIN_PROTECTED" type="power_in"/>
+        <pin num="2" name="GND" type="power_in"/>
+        <pin num="3" name="+5V" type="power_out"/>
+      </pins>
+    </libpart>
+    <libpart lib="OMA" part="OMA_U2">
+      <fields>
+        <field name="Reference">U2</field>
+        <field name="Value">SN75451BP</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="TXD" type="input"/>
+        <pin num="2" name="+5V" type="input"/>
+        <pin num="3" name="LED_K" type="open_collector"/>
+        <pin num="4" name="GND" type="power_in"/>
+        <pin num="5" name="NC" type="open_collector"/>
+        <pin num="6" name="+5V" type="input"/>
+        <pin num="7" name="+5V" type="input"/>
+        <pin num="8" name="+5V" type="power_in"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="OMA">
+      <uri>${KIPRJMOD}/OMA.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/+5V" class="Default">
+      <node ref="C2" pin="1" pinfunction="+5V_1" pintype="passive"/>
+      <node ref="C3" pin="1" pinfunction="+5V_1" pintype="passive"/>
+      <node ref="C4" pin="1" pinfunction="+5V_1" pintype="passive"/>
+      <node ref="C5" pin="1" pinfunction="+5V_1" pintype="passive"/>
+      <node ref="R1" pin="1" pinfunction="+5V_1" pintype="passive"/>
+      <node ref="R2" pin="1" pinfunction="+5V_1" pintype="passive"/>
+      <node ref="R3" pin="1" pinfunction="+5V_1" pintype="passive"/>
+      <node ref="RX1" pin="3" pinfunction="+5V_3" pintype="power_in"/>
+      <node ref="RX1" pin="4" pinfunction="+5V_4" pintype="passive"/>
+      <node ref="TP1" pin="1" pinfunction="+5V_1" pintype="passive"/>
+      <node ref="U1" pin="3" pinfunction="+5V_3" pintype="power_out"/>
+      <node ref="U2" pin="2" pinfunction="+5V_2" pintype="input"/>
+      <node ref="U2" pin="6" pinfunction="+5V_6" pintype="input"/>
+      <node ref="U2" pin="7" pinfunction="+5V_7" pintype="input"/>
+      <node ref="U2" pin="8" pinfunction="+5V_8" pintype="power_in"/>
+    </net>
+    <net code="2" name="/GND" class="Default">
+      <node ref="C1" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="C2" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="C3" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="C4" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="C5" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="J2" pin="3" pinfunction="GND_3" pintype="passive"/>
+      <node ref="LED1" pin="1" pinfunction="GND_1" pintype="passive"/>
+      <node ref="RX1" pin="2" pinfunction="GND_2" pintype="power_in"/>
+      <node ref="TP2" pin="1" pinfunction="GND_1" pintype="passive"/>
+      <node ref="U1" pin="2" pinfunction="GND_2" pintype="power_in"/>
+      <node ref="U2" pin="4" pinfunction="GND_4" pintype="power_in"/>
+    </net>
+    <net code="3" name="/LED_A" class="Default">
+      <node ref="R1" pin="2" pinfunction="LED_A_2" pintype="passive"/>
+      <node ref="TP5" pin="1" pinfunction="LED_A_1" pintype="passive"/>
+      <node ref="TX1" pin="1" pinfunction="LED_A_1" pintype="passive"/>
+    </net>
+    <net code="4" name="/LED_K" class="Default">
+      <node ref="TP6" pin="1" pinfunction="LED_K_1" pintype="passive"/>
+      <node ref="TX1" pin="2" pinfunction="LED_K_2" pintype="passive"/>
+      <node ref="U2" pin="3" pinfunction="LED_K_3" pintype="open_collector"/>
+    </net>
+    <net code="5" name="/POWER_LED_A" class="Default">
+      <node ref="LED1" pin="2" pinfunction="POWER_LED_A_2" pintype="passive"/>
+      <node ref="R3" pin="2" pinfunction="POWER_LED_A_2" pintype="passive"/>
+    </net>
+    <net code="6" name="/RXD" class="Default">
+      <node ref="J2" pin="2" pinfunction="RXD_2" pintype="passive"/>
+      <node ref="RX1" pin="1" pinfunction="RXD_1" pintype="open_collector"/>
+      <node ref="TP4" pin="1" pinfunction="RXD_1" pintype="passive"/>
+    </net>
+    <net code="7" name="/TXD" class="Default">
+      <node ref="J2" pin="1" pinfunction="TXD_1" pintype="passive"/>
+      <node ref="R2" pin="2" pinfunction="TXD_2" pintype="passive"/>
+      <node ref="TP3" pin="1" pinfunction="TXD_1" pintype="passive"/>
+      <node ref="U2" pin="1" pinfunction="TXD_1" pintype="input"/>
+    </net>
+    <net code="8" name="/VIN" class="Default">
+      <node ref="D1" pin="2" pinfunction="VIN_2" pintype="passive"/>
+      <node ref="J1" pin="1" pinfunction="VIN_1" pintype="passive"/>
+    </net>
+    <net code="9" name="/VIN_PROTECTED" class="Default">
+      <node ref="C1" pin="1" pinfunction="VIN_PROTECTED_1" pintype="passive"/>
+      <node ref="D1" pin="1" pinfunction="VIN_PROTECTED_1" pintype="passive"/>
+      <node ref="U1" pin="1" pinfunction="VIN_PROTECTED_1" pintype="power_in"/>
+    </net>
+    <net code="10" name="unconnected-(RX1-NC-Pad5)" class="Default">
+      <node ref="RX1" pin="5" pinfunction="NC_5" pintype="no_connect"/>
+    </net>
+    <net code="11" name="unconnected-(RX1-NC-Pad8)" class="Default">
+      <node ref="RX1" pin="8" pinfunction="NC_8" pintype="no_connect"/>
+    </net>
+    <net code="12" name="unconnected-(TX1-NC-Pad3)" class="Default">
+      <node ref="TX1" pin="3" pinfunction="NC_3" pintype="no_connect"/>
+    </net>
+    <net code="13" name="unconnected-(TX1-NC-Pad4)" class="Default">
+      <node ref="TX1" pin="4" pinfunction="NC_4" pintype="no_connect"/>
+    </net>
+    <net code="14" name="unconnected-(TX1-NC-Pad5)" class="Default">
+      <node ref="TX1" pin="5" pinfunction="NC_5" pintype="no_connect"/>
+    </net>
+    <net code="15" name="unconnected-(TX1-NC-Pad8)" class="Default">
+      <node ref="TX1" pin="8" pinfunction="NC_8" pintype="no_connect"/>
+    </net>
+    <net code="16" name="unconnected-(U2-NC-Pad5)" class="Default">
+      <node ref="U2" pin="5" pinfunction="NC_5" pintype="open_collector+no_connect"/>
+    </net>
+  </nets>
+</export>

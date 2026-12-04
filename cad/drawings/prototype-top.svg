@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="850" viewBox="-8 -10 112 85">
+<rect x="0" y="0" width="80" height="50" fill="#edf3ef" stroke="black" stroke-width=".2"/>
+<g font-family="sans-serif" font-size="1.7">
+<circle cx="3" cy="3" r="1.6" fill="white" stroke="black" stroke-width=".2"/>
+<circle cx="77" cy="3" r="1.6" fill="white" stroke="black" stroke-width=".2"/>
+<circle cx="3" cy="47" r="1.6" fill="white" stroke="black" stroke-width=".2"/>
+<circle cx="77" cy="47" r="1.6" fill="white" stroke="black" stroke-width=".2"/>
+<rect x="15.7" y="6.5" width="4.6" height="3" fill="none" stroke="#354e59" stroke-width=".15"/><text x="15.7" y="5.5">D1</text>
+<rect x="26.740000000000002" y="4.79" width="11.6" height="8.5" fill="none" stroke="#354e59" stroke-width=".15"/><text x="26.740000000000002" y="3.79">U1</text>
+<rect x="20.635" y="22.905" width="6.35" height="9.81" fill="none" stroke="#354e59" stroke-width=".15"/><text x="20.635" y="21.905">U2</text>
+<rect x="42.11" y="35.97" width="10.16" height="18.8" fill="none" stroke="#354e59" stroke-width=".15"/><text x="42.11" y="34.97">TX1</text>
+<rect x="63.11" y="35.97" width="10.16" height="18.8" fill="none" stroke="#354e59" stroke-width=".15"/><text x="63.11" y="34.97">RX1</text>
+<rect x="34.58" y="22.25" width="9.0" height="3.5" fill="none" stroke="#354e59" stroke-width=".15"/><text x="34.58" y="21.25">R1</text>
+<rect x="8.58" y="33.25" width="9.0" height="3.5" fill="none" stroke="#354e59" stroke-width=".15"/><text x="8.58" y="32.25">R2</text>
+<rect x="48.58" y="6.25" width="9.0" height="3.5" fill="none" stroke="#354e59" stroke-width=".15"/><text x="48.58" y="5.25">R3</text>
+<rect x="62.77" y="6.5" width="3.0" height="3.0" fill="none" stroke="#354e59" stroke-width=".15"/><text x="62.77" y="5.5">LED1</text>
+<rect x="16.5" y="13.5" width="5.0" height="5.0" fill="none" stroke="#354e59" stroke-width=".15"/><text x="16.5" y="12.5">C1</text>
+<rect x="41.5" y="12.5" width="5.0" height="5.0" fill="none" stroke="#354e59" stroke-width=".15"/><text x="41.5" y="11.5">C2</text>
+<rect x="45.5" y="26.5" width="5.0" height="5.0" fill="none" stroke="#354e59" stroke-width=".15"/><text x="45.5" y="25.5">C3</text>
+<rect x="27.77" y="16.5" width="5.0" height="3.0" fill="none" stroke="#354e59" stroke-width=".15"/><text x="27.77" y="15.5">C4</text>
+<rect x="62.77" y="27.5" width="5.0" height="3.0" fill="none" stroke="#354e59" stroke-width=".15"/><text x="62.77" y="26.5">C5</text>
+<rect x="6.73" y="20.73" width="2.54" height="7.62" fill="none" stroke="#354e59" stroke-width=".15"/><text x="6.73" y="19.73">J2</text>
+<circle cx="8" cy="8.0" r=".45" fill="#9b7a3c"/>
+<circle cx="8" cy="10.54" r=".45" fill="#9b7a3c"/>
+<circle cx="20.15" cy="8" r=".45" fill="#9b7a3c"/>
+<circle cx="15.85" cy="8" r=".45" fill="#9b7a3c"/>
+<circle cx="30.0" cy="8" r=".45" fill="#9b7a3c"/>
+<circle cx="32.54" cy="8" r=".45" fill="#9b7a3c"/>
+<circle cx="35.08" cy="8" r=".45" fill="#9b7a3c"/>
+<circle cx="20" cy="24.0" r=".45" fill="#9b7a3c"/>
+<circle cx="20" cy="26.54" r=".45" fill="#9b7a3c"/>
+<circle cx="20" cy="29.08" r=".45" fill="#9b7a3c"/>
+<circle cx="20" cy="31.62" r=".45" fill="#9b7a3c"/>
+<circle cx="27.62" cy="24.0" r=".45" fill="#9b7a3c"/>
+<circle cx="27.62" cy="26.54" r=".45" fill="#9b7a3c"/>
+<circle cx="27.62" cy="29.08" r=".45" fill="#9b7a3c"/>
+<circle cx="27.62" cy="31.62" r=".45" fill="#9b7a3c"/>
+<circle cx="51" cy="38" r=".45" fill="#9b7a3c"/>
+<circle cx="48.46" cy="38" r=".45" fill="#9b7a3c"/>
+<circle cx="45.92" cy="38" r=".45" fill="#9b7a3c"/>
+<circle cx="43.38" cy="38" r=".45" fill="#9b7a3c"/>
+<circle cx="43.38" cy="45.62" r=".45" fill="#9b7a3c"/>
+<circle cx="51" cy="45.62" r=".45" fill="#9b7a3c"/>
+<circle cx="72" cy="38" r=".45" fill="#9b7a3c"/>
+<circle cx="69.46" cy="38" r=".45" fill="#9b7a3c"/>
+<circle cx="66.92" cy="38" r=".45" fill="#9b7a3c"/>
+<circle cx="64.38" cy="38" r=".45" fill="#9b7a3c"/>
+<circle cx="64.38" cy="45.62" r=".45" fill="#9b7a3c"/>
+<circle cx="72" cy="45.62" r=".45" fill="#9b7a3c"/>
+<circle cx="34" cy="24" r=".45" fill="#9b7a3c"/>
+<circle cx="44.16" cy="24" r=".45" fill="#9b7a3c"/>
+<circle cx="8" cy="35" r=".45" fill="#9b7a3c"/>
+<circle cx="18.16" cy="35" r=".45" fill="#9b7a3c"/>
+<circle cx="48" cy="8" r=".45" fill="#9b7a3c"/>
+<circle cx="58.16" cy="8" r=".45" fill="#9b7a3c"/>
+<circle cx="63" cy="8" r=".45" fill="#9b7a3c"/>
+<circle cx="65.54" cy="8" r=".45" fill="#9b7a3c"/>
+<circle cx="18" cy="16" r=".45" fill="#9b7a3c"/>
+<circle cx="20.0" cy="16" r=".45" fill="#9b7a3c"/>
+<circle cx="43" cy="15" r=".45" fill="#9b7a3c"/>
+<circle cx="45.0" cy="15" r=".45" fill="#9b7a3c"/>
+<circle cx="47" cy="29" r=".45" fill="#9b7a3c"/>
+<circle cx="49.0" cy="29" r=".45" fill="#9b7a3c"/>
+<circle cx="29" cy="18" r=".45" fill="#9b7a3c"/>
+<circle cx="31.54" cy="18" r=".45" fill="#9b7a3c"/>
+<circle cx="64" cy="29" r=".45" fill="#9b7a3c"/>
+<circle cx="66.54" cy="29" r=".45" fill="#9b7a3c"/>
+<circle cx="8" cy="22.0" r=".45" fill="#9b7a3c"/>
+<circle cx="8" cy="24.54" r=".45" fill="#9b7a3c"/>
+<circle cx="8" cy="27.08" r=".45" fill="#9b7a3c"/>
+<circle cx="39" cy="17" r=".45" fill="#9b7a3c"/>
+<circle cx="55" cy="17" r=".45" fill="#9b7a3c"/>
+<circle cx="12" cy="43" r=".45" fill="#9b7a3c"/>
+<circle cx="67" cy="21" r=".45" fill="#9b7a3c"/>
+<circle cx="39" cy="20" r=".45" fill="#9b7a3c"/>
+<circle cx="32" cy="33" r=".45" fill="#9b7a3c"/>
+<text x="0" y="62">OMA Target A A0 — 80 × 50 × 1.6 mm; holes Ø3.2 at (3,3),(77,3),(3,47),(77,47)</text>
+<text x="0" y="67">© 2026 Kadhiravan EG. All Rights Reserved. DESIGN REVIEW ONLY — NOT FOR FABRICATION</text>
+<text x="0" y="72">Top view / PCB coordinates. Part bodies are clearance envelopes; supplier fit review outstanding.</text></g></svg>

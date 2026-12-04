@@ -444,3 +444,19 @@ and Settings; **Fit board** restores the full model after zooming or panning.
 See [testing evidence](docs/testing-report.md) and the
 [next research milestones](docs/roadmap.md). This is completion of the initial
 software milestone, not experimental validation of an optical motherboard.
+
+## Hardware engineering phase: M0 and M1
+
+OMA is a hardware research project. The initial software milestone above does not
+mean that the motherboard or a physical optical link has been completed.
+
+A local engineering iteration now includes requirements and a gap analysis, an
+editable KiCad Target A adapter, routed PCB, BOM, optical power-window calculation,
+AVR link-test firmware, portable PRBS logic and parametric engineering CAD. Start
+with [hardware status](docs/verification/milestone-status.md),
+[the prototype design](hardware/prototype/README.md),
+[requirements](docs/requirements/hardware-requirements.md) and
+[the release gate](docs/manufacturing/prototype-release-gate.md).
+The candidate is **not released for fabrication**: optical power closure, supplier
+footprint/rail review, disclosure review and physical measurements remain open.
+All Rights Reserved. No hardware functionality is claimed without measured evidence.

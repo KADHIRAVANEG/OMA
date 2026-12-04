@@ -1,0 +1,17 @@
+{
+  "planning": "deep",
+  "delegation": "none",
+  "scope": "M0/M1 prototype engineering, independent supporting M2 artifacts; preserve all existing work",
+  "decision": "Two 5-V UART endpoints with enclosed Broadcom LED transceivers and external duplex POF; no custom CPU/DDR interfaces",
+  "risk": "Electrical and optical design requires independent review and physical testing",
+  "publication": "Maintainer explicitly authorized committing and pushing the current hardware iteration to Feature; no fabrication or manufacturing release authorized.",
+  "evidence": "Existing repository has analytical models and presentation geometry only; no electrical, PCB, firmware or native engineering CAD source",
+  "verification": [
+    "KiCad ERC/DRC where tools can run",
+    "Independent calculations",
+    "Host C protocol tests",
+    "HDL simulation",
+    "CAD interference checks",
+    "No claimed laboratory results"
+  ]
+}

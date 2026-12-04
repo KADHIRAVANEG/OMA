@@ -1,0 +1,703 @@
+{
+  "pads": [
+    {
+      "ref": "J1",
+      "number": "1",
+      "x": 8,
+      "y": 8.0,
+      "net": "VIN",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "J1",
+      "number": "2",
+      "x": 8,
+      "y": 10.54,
+      "net": "GND",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "D1",
+      "number": "1",
+      "x": 20.15,
+      "y": 8,
+      "net": "VIN_PROTECTED",
+      "radius": 1.0,
+      "layers": [
+        0
+      ]
+    },
+    {
+      "ref": "D1",
+      "number": "2",
+      "x": 15.85,
+      "y": 8,
+      "net": "VIN",
+      "radius": 1.0,
+      "layers": [
+        0
+      ]
+    },
+    {
+      "ref": "U1",
+      "number": "1",
+      "x": 30.0,
+      "y": 8,
+      "net": "VIN_PROTECTED",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U1",
+      "number": "2",
+      "x": 32.54,
+      "y": 8,
+      "net": "GND",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U1",
+      "number": "3",
+      "x": 35.08,
+      "y": 8,
+      "net": "+5V",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U2",
+      "number": "1",
+      "x": 20,
+      "y": 24.0,
+      "net": "TXD",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U2",
+      "number": "2",
+      "x": 20,
+      "y": 26.54,
+      "net": "+5V",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U2",
+      "number": "3",
+      "x": 20,
+      "y": 29.08,
+      "net": "LED_K",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U2",
+      "number": "4",
+      "x": 20,
+      "y": 31.62,
+      "net": "GND",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U2",
+      "number": "8",
+      "x": 27.62,
+      "y": 24.0,
+      "net": "+5V",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U2",
+      "number": "7",
+      "x": 27.62,
+      "y": 26.54,
+      "net": "+5V",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U2",
+      "number": "6",
+      "x": 27.62,
+      "y": 29.08,
+      "net": "+5V",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "U2",
+      "number": "5",
+      "x": 27.62,
+      "y": 31.62,
+      "net": null,
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "TX1",
+      "number": "1",
+      "x": 51,
+      "y": 38,
+      "net": "LED_A",
+      "radius": 1.27287,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "TX1",
+      "number": "2",
+      "x": 48.46,
+      "y": 38,
+      "net": "LED_K",
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "TX1",
+      "number": "3",
+      "x": 45.92,
+      "y": 38,
+      "net": null,
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "TX1",
+      "number": "4",
+      "x": 43.38,
+      "y": 38,
+      "net": null,
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "TX1",
+      "number": "5",
+      "x": 43.38,
+      "y": 45.62,
+      "net": null,
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "TX1",
+      "number": "8",
+      "x": 51,
+      "y": 45.62,
+      "net": null,
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "RX1",
+      "number": "1",
+      "x": 72,
+      "y": 38,
+      "net": "RXD",
+      "radius": 1.27287,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "RX1",
+      "number": "2",
+      "x": 69.46,
+      "y": 38,
+      "net": "GND",
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "RX1",
+      "number": "3",
+      "x": 66.92,
+      "y": 38,
+      "net": "+5V",
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "RX1",
+      "number": "4",
+      "x": 64.38,
+      "y": 38,
+      "net": "+5V",
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "RX1",
+      "number": "5",
+      "x": 64.38,
+      "y": 45.62,
+      "net": null,
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "RX1",
+      "number": "8",
+      "x": 72,
+      "y": 45.62,
+      "net": null,
+      "radius": 0.9,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "R1",
+      "number": "1",
+      "x": 34,
+      "y": 24,
+      "net": "+5V",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "R1",
+      "number": "2",
+      "x": 44.16,
+      "y": 24,
+      "net": "LED_A",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "R2",
+      "number": "1",
+      "x": 8,
+      "y": 35,
+      "net": "+5V",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "R2",
+      "number": "2",
+      "x": 18.16,
+      "y": 35,
+      "net": "TXD",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "R3",
+      "number": "1",
+      "x": 48,
+      "y": 8,
+      "net": "+5V",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "R3",
+      "number": "2",
+      "x": 58.16,
+      "y": 8,
+      "net": "POWER_LED_A",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "LED1",
+      "number": "1",
+      "x": 63,
+      "y": 8,
+      "net": "GND",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "LED1",
+      "number": "2",
+      "x": 65.54,
+      "y": 8,
+      "net": "POWER_LED_A",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C1",
+      "number": "1",
+      "x": 18,
+      "y": 16,
+      "net": "VIN_PROTECTED",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C1",
+      "number": "2",
+      "x": 20.0,
+      "y": 16,
+      "net": "GND",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C2",
+      "number": "1",
+      "x": 43,
+      "y": 15,
+      "net": "+5V",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C2",
+      "number": "2",
+      "x": 45.0,
+      "y": 15,
+      "net": "GND",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C3",
+      "number": "1",
+      "x": 47,
+      "y": 29,
+      "net": "+5V",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C3",
+      "number": "2",
+      "x": 49.0,
+      "y": 29,
+      "net": "GND",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C4",
+      "number": "1",
+      "x": 29,
+      "y": 18,
+      "net": "+5V",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C4",
+      "number": "2",
+      "x": 31.54,
+      "y": 18,
+      "net": "GND",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C5",
+      "number": "1",
+      "x": 64,
+      "y": 29,
+      "net": "+5V",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "C5",
+      "number": "2",
+      "x": 66.54,
+      "y": 29,
+      "net": "GND",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "J2",
+      "number": "1",
+      "x": 8,
+      "y": 22.0,
+      "net": "TXD",
+      "radius": 1.2021549999999999,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "J2",
+      "number": "2",
+      "x": 8,
+      "y": 24.54,
+      "net": "RXD",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "J2",
+      "number": "3",
+      "x": 8,
+      "y": 27.08,
+      "net": "GND",
+      "radius": 0.85,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "TP1",
+      "number": "1",
+      "x": 39,
+      "y": 17,
+      "net": "+5V",
+      "radius": 0.75,
+      "layers": [
+        0
+      ]
+    },
+    {
+      "ref": "TP2",
+      "number": "1",
+      "x": 55,
+      "y": 17,
+      "net": "GND",
+      "radius": 0.75,
+      "layers": [
+        0
+      ]
+    },
+    {
+      "ref": "TP3",
+      "number": "1",
+      "x": 12,
+      "y": 43,
+      "net": "TXD",
+      "radius": 0.75,
+      "layers": [
+        0
+      ]
+    },
+    {
+      "ref": "TP4",
+      "number": "1",
+      "x": 67,
+      "y": 21,
+      "net": "RXD",
+      "radius": 0.75,
+      "layers": [
+        0
+      ]
+    },
+    {
+      "ref": "TP5",
+      "number": "1",
+      "x": 39,
+      "y": 20,
+      "net": "LED_A",
+      "radius": 0.75,
+      "layers": [
+        0
+      ]
+    },
+    {
+      "ref": "TP6",
+      "number": "1",
+      "x": 32,
+      "y": 33,
+      "net": "LED_K",
+      "radius": 0.75,
+      "layers": [
+        0
+      ]
+    },
+    {
+      "ref": "H1",
+      "number": "",
+      "x": 3,
+      "y": 3,
+      "net": null,
+      "radius": 1.6,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "H2",
+      "number": "",
+      "x": 77,
+      "y": 3,
+      "net": null,
+      "radius": 1.6,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "H3",
+      "number": "",
+      "x": 3,
+      "y": 47,
+      "net": null,
+      "radius": 1.6,
+      "layers": [
+        0,
+        1
+      ]
+    },
+    {
+      "ref": "H4",
+      "number": "",
+      "x": 77,
+      "y": 47,
+      "net": null,
+      "radius": 1.6,
+      "layers": [
+        0,
+        1
+      ]
+    }
+  ],
+  "nets": {
+    "+5V": 1,
+    "GND": 2,
+    "LED_A": 3,
+    "LED_K": 4,
+    "POWER_LED_A": 5,
+    "RXD": 6,
+    "TXD": 7,
+    "VIN": 8,
+    "VIN_PROTECTED": 9
+  }
+}

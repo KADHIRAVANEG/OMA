@@ -1,0 +1,16 @@
+make: Entering directory '/home/kadhir/Projects/OMA/firmware'
+/home/kadhir/.cache/oma-engineering-tools/avr/bin/avr-gcc -std=gnu11 -Os -Wall -Wextra -Werror -mmcu=atmega2560 -DF_CPU=16000000UL -Iinclude src/oma_protocol.c src/mega2560.c -o build/oma_mega2560.elf
+/home/kadhir/.cache/oma-engineering-tools/avr/bin/avr-objcopy -O ihex -R .eeprom build/oma_mega2560.elf build/oma_mega2560.hex
+/home/kadhir/.cache/oma-engineering-tools/avr/bin/avr-size -C --mcu=atmega2560 build/oma_mega2560.elf
+AVR Memory Usage
+----------------
+Device: atmega2560
+
+Program:    4578 bytes (1.7% Full)
+(.text + .data + .bootloader)
+
+Data:        390 bytes (4.8% Full)
+(.data + .bss + .noinit)
+
+
+make: Leaving directory '/home/kadhir/Projects/OMA/firmware'

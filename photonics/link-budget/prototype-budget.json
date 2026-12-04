@@ -1,0 +1,45 @@
+{
+  "status": "Analytically checked",
+  "optical_reference_budget": {
+    "received_min_dbm": -17.0,
+    "received_max_dbm": -8.1,
+    "sensitivity_margin_db": 4.600000000000001,
+    "overload_margin_db": -1.4000000000000004,
+    "sensitivity_reserve_db": 3.6000000000000014,
+    "overload_reserve_db": -2.4000000000000004,
+    "window_closed": false
+  },
+  "led_resistor_screen": {
+    "min_a": 0.04164332399626517,
+    "nominal_a": 0.0603921568627451,
+    "max_a": 0.0784313725490196,
+    "worst_resistor_power_w": 0.2980392156862745,
+    "resistor_rating_w": 0.5,
+    "dc_limit_a": 0.08,
+    "current_below_limit": true,
+    "status": "Analytically checked; diode voltage limits are specified at 60 mA, so this screening bound requires measured current validation"
+  },
+  "uart": {
+    "baud": 250000,
+    "bits_per_wire_byte": 10,
+    "payload_bytes": 64,
+    "frame_bytes": 74,
+    "ideal_payload_bps": 172972.97297297296,
+    "serialization_s": 0.00296
+  },
+  "zero_errors_3000000_bits_95pct_upper_ber": 9.985769259397262e-07,
+  "zero_errors_3000000000_bits_95pct_upper_ber": 9.985774240194182e-10,
+  "power_screen": {
+    "assumed_5v_current_a": 0.175,
+    "assumed_regulator_efficiency": 0.8,
+    "assumed_input_power_w": 1.11375,
+    "status": "Proposed conservative estimate; must measure"
+  },
+  "release_blockers": [
+    "Short-link receiver overdrive window is not closed",
+    "60-mA optical guarantees do not cover the full resistor-driven current range",
+    "Footprints, rail tolerance and endpoint levels need independent review",
+    "No procurement, physical assembly or measured operation"
+  ],
+  "loss_accounting": "Transceiver coupling included in manufacturer reference; additional_loss_db is an explicit allowance, not measured loss."
+}
