@@ -1,0 +1,104 @@
+"""Independent arithmetic, screening and reproducibility checks for matched links."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from oma.matched_link import Bounds, Medium, evaluate, run, strict_negative_domain
+
+
+def medium(
+    idle: tuple[float, float],
+    increment: tuple[float, float],
+    loss: tuple[float, float] = (2, 3),
+) -> Medium:
+    return Medium(
+        idle_w=Bounds(*idle),
+        incremental_full_load_w=Bounds(*increment),
+        fixed_loss_db=Bounds(*loss),
+        loss_per_m_db=Bounds(0, 0),
+        allowed_loss_db=Bounds(3, 4),
+        effective_index=Bounds(1.5, 1.5),
+        endpoint_latency_ns=Bounds(6, 8),
+    )
+
+
+def test_matched_two_direction_rate_power_and_frame_latency():
+    electrical = medium((0.2, 0.25), (0.8, 0.9))
+    optical = medium((0.4, 0.45), (0.2, 0.3))
+    result = evaluate(electrical, optical, 0.15, 0.5, 0.9, 12000)
+    cu = result["copper"]
+    assert cu["useful_ceiling_aggregate_bps"] == pytest.approx(28.8e9)
+    assert cu["provisioned_power_w"]["lo"] == pytest.approx(0.6)
+    assert cu["energy_per_useful_bit_pj"]["lo"] == pytest.approx(0.6e12 / 28.8e9)
+    expected_latency = 12000e9 / 32e9 + 0.15 * 1.5e9 / 299_792_458 + 6
+    assert cu["one_way_frame_latency_ns"]["lo"] == pytest.approx(expected_latency)
+    assert cu["budget_status"] == "within_budget"  # boundary margin exactly 0
+
+
+@pytest.mark.parametrize("loss,status", [((3, 5), "uncertain"), ((5, 6), "over_budget")])
+def test_gate_suppresses_comparison(loss, status):
+    copper = medium((0.2, 0.25), (0.8, 0.9), loss=loss)
+    optical = medium((0.4, 0.45), (0.2, 0.3))
+    r = evaluate(copper, optical, 0.15, 1, 0.9, 12000)
+    assert r["copper"]["budget_status"] == status
+    assert r["copper"]["energy_per_useful_bit_pj"] is None
+    assert r["comparison"] == "not_comparable"
+    assert r["strict_advantage_utilization_domains"] is None
+
+
+def test_no_energy_or_observed_latency_at_idle():
+    m = medium((0.2, 0.25), (0.8, 0.9))
+    r = evaluate(m, m, 0.15, 0, 0.9, 12000)
+    assert r["copper"]["provisioned_power_w"] == {"lo": 0.2, "hi": 0.25}
+    assert r["copper"]["useful_ceiling_aggregate_bps"] == 0
+    assert r["copper"]["one_way_frame_latency_ns"] is None
+    assert r["copper"]["energy_per_useful_bit_pj"] is None
+    assert r["optical_minus_copper_power_w"] is None
+
+
+def test_crossover_ranges_and_ties():
+    copper = medium((0.25, 0.25), (1, 1))
+    optical = medium((0.5, 0.5), (0.5, 0.5))
+    tie = evaluate(copper, optical, 0.1, 0.5, 1, 1)
+    assert tie["comparison"] == "equal_throughout_bounds"
+    advantages = tie["strict_advantage_utilization_domains"]
+    assert advantages["optical_lower"] == {
+        "lower": 0.5,
+        "upper": 1,
+        "include_lower": False,
+        "include_upper": True,
+    }
+    assert advantages["copper_lower"] == {
+        "lower": 0,
+        "upper": 0.5,
+        "include_lower": False,
+        "include_upper": False,
+    }
+    assert strict_negative_domain(-1, 1)["include_upper"] is False
+    assert strict_negative_domain(1, -1) is None
+    assert strict_negative_domain(0, 0) is None
+    assert strict_negative_domain(-1, 0)["include_upper"] is True
+
+
+def test_example_is_reproducible_and_exercises_gates():
+    path = Path(__file__).resolve().parents[1] / "benchmarks/matched-link-hypothetical.json"
+    config = json.loads(path.read_text())
+    report = run(config)
+    assert report == run(config)
+    assert len(report["cases"]) == 20
+    assert report["classification"] == "hypothetical_sensitivity"
+    at_15_cm = [row for row in report["cases"] if row["distance_m"] == 0.15]
+    assert at_15_cm[1]["comparison"] == "copper_lower_throughout_bounds"
+    assert at_15_cm[2]["comparison"] == "no_strict_advantage_throughout_bounds"
+    assert at_15_cm[3]["comparison"] == "optical_lower_throughout_bounds"
+    assert report["cases"][-1]["copper"]["budget_status"] == "over_budget"
+    with pytest.raises(ValueError, match="only hypothetical"):
+        run({**config, "classification": "measured"})
+    with pytest.raises(ValueError, match="numeric"):
+        run({**config, "utilization": [True]})
+    with pytest.raises(ValueError, match="positive integer"):
+        run({**config, "frame_bits": 1.5})
+    with pytest.raises(ValueError, match="finite"):
+        run({**config, "distance_m": [float("nan")]})

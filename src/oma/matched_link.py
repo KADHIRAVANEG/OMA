@@ -1,0 +1,254 @@
+"""Bounded, idealized full-duplex link comparison; no hardware predictions."""
+
+import argparse
+import json
+import math
+from dataclasses import asdict, dataclass, fields
+from pathlib import Path
+from typing import Any, Literal
+
+from oma.models import C_M_S
+
+DIRECTION_RATE_BPS = 32_000_000_000
+DIRECTIONS = 2
+Feasibility = Literal["within_budget", "uncertain", "over_budget"]
+
+
+def number(value: object, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (float, int)):
+        raise ValueError(f"{label} must be numeric")
+    if not math.isfinite(value):
+        raise ValueError(f"{label} must be finite")
+    return float(value)
+
+
+@dataclass(frozen=True)
+class Bounds:
+    """Closed range. This is not a probability distribution."""
+
+    lo: float
+    hi: float
+
+    def __post_init__(self) -> None:
+        if number(self.lo, "lower endpoint") > number(self.hi, "upper endpoint"):
+            raise ValueError("lower endpoint must not exceed upper endpoint")
+
+    @classmethod
+    def parse(cls, value: object, label: str) -> "Bounds":
+        if not isinstance(value, list) or len(value) != 2:
+            raise ValueError(f"{label} must be [low, high]")
+        return cls(number(value[0], label), number(value[1], label))
+
+    def add(self, other: "Bounds") -> "Bounds":
+        return Bounds(self.lo + other.lo, self.hi + other.hi)
+
+    def minus(self, other: "Bounds") -> "Bounds":
+        return Bounds(self.lo - other.hi, self.hi - other.lo)
+
+    def scale(self, factor: float) -> "Bounds":
+        if factor < 0:
+            raise ValueError("this study only scales intervals by nonnegative numbers")
+        return Bounds(self.lo * factor, self.hi * factor)
+
+
+@dataclass(frozen=True)
+class Medium:
+    # All power bounds are total watts for both directions and both ends.
+    idle_w: Bounds
+    incremental_full_load_w: Bounds
+    fixed_loss_db: Bounds
+    loss_per_m_db: Bounds
+    allowed_loss_db: Bounds
+    effective_index: Bounds
+    endpoint_latency_ns: Bounds
+
+    def __post_init__(self) -> None:
+        for field in fields(self):
+            if getattr(self, field.name).lo < 0:
+                raise ValueError(f"{field.name} must be nonnegative")
+        if self.effective_index.lo < 1:
+            raise ValueError("effective_index must be at least 1")
+
+    @classmethod
+    def parse(cls, value: object) -> "Medium":
+        names = {field.name for field in fields(cls)}
+        if not isinstance(value, dict) or set(value) != names:
+            raise ValueError(
+                f"medium must contain exactly these fields: {', '.join(sorted(names))}"
+            )
+        return cls(**{key: Bounds.parse(val, key) for key, val in value.items()})
+
+    def margin(self, distance_m: float) -> Bounds:
+        return self.allowed_loss_db.minus(
+            self.fixed_loss_db.add(self.loss_per_m_db.scale(distance_m))
+        )
+
+
+def gate(margin: Bounds) -> Feasibility:
+    if margin.lo >= 0:
+        return "within_budget"
+    if margin.hi < 0:
+        return "over_budget"
+    return "uncertain"
+
+
+def strict_negative_domain(intercept: float, slope: float) -> dict[str, float | bool] | None:
+    """Intersection of a + b*u < 0 with 0 < u <= 1; without floating root probes."""
+    if slope == 0:
+        if intercept < 0:
+            return {"lower": 0, "upper": 1, "include_lower": False, "include_upper": True}
+        return None
+    crossing = -intercept / slope
+    if slope > 0:
+        if crossing <= 0:
+            return None
+        return {
+            "lower": 0,
+            "upper": min(1.0, crossing),
+            "include_lower": False,
+            "include_upper": crossing > 1,
+        }
+    if crossing >= 1:
+        return None
+    return {
+        "lower": max(0.0, crossing),
+        "upper": 1,
+        "include_lower": False,
+        "include_upper": True,
+    }
+
+
+def evaluate(
+    copper: Medium,
+    optical: Medium,
+    distance_m: float,
+    utilization: float,
+    payload_fraction: float,
+    frame_bits: int,
+) -> dict[str, object]:
+    if number(distance_m, "distance_m") < 0:
+        raise ValueError("distance_m must be nonnegative")
+    if not 0 <= number(utilization, "utilization") <= 1:
+        raise ValueError("utilization must be in [0, 1]")
+    if not 0 < number(payload_fraction, "payload_fraction") <= 1:
+        raise ValueError("payload_fraction must be in (0, 1]")
+    if not isinstance(frame_bits, int) or isinstance(frame_bits, bool) or frame_bits < 1:
+        raise ValueError("frame_bits must be a positive integer")
+    aggregate_raw_bps = DIRECTIONS * DIRECTION_RATE_BPS
+    useful_ceiling = aggregate_raw_bps * utilization * payload_fraction
+    serialization_ns = frame_bits * 1e9 / DIRECTION_RATE_BPS
+
+    def medium_stats(medium: Medium) -> tuple[Feasibility, dict[str, object]]:
+        margin = medium.margin(distance_m)
+        state = gate(margin)
+        power = medium.idle_w.add(medium.incremental_full_load_w.scale(utilization))
+        latency = medium.endpoint_latency_ns.add(
+            medium.effective_index.scale(distance_m * 1e9 / C_M_S)
+        ).add(Bounds(serialization_ns, serialization_ns))
+        is_feasible = state == "within_budget"
+        return state, {
+            "budget_status": state,
+            "loss_margin_db": asdict(margin),
+            "provisioned_power_w": asdict(power),
+            "useful_ceiling_aggregate_bps": useful_ceiling if is_feasible else None,
+            "one_way_frame_latency_ns": (
+                asdict(latency) if is_feasible and utilization > 0 else None
+            ),
+            "energy_per_useful_bit_pj": (
+                asdict(power.scale(1e12 / useful_ceiling))
+                if is_feasible and useful_ceiling > 0
+                else None
+            ),
+        }
+
+    cu_state, cu = medium_stats(copper)
+    op_state, op = medium_stats(optical)
+    idle = optical.idle_w.minus(copper.idle_w)
+    dynamic = optical.incremental_full_load_w.minus(copper.incremental_full_load_w)
+    both_feasible = cu_state == op_state == "within_budget"
+    comparison = "not_comparable"
+    delta = None
+    advantages = None
+    if both_feasible:
+        advantages = {
+            "optical_lower": strict_negative_domain(idle.hi, dynamic.hi),
+            "copper_lower": strict_negative_domain(-idle.lo, -dynamic.lo),
+        }
+        if useful_ceiling > 0:
+            delta = idle.add(dynamic.scale(utilization))
+            if delta.hi < 0:
+                comparison = "optical_lower_throughout_bounds"
+            elif delta.lo > 0:
+                comparison = "copper_lower_throughout_bounds"
+            elif delta.lo == delta.hi == 0:
+                comparison = "equal_throughout_bounds"
+            else:
+                comparison = "no_strict_advantage_throughout_bounds"
+    return {
+        "distance_m": distance_m,
+        "utilization_per_direction": utilization,
+        "copper": cu,
+        "optical": op,
+        "comparison": comparison,
+        "optical_minus_copper_power_w": asdict(delta) if delta is not None else None,
+        "strict_advantage_utilization_domains": advantages,
+    }
+
+
+def run(config: object) -> dict[str, Any]:
+    names = {
+        "classification",
+        "copper",
+        "distance_m",
+        "frame_bits",
+        "optical",
+        "payload_fraction",
+        "utilization",
+    }
+    if not isinstance(config, dict) or set(config) != names:
+        raise ValueError(f"config must contain exactly these fields: {', '.join(sorted(names))}")
+    if config["classification"] != "hypothetical_sensitivity":
+        raise ValueError("only hypothetical_sensitivity comparisons are supported")
+    copper, optical = Medium.parse(config["copper"]), Medium.parse(config["optical"])
+    cases: list[dict[str, object]] = []
+    for name in ("distance_m", "utilization"):
+        if not isinstance(config[name], list) or not config[name]:
+            raise ValueError(f"{name} must be a nonempty list")
+    for distance in config["distance_m"]:
+        for load in config["utilization"]:
+            cases.append(
+                evaluate(
+                    copper,
+                    optical,
+                    number(distance, "distance_m"),
+                    number(load, "utilization"),
+                    number(config["payload_fraction"], "payload_fraction"),
+                    config["frame_bits"],
+                )
+            )
+    return {
+        "classification": "hypothetical_sensitivity",
+        "direction_rate_bps": DIRECTION_RATE_BPS,
+        "directions": DIRECTIONS,
+        "assumptions": config,
+        "cases": cases,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("config", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        report = run(json.loads(args.config.read_text(encoding="utf-8")))
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(
+            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
+    except (OSError, ValueError) as error:
+        parser.exit(2, f"oma matched-link: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

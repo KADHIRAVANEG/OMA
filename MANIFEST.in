@@ -4,6 +4,6 @@ recursive-include tests *.py
 recursive-include docs *.md *.json
 recursive-include references *.md
 recursive-include hardware *.md
-recursive-include benchmarks *.md
+recursive-include benchmarks *.md *.json
 # Hardware regression checks need the full proprietary working tree, not a simulator sdist.
 exclude tests/test_hardware_artifacts.py
