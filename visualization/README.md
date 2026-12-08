@@ -85,3 +85,14 @@ On mobile, swipe the navigation horizontally to reach all six sections.
 
 If manual pan or zoom moves the board out of view, use **Fit board** in the camera
 bar. Presets adapt to the viewport aspect ratio and exploded layer spacing.
+
+## Blender figures and Vercel
+
+The Overview panel includes two Blender illustrations under **Blender research
+figures**. Editable sources and generation instructions are in
+[`blender/`](blender/README.md). The web build serves optimized WebP renders;
+it does not serve the editable Blender file, research drafts, or hardware CAD.
+
+For a Vercel project linked to this repository, use **Vite** with Root Directory
+`visualization`, install command `npm ci`, build command `npm run build`, and
+output directory `dist`. This is a static site and needs no environment variables.

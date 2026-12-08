@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, lazy, Suspense, useState } from "react";
 import { useArchitecture } from "../hooks/useArchitecture";
 import { components } from "../data/components";
 import { layers } from "../data/architecture";
@@ -305,11 +305,14 @@ export function SimulationPanel({
     </div>
   );
 }
+const BlenderModelViewer = lazy(() => import("./BlenderModelViewer"));
+
 export function OverviewPanel({
   onNavigate,
 }: {
   onNavigate: (section: WorkbenchSection) => void;
 }) {
+  const [showBlenderModel, setShowBlenderModel] = useState(false);
   return (
     <section className="overview-panel">
       <span className="overview-mark">
@@ -360,6 +363,60 @@ export function OverviewPanel({
           </span>
         </button>
       </div>
+      <details className="research-disclosure blender-gallery">
+        <summary>Blender research figures</summary>
+        <div className="blender-gallery-actions">
+          <button
+            type="button"
+            aria-expanded={showBlenderModel}
+            onClick={() => setShowBlenderModel(!showBlenderModel)}
+          >
+            {showBlenderModel
+              ? "Hide Blender 3D model"
+              : "Open Blender 3D model"}
+          </button>
+          <a
+            href={import.meta.env.BASE_URL + "figures/oma-exploded.glb"}
+            download
+          >
+            Download GLB
+          </a>
+        </div>
+        {showBlenderModel && (
+          <Suspense fallback={<p role="status">Loading the Blender viewer…</p>}>
+            <BlenderModelViewer />
+          </Suspense>
+        )}
+        <p>
+          Two conceptual illustrations. Cyan marks optical data paths; amber
+          marks retained electrical connections. Neither is a measurement or a
+          fabrication drawing.
+        </p>
+        <figure>
+          <a href={import.meta.env.BASE_URL + "figures/oma-exploded.webp"}>
+            <img
+              src={import.meta.env.BASE_URL + "figures/oma-exploded.webp"}
+              alt="Exploded OMA concept with electronic components above separate cyan optical and amber electrical layers."
+              width={1600}
+              height={1080}
+              loading="lazy"
+            />
+          </a>
+          <figcaption>Exploded hybrid architecture</figcaption>
+        </figure>
+        <figure>
+          <a href={import.meta.env.BASE_URL + "figures/oma-link.webp"}>
+            <img
+              src={import.meta.env.BASE_URL + "figures/oma-link.webp"}
+              alt="Processor and accelerator linked through electrical-to-optical and optical-to-electrical conversion, with electrical power retained."
+              width={1600}
+              height={1080}
+              loading="lazy"
+            />
+          </a>
+          <figcaption>One proposed processor-to-accelerator link</figcaption>
+        </figure>
+      </details>
       <details className="research-disclosure">
         <summary>Research status & limitations</summary>
         <p>
