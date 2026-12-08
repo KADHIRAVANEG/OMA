@@ -1,0 +1,78 @@
+# Matched copper–optical link study
+
+**Status: reproducible sensitivity method, no measured or calibrated result.**
+
+Question: for a short processor-to-accelerator transport, when would an optical
+implementation have lower energy per delivered payload bit than a copper
+implementation at the same workload, while each meets its own loss budget?
+
+## Run
+
+From the repository root, with the Python package installed:
+
+```sh
+python -m oma.matched_link benchmarks/matched-link-hypothetical.json \
+  --output results/matched-link.json
+```
+
+The JSON records all inputs and all distance/load cases. It does not modify the
+previous six scenarios or their schemas. Array bounds are `[low, high]` and are
+treated as independent, closed intervals: not confidence levels, device
+tolerances, or probability distributions. The included numerical ranges exercise
+the method. None was fitted to data from any actual copper or optical part.
+
+## Measurement boundary and equations
+
+- Match the board route length, two active directions, **32 Gb/s raw in each
+  direction**, frame size, payload fraction and offered utilization. This is not
+  a protocol-compliant or measured 64 Gb/s implementation.
+- Per-medium loss margin is allowed loss minus fixed loss minus distance times
+  loss per metre. A lower margin of zero or greater is **within budget for all
+  stated inputs**; an upper margin below zero is **over budget for all stated
+  inputs**; otherwise it is **uncertain**. This is a scalar loss check, not a
+  prediction of bit errors or receiver overload. Future data need a documented
+  reference plane, electrical loss at a stated frequency and equalization,
+  and optical wavelength, coupling, receiver sensitivity and overload bounds.
+- For each implementation, enter the **total** idle watts plus the incremental
+  watts from idle to full symmetric traffic, across both endpoints, both
+  directions and any shared resources, counted once. Include the relevant
+  laser/tuning, modulation, detection, SerDes, equalization, and retiming where
+  applicable. Include electrical escape or conversion in both power and timing
+  as applicable; document what is out of scope. This model does not derive power
+  from loss or map utilization to device power states.
+- At utilization *u*, ideal aggregate useful throughput is two times the raw
+  per-direction rate times *u* times the common payload fraction. Compare
+  energy only when both loss budgets close across the bounds and there is
+  positive payload traffic. This ceiling assumes no errors, stalls, or replay;
+  matching a target error rate would require calibrated data and a new model
+  gate. A single direction would have half the aggregate throughput, **not**
+  necessarily half the power.
+- One-way frame latency adds serialization at the per-direction rate, path
+  propagation from the effective index, and the two endpoint delays in that
+  direction. It excludes queues, credits, clock recovery variability, and
+  application or protocol round trips. No usable latency or energy is printed
+  for uncertain or over-budget cases, or at zero traffic.
+- At a positive matched useful rate, compare watts directly: optical minus
+  copper is the idle-power difference plus *u* times the full-load-increment
+  difference. If its entire interval is below zero, optics is strictly lower;
+  if the entire interval is above zero, copper is strictly lower. If the
+  interval touches zero, or includes both signs, do not report a strict winner.
+  The report includes exact domains in *u* under these affine assumptions,
+  with ties excluded. They are not distance thresholds observed on hardware.
+
+## Provenance
+
+- [Intel's Hot Chips 2024 OCI presentation](https://hc2024.hotchips.org/assets/program/conference/day2/62_HC2024.Intel.Fathololoumi.Final.pdf)
+  reports a 32 Gb/s per-wavelength implementation. It motivates the selected
+  comparison rate only. Do not reuse that platform's energy number as a
+  board-scale end-to-end power or latency bound.
+- [IBM's board-level polymer-waveguide demonstration](https://research.ibm.com/publications/160-gbs-bidirectional-polymer-waveguide-board-level-optical-interconnects-using-cmos-cased-transceivers)
+  is implementation prior art, not a matched baseline.
+- [PCI-SIG Optical Aware Retimer ECN](https://pcisig.com/PCIExpress/ECN/Base/OpticalAwareRetimer)
+  is protocol context, not OMA compliance or validated optical integration.
+
+The next evidence gate is to identify one accessible copper channel and one
+optical implementation, establish equivalent measurement boundaries, and
+document comparable power states, goodput, error criteria, length, and
+uncertainty. If data do not support a boundary or a comparison, report that
+gap instead of assigning unqualified hardware numbers.

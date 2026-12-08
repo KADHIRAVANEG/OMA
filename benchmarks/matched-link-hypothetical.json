@@ -1,0 +1,25 @@
+{
+  "classification": "hypothetical_sensitivity",
+  "distance_m": [0.05, 0.15, 0.25, 0.35, 0.45],
+  "utilization": [0, 0.1, 0.5, 1],
+  "frame_bits": 12000,
+  "payload_fraction": 0.9,
+  "copper": {
+    "idle_w": [0.16, 0.20],
+    "incremental_full_load_w": [0.8, 0.95],
+    "fixed_loss_db": [2.5, 3.5],
+    "loss_per_m_db": [43, 52],
+    "allowed_loss_db": [17, 19],
+    "effective_index": [1.7, 2.2],
+    "endpoint_latency_ns": [3, 8]
+  },
+  "optical": {
+    "idle_w": [0.33, 0.38],
+    "incremental_full_load_w": [0.30, 0.40],
+    "fixed_loss_db": [4, 5],
+    "loss_per_m_db": [0.25, 1.5],
+    "allowed_loss_db": [9, 12],
+    "effective_index": [1.45, 1.65],
+    "endpoint_latency_ns": [6, 15]
+  }
+}
