@@ -1928,3 +1928,8 @@ details[open] summary {
   border-radius: 0.5rem;
   background: #122132;
 }
+
+.blender-gallery-actions button[aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration-thickness: 0.15em;
+}

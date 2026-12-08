@@ -312,7 +312,13 @@ export function OverviewPanel({
 }: {
   onNavigate: (section: WorkbenchSection) => void;
 }) {
-  const [showBlenderModel, setShowBlenderModel] = useState(false);
+  const [blenderModel, setBlenderModel] = useState<"original" | "cm5" | null>(
+    null,
+  );
+  const assetRoot = import.meta.env.BASE_URL + "figures/";
+  const modelUrl =
+    assetRoot +
+    (blenderModel === "cm5" ? "oma-cm5-carrier.glb" : "oma-exploded.glb");
   return (
     <section className="overview-panel">
       <span className="overview-mark">
@@ -365,33 +371,55 @@ export function OverviewPanel({
       </div>
       <details className="research-disclosure blender-gallery">
         <summary>Blender research figures</summary>
+        <p>
+          Cyan marks proposed optical data routes and amber marks retained
+          electrical connections. Neither is a measurement or a fabrication
+          drawing.
+        </p>
         <div className="blender-gallery-actions">
           <button
             type="button"
-            aria-expanded={showBlenderModel}
-            onClick={() => setShowBlenderModel(!showBlenderModel)}
+            aria-expanded={blenderModel === "original"}
+            onClick={() =>
+              setBlenderModel(blenderModel === "original" ? null : "original")
+            }
           >
-            {showBlenderModel
+            {blenderModel === "original"
               ? "Hide Blender 3D model"
               : "Open Blender 3D model"}
           </button>
-          <a
-            href={import.meta.env.BASE_URL + "figures/oma-exploded.glb"}
-            download
+          <button
+            type="button"
+            aria-expanded={blenderModel === "cm5"}
+            onClick={() =>
+              setBlenderModel(blenderModel === "cm5" ? null : "cm5")
+            }
           >
+            {blenderModel === "cm5"
+              ? "Hide Raspberry Pi carrier"
+              : "Open Raspberry Pi carrier"}
+          </button>
+          <a href={modelUrl} download>
             Download GLB
           </a>
         </div>
-        {showBlenderModel && (
+        {blenderModel && (
           <Suspense fallback={<p role="status">Loading the Blender viewer…</p>}>
-            <BlenderModelViewer />
+            {blenderModel === "cm5" && (
+              <p>
+                Raspberry Pi Compute Module 5 carrier proposal. The 160 × 90 mm
+                envelope matches the CM5 IO Board; the green module placement,
+                amber electrical paths, and cyan optical expansion are
+                conceptual.
+              </p>
+            )}
+            <BlenderModelViewer
+              key={blenderModel}
+              modelUrl={modelUrl}
+              layerControls={blenderModel === "original"}
+            />
           </Suspense>
         )}
-        <p>
-          Two conceptual illustrations. Cyan marks optical data paths; amber
-          marks retained electrical connections. Neither is a measurement or a
-          fabrication drawing.
-        </p>
         <figure>
           <a href={import.meta.env.BASE_URL + "figures/oma-exploded.webp"}>
             <img
