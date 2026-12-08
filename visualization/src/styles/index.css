@@ -1888,3 +1888,43 @@ details[open] summary {
     width: 126px;
   }
 }
+
+.blender-gallery figure {
+  margin: 0.75rem 0 0;
+}
+
+.blender-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  background: #0c1724;
+}
+
+.blender-gallery figcaption {
+  margin-top: 0.35rem;
+  color: #aabbd0;
+  font-size: 0.8rem;
+}
+
+.blender-gallery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  margin: 0.55rem 0;
+}
+
+.blender-gallery-actions button,
+.blender-gallery-actions a {
+  color: #b9ebff;
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+
+.blender-model-viewer {
+  height: 14rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #122132;
+}
