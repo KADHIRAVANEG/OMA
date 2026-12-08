@@ -570,7 +570,7 @@ details[open] summary {
   color: #92adb9;
   margin-bottom: 8px;
 }
-.scene-heading h1 {
+.scene-heading h2 {
   font-size: 22px;
   font-weight: 400;
   letter-spacing: -0.5px;
@@ -973,7 +973,7 @@ details[open] summary {
     top: 30px;
     left: 30px;
   }
-  .scene-heading h1 {
+  .scene-heading h2 {
     font-size: 27px;
   }
 }
@@ -1157,7 +1157,7 @@ details[open] summary {
     left: 18px;
     top: 20px;
   }
-  .scene-heading h1 {
+  .scene-heading h2 {
     font-size: 20px;
   }
   .scene-heading > span {
@@ -1335,7 +1335,7 @@ details[open] summary {
 .panel-tabs button {
   font-size: 14px;
 }
-.scene-heading h1 {
+.scene-heading h2 {
   font-size: 24px;
 }
 .simulation-metrics .metric {
@@ -1395,7 +1395,7 @@ details[open] summary {
   .legend-bar {
     font-size: 11px;
   }
-  .scene-heading h1 {
+  .scene-heading h2 {
     font-size: 22px;
   }
   .status-bar,
@@ -1847,7 +1847,7 @@ details[open] summary {
   .section-panel .layer-row small {
     font-size: 12px;
   }
-  .sectioned-workbench .scene-heading h1 {
+  .sectioned-workbench .scene-heading h2 {
     font-size: 22px;
   }
   .sectioned-workbench .legend-bar {
