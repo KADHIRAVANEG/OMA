@@ -37,3 +37,11 @@ blender -b oma-showcase.blend -P export_web_model.py -- ../public/figures/oma-ex
 
 The exported GLB excludes the studio, annotations, and cameras. It is an
 illustration for rotation and inspection, not measured or manufacturable CAD.
+
+## Raspberry Pi-based carrier view
+
+The second web model illustrates one possible OMA carrier around the Compute Module 5.
+Only the board outline and hole locations match the reference envelope; all component
+positions and optical expansion blocks are conceptual. First build the nominal fit
+gauge from [its source](../../cad/cm5-fit/README.md), then open that generated Blender
+file and run `build_cm5_showcase.py` with the desired output folder after `--`.

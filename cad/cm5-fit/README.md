@@ -1,0 +1,53 @@
+# OMA CM5 carrier, revision A entry
+
+**Prototype direction, not a functional PCB or fabrication release.**
+
+A Raspberry Pi Compute Module 5 provides a working CPU, RAM and boot storage
+(eMMC-equipped module recommended initially). Build an original OMA carrier
+around it, retaining the official CM5IO as the boot, power and mechanical
+reference. Do not cut traces or try to replace existing copper nets with fiber.
+
+## Electrical implementation boundary
+
+1. Bench the unmodified CM5IO with an enclosed, standards-compliant Gigabit
+   Ethernet media converter and optical link. This checks traffic, power and loss
+   measurement before fabricating a custom board.
+2. For the custom carrier, keep an electrical management/boot path. Reserve
+   space at the carrier edge for a documented PCIe-to-fiber Ethernet controller
+   or a replaceable optical daughterboard. Exact controller, optical module,
+   keepouts, rail and thermal constraints are not selected.
+3. The CM5 already exposes copper PHY outputs, not an SFP host SerDes.
+   Its one PCIe Gen 2 lane is a host expansion boundary, not 32 Gb/s.
+   Use module eMMC for boot if PCIe is occupied; no unqualified passive split.
+4. Compare copper and optical paths at the same Gigabit Ethernet traffic and
+   reach, report end-to-end and transport-only power separately, and include
+   converter/module power and idle states. This is a separate prototype from
+   OMA's 32 Gb/s-per-direction analytical sensitivity study.
+
+## Printable fit gauge
+
+The original mesh reproduces the nominal **160 × 90 × 1.6 mm** CM5IO rev 2
+board envelope, **3.5 mm** corner radius and eight **2.7 mm** bare-board
+mounting clearances. Coordinates use the board's lower-left corner after
+changing KiCad Y-down to Y-up. It has no components, connectors or optical
+mount geometry. Use it only to check the flat board envelope and hole alignment
+on a real chassis, printed at 100% in millimeters. Verify the actual printed
+hole diameter and enclosure clearances. It is not an electrically functional
+part, structural/thermal qualification, or a drawing for a PCB fabricator.
+
+Generate the STL and Blender source with Blender 4.3.2:
+
+```sh
+blender -b -P build_fit_plate.py -- ./output
+```
+
+Verified the binary STL bounds, 1,788 triangles, two faces per mesh edge,
+and eight through-holes by Euler characteristic. No printer or chassis was
+available to verify a physical fit.
+
+Sources: [CM5 design and electrical requirements](https://www.raspberrypi.com/documentation/computers/compute-module.html),
+[CM5IO rev 2 KiCad reference](https://pip.raspberrypi.com/categories/1098-cm5), and
+[CM5IO product details](https://www.raspberrypi.com/products/compute-module-5-io-board/).
+The reference archive SHA-256 is
+`48b14a6757b0edc0ac110331445f35a4212b5ce432bdcec6605c99431b59496b`.
+This repository contains no copied vendor schematic, layout, or STEP model.
