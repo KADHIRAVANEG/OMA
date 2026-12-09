@@ -38,11 +38,15 @@ bool oma_receive(struct oma_receiver *r,uint8_t byte) {
     r->used=0;
     uint32_t seq=0;
     for(uint8_t i=0;i<4;i++)seq|=(uint32_t)r->buffer[2+i]<<(8*i);
-    if(r->sequence_valid && seq!=r->expected_sequence) {
-        uint32_t delta=seq-r->expected_sequence;
-        if(delta<0x80000000UL)r->count.sequence_gaps+=delta;else r->count.reordered++;
+    /* Advance the high-water mark only for forward traffic, including wrap. */
+    uint32_t delta=seq-r->expected_sequence;
+    bool in_order_or_ahead=!r->sequence_valid || delta<UINT32_C(0x80000000);
+    if(in_order_or_ahead) {
+        if(r->sequence_valid)r->count.sequence_gaps+=delta;
+        r->sequence_valid=true;r->expected_sequence=seq+1;
+    } else {
+        r->count.reordered++;
     }
-    r->sequence_valid=true;r->expected_sequence=seq+1;
     uint8_t state=(uint8_t)((seq%127u)+1u);uint16_t errors=0;
     for(uint8_t i=0;i<OMA_PAYLOAD;i++) {
         uint8_t difference=oma_prbs_byte(&state)^r->buffer[8+i];
@@ -52,6 +56,6 @@ bool oma_receive(struct oma_receiver *r,uint8_t byte) {
     bool crc_good=oma_crc16(r->buffer+8,OMA_PAYLOAD)==received;
     r->count.frames++;r->count.evaluated_bits+=(uint64_t)OMA_PAYLOAD*8;r->count.bit_errors+=errors;
     if(!crc_good)r->count.bad_crc++;
-    if(crc_good && errors==0)r->count.good_frames++;
+    if(in_order_or_ahead && crc_good && errors==0)r->count.good_frames++;
     return true;
 }

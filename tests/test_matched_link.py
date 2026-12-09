@@ -88,6 +88,10 @@ def test_example_is_reproducible_and_exercises_gates():
     report = run(config)
     assert report == run(config)
     assert len(report["cases"]) == 20
+    assert [row["copper"]["budget_status"] for row in report["cases"]] == (
+        ["within_budget"] * 12 + ["uncertain"] * 4 + ["over_budget"] * 4
+    )
+    assert all(row["optical"]["budget_status"] == "within_budget" for row in report["cases"])
     assert report["classification"] == "hypothetical_sensitivity"
     at_15_cm = [row for row in report["cases"] if row["distance_m"] == 0.15]
     assert at_15_cm[1]["comparison"] == "copper_lower_throughout_bounds"
@@ -139,3 +143,28 @@ def test_example_decimal_boundaries():
         "uncertain",
     ]
     assert gate_rows[1]["strict_advantage_utilization_domains"] is None
+
+
+@pytest.mark.parametrize(
+    "fixed,distance,allowed,expected_margin,status",
+    [
+        ((0.1, 0.1), 0.2, 0.3, (0.0, 0.0), "within_budget"),
+        ((0.1, 0.2), 0.2, 0.3, (-0.1, 0.0), "uncertain"),
+        ((0.1, 0.1), 0.7, 0.7999999999999999, (-1e-16, -1e-16), "over_budget"),
+    ],
+)
+def test_decimal_loss_budget_boundaries(fixed, distance, allowed, expected_margin, status):
+    copper = Medium(
+        idle_w=Bounds(0.2, 0.2),
+        incremental_full_load_w=Bounds(0.8, 0.8),
+        fixed_loss_db=Bounds(*fixed),
+        loss_per_m_db=Bounds(1, 1),
+        allowed_loss_db=Bounds(allowed, allowed),
+        effective_index=Bounds(1.5, 1.5),
+        endpoint_latency_ns=Bounds(6, 8),
+    )
+    optical = medium((0.4, 0.45), (0.2, 0.3))
+    row = evaluate(copper, optical, distance, 1, 0.9, 12000)
+    assert row["copper"]["budget_status"] == status
+    assert row["copper"]["loss_margin_db"] == dict(zip(("lo", "hi"), expected_margin, strict=True))
+    assert (row["strict_advantage_utilization_domains"] is not None) == (status == "within_budget")

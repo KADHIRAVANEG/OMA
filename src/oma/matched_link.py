@@ -79,16 +79,30 @@ class Medium:
             )
         return cls(**{key: Bounds.parse(val, key) for key, val in value.items()})
 
-    def margin(self, distance_m: float) -> Bounds:
-        return self.allowed_loss_db.minus(
-            self.fixed_loss_db.add(self.loss_per_m_db.scale(distance_m))
+    def exact_margin(self, distance_m: Fraction) -> tuple[Fraction, Fraction]:
+        if distance_m < 0:
+            raise ValueError("distance_m must be nonnegative")
+        allowed, fixed, slope = self.allowed_loss_db, self.fixed_loss_db, self.loss_per_m_db
+        return (
+            decimal_value(allowed.lo)
+            - decimal_value(fixed.hi)
+            - decimal_value(slope.hi) * distance_m,
+            decimal_value(allowed.hi)
+            - decimal_value(fixed.lo)
+            - decimal_value(slope.lo) * distance_m,
         )
 
+    def margin(self, distance_m: float) -> Bounds:
+        """Return numeric margins for display; classify with exact_margin."""
+        lo, hi = self.exact_margin(decimal_value(distance_m))
+        return Bounds(float(lo), float(hi))
 
-def gate(margin: Bounds) -> Feasibility:
-    if margin.lo >= 0:
+
+def gate(margin: Bounds | tuple[Fraction, Fraction]) -> Feasibility:
+    lo, hi = (margin.lo, margin.hi) if isinstance(margin, Bounds) else margin
+    if lo >= 0:
         return "within_budget"
-    if margin.hi < 0:
+    if hi < 0:
         return "over_budget"
     return "uncertain"
 
@@ -149,8 +163,9 @@ def evaluate(
     serialization_ns = frame_bits * 1e9 / DIRECTION_RATE_BPS
 
     def medium_stats(medium: Medium) -> tuple[Feasibility, dict[str, object]]:
-        margin = medium.margin(distance_m)
-        state = gate(margin)
+        margin_lo, margin_hi = medium.exact_margin(decimal_value(distance_m))
+        state = gate((margin_lo, margin_hi))
+        margin = Bounds(float(margin_lo), float(margin_hi))
         power = medium.idle_w.add(medium.incremental_full_load_w.scale(utilization))
         latency = medium.endpoint_latency_ns.add(
             medium.effective_index.scale(distance_m * 1e9 / C_M_S)

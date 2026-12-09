@@ -31,6 +31,19 @@ def export(results: list[dict[str, Any]], output: Path) -> None:
     print("Analytical simulation only; all example parameters are hypothetical.")
 
 
+def break_even_filename(scenario_names: set[str]) -> str:
+    """Keep the usual name unless another export would occupy it."""
+    occupied = {name.casefold() for name in scenario_names}
+    if "break-even" not in occupied:
+        return "break-even.json"
+    stem = "break-even-summary"
+    sequence = 2
+    while stem in occupied:
+        stem = f"break-even-summary-{sequence}"
+        sequence += 1
+    return f"{stem}.json"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -51,8 +64,9 @@ def main() -> None:
         scenarios = [load(path) for path in paths]
         # Validate routing and failed-edge definitions, too.
         results = [run(scenario) for scenario in scenarios]
-        if len({s.name for s in scenarios}) != len(scenarios):
-            raise ValueError("Scenario names must be unique")
+        scenario_names = {s.name.casefold() for s in scenarios}
+        if len(scenario_names) != len(scenarios):
+            raise ValueError("Scenario names must be unique ignoring case")
         if args.command == "validate":
             print(f"Validated {len(scenarios)} scenarios")
             return
@@ -79,9 +93,11 @@ def main() -> None:
                 None,
             )
             if electrical and optical:
-                (args.output / "break-even.json").write_text(
+                summary = args.output / break_even_filename(scenario_names)
+                summary.write_text(
                     json.dumps(break_even(electrical, optical), indent=2, allow_nan=False) + "\n"
                 )
+                print(f"Break-even summary: {summary}")
             sweeps = [
                 {"scenario": s.name, "id": key, **row}
                 for s in scenarios

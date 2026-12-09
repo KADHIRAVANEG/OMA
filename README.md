@@ -413,6 +413,9 @@ results under ignored `results/`. CSV/JSON reports and six figure types are
 reproducible from the example scenarios. Every example numeric input is explicitly
 hypothetical. The CLI prints raw/useful bandwidth and modeled power. JSON includes
 all assumptions, propagation/packet latency, loss, availability and energy metrics.
+The benchmark prints the break-even summary path. It uses `break-even.json`
+unless that name conflicts with a scenario export, then chooses the first unused
+`break-even-summary*.json` name. Scenario names must be unique ignoring case.
 See [model equations](docs/research/models.md), [assumptions](docs/research/assumptions.md),
 [limitations](docs/research/limitations.md), and [next milestones](docs/roadmap.md).
 The roadmap checkboxes above remain the original conceptual plan, not a hardware

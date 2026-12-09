@@ -29,7 +29,10 @@ the method. None was fitted to data from any actual copper or optical part.
 - Per-medium loss margin is allowed loss minus fixed loss minus distance times
   loss per metre. A lower margin of zero or greater is **within budget for all
   stated inputs**; an upper margin below zero is **over budget for all stated
-  inputs**; otherwise it is **uncertain**. This is a scalar loss check, not a
+  inputs**; otherwise it is **uncertain**. The gate takes the sign before rounding
+  the margin for display, using rational arithmetic on the same shortest
+  round-trippable decimals as the power comparison. A zero model margin gives
+  no physical headroom. This is a scalar loss check, not a
   prediction of bit errors or receiver overload. Future data need a documented
   reference plane, electrical loss at a stated frequency and equalization,
   and optical wavelength, coupling, receiver sensitivity and overload bounds.
