@@ -34,7 +34,7 @@ def run(scenario: Scenario) -> dict[str, Any]:
         make_topology(top["kind"], top["endpoints"]),
         [Flow(**flow) for flow in top["flows"]],
         metric.useful_throughput_bps,
-        evaluate(replace(template, switching_latency_s=0)).latency_s or 0.0,
+        evaluate(replace(template, switching_latency_s=0)).latency_s,
         template.switching_latency_s,
         top["failed_edges"],
     )

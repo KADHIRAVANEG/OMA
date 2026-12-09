@@ -47,7 +47,7 @@ def analyze(
     graph: nx.Graph[str],
     flows: list[Flow],
     capacity_bps: float,
-    hop_latency_s: float,
+    hop_latency_s: float | None,
     switching_latency_s: float,
     failed_edges: list[list[str]],
 ) -> dict[str, object]:
@@ -56,10 +56,12 @@ def analyze(
     All routable flows scale by the worst resource overload. This is feasible but
     not max-min fair. Unroutable flows get zero. No queueing latency is inferred.
     Failed edges are removed before routing; capacity is per undirected edge.
+    Unavailable hop latency is reported as null without removing logical paths.
     """
-    if not all(
-        math.isfinite(x) and x >= 0 for x in (capacity_bps, hop_latency_s, switching_latency_s)
-    ):
+    required = [capacity_bps, switching_latency_s]
+    if hop_latency_s is not None:
+        required.append(hop_latency_s)
+    if not all(math.isfinite(x) and x >= 0 for x in required):
         raise ValueError("capacity and latencies must be finite and nonnegative")
     work = graph.copy()
     for edge in failed_edges:
@@ -91,7 +93,7 @@ def analyze(
                 "demand_bps": flow.demand_bps,
                 "uncongested_latency_s": (len(path) - 1) * hop_latency_s
                 + max(0, len(path) - 2) * switching_latency_s
-                if path
+                if path and hop_latency_s is not None
                 else None,
             }
         )

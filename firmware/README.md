@@ -34,14 +34,28 @@ it is not an error-free quality certification. Reset receive counters does not
 reset the running TX sequence. Counter rollover must be considered for long runs.
 
 Goodput = delta(good)*512 / elapsed seconds from endpoint ms, with a separately
-calibrated time reference. UART framing/parity/overrun, discarded headers, sequence
-loss and CRC-only errors must be reported independently. Payload BER denominator
-includes only header-validated received frames; missing frames are erasures, not
-zero-error samples. BER acceptance requires zero erasures as well as bit errors.
+calibrated time reference and aligned sender/receiver observation windows; the
+`r` command alone does not synchronize a measurement window. `good` counts
+CRC-clean, error-free frames accepted at or ahead of the next sequence number.
+The first complete, header-valid frame establishes the sequence baseline; after
+that, a modular forward distance below half the 32-bit sequence space advances
+the cursor. `gaps` counts skipped sequence positions. Late and duplicate frames
+increment `reorder`, never move the cursor backward, and do not count toward
+goodput or fill prior gaps. A frame exactly half the sequence space ahead is
+treated as out of order. This is a conservative accepted-forward count, not
+general reordering or duplicate tracking. Use sender counts to verify window
+boundaries, including losses before the first or after the last received frame.
+
+UART framing/parity/overrun, discarded headers, sequence loss/reorder and
+CRC-only errors must be reported independently. `frames`, `bits`, `errors` and
+`crc` include complete, header-valid receptions even if they are late or
+duplicates. Missing frames are erasures, not zero-error samples; a zero-error
+BER acceptance run also requires zero erasures and reorders.
 The software does not claim to measure line bit errors inside start/stop bits.
 
 Host tests use ASan/UBSan and an independent standard CRC vector, PRBS period,
-error injection, sequence loss/wrap and a 10000-frame stream. AVR compilation
-checks toolchain compatibility, not interrupts, sustainable throughput or hardware.
+error injection, sequence loss/wrap, late and duplicate frames, and a 10000-frame
+stream. AVR compilation checks toolchain compatibility, not interrupts,
+sustainable throughput or hardware.
 Reported static RAM excludes stack; local frame/diagnostic/checker structures and
 ISR stack also consume RAM. Increase ring/diagnostic sizing only with a stack review.
