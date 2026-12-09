@@ -140,6 +140,7 @@ test("canvas picking, route animation, reduced motion and malformed imports", as
     .filter({ hasText: /^Accelerator$/ });
   await expect(label).toBeVisible();
   await page.waitForTimeout(250);
+  await label.scrollIntoViewIfNeeded();
   const box = await label.boundingBox();
   expect(box).toBeTruthy();
   await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);

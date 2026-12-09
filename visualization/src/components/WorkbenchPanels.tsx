@@ -1,4 +1,4 @@
-import { useRef, lazy, Suspense, useState } from "react";
+import { useRef, lazy, Suspense, useEffect } from "react";
 import { useArchitecture } from "../hooks/useArchitecture";
 import { components } from "../data/components";
 import { layers } from "../data/architecture";
@@ -309,12 +309,22 @@ const BlenderModelViewer = lazy(() => import("./BlenderModelViewer"));
 
 export function OverviewPanel({
   onNavigate,
+  blenderModel,
+  setBlenderModel,
+  galleryRequest,
 }: {
   onNavigate: (section: WorkbenchSection) => void;
+  blenderModel: "original" | "cm5" | null;
+  setBlenderModel: (model: "original" | "cm5" | null) => void;
+  galleryRequest: number;
 }) {
-  const [blenderModel, setBlenderModel] = useState<"original" | "cm5" | null>(
-    null,
-  );
+  const gallery = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (galleryRequest > 0 && gallery.current) {
+      gallery.current.open = true;
+      gallery.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [galleryRequest]);
   const assetRoot = import.meta.env.BASE_URL + "figures/";
   const modelUrl =
     assetRoot +
@@ -369,7 +379,7 @@ export function OverviewPanel({
           </span>
         </button>
       </div>
-      <details className="research-disclosure blender-gallery">
+      <details className="research-disclosure blender-gallery" ref={gallery}>
         <summary>Blender research figures</summary>
         <p>
           Cyan marks proposed optical data routes and amber marks retained
