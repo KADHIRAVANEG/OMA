@@ -102,3 +102,40 @@ def test_example_is_reproducible_and_exercises_gates():
         run({**config, "frame_bits": 1.5})
     with pytest.raises(ValueError, match="finite"):
         run({**config, "distance_m": [float("nan")]})
+
+
+def test_example_decimal_boundaries():
+    path = Path(__file__).resolve().parents[1] / "benchmarks/matched-link-hypothetical.json"
+    config = json.loads(path.read_text())
+    config["distance_m"] = [0.15]
+    config["utilization"] = [0.199, 0.20, 0.201, 0.549, 0.55, 0.551]
+    rows = run(config)["cases"]
+    undecided = "no_strict_advantage_throughout_bounds"
+    assert [row["comparison"] for row in rows] == [
+        "copper_lower_throughout_bounds",
+        undecided,
+        undecided,
+        undecided,
+        undecided,
+        "optical_lower_throughout_bounds",
+    ]
+    assert rows[1]["optical_minus_copper_power_w"]["lo"] == 0
+    assert rows[4]["optical_minus_copper_power_w"]["hi"] == 0
+    assert rows[1]["strict_advantage_utilization_domains"]["copper_lower"] == {
+        "lower": 0,
+        "upper": 0.20,
+        "include_lower": False,
+        "include_upper": False,
+    }
+    assert rows[4]["strict_advantage_utilization_domains"]["optical_lower"] == {
+        "lower": 0.55,
+        "upper": 1,
+        "include_lower": False,
+        "include_upper": True,
+    }
+    gate_rows = run({**config, "distance_m": [0.2596, 0.260], "utilization": [1]})["cases"]
+    assert [row["copper"]["budget_status"] for row in gate_rows] == [
+        "within_budget",
+        "uncertain",
+    ]
+    assert gate_rows[1]["strict_advantage_utilization_domains"] is None

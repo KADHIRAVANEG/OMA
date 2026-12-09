@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 from dataclasses import asdict, dataclass, fields
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Literal
 
@@ -92,8 +93,17 @@ def gate(margin: Bounds) -> Feasibility:
     return "uncertain"
 
 
-def strict_negative_domain(intercept: float, slope: float) -> dict[str, float | bool] | None:
-    """Intersection of a + b*u < 0 with 0 < u <= 1; without floating root probes."""
+def decimal_value(value: float) -> Fraction:
+    """Treat the shortest round-trippable decimal spelling as the input value."""
+    return Fraction(str(value))
+
+
+def strict_negative_domain(
+    intercept: float | Fraction, slope: float | Fraction
+) -> dict[str, float | bool] | None:
+    """Intersection of a + b*u < 0 with 0 < u <= 1."""
+    intercept = intercept if isinstance(intercept, Fraction) else decimal_value(intercept)
+    slope = slope if isinstance(slope, Fraction) else decimal_value(slope)
     if slope == 0:
         if intercept < 0:
             return {"lower": 0, "upper": 1, "include_lower": False, "include_upper": True}
@@ -104,14 +114,14 @@ def strict_negative_domain(intercept: float, slope: float) -> dict[str, float | 
             return None
         return {
             "lower": 0,
-            "upper": min(1.0, crossing),
+            "upper": float(crossing) if crossing < 1 else 1,
             "include_lower": False,
             "include_upper": crossing > 1,
         }
     if crossing >= 1:
         return None
     return {
-        "lower": max(0.0, crossing),
+        "lower": float(crossing) if crossing > 0 else 0,
         "upper": 1,
         "include_lower": False,
         "include_upper": True,
@@ -163,24 +173,36 @@ def evaluate(
 
     cu_state, cu = medium_stats(copper)
     op_state, op = medium_stats(optical)
-    idle = optical.idle_w.minus(copper.idle_w)
-    dynamic = optical.incremental_full_load_w.minus(copper.incremental_full_load_w)
     both_feasible = cu_state == op_state == "within_budget"
     comparison = "not_comparable"
     delta = None
     advantages = None
     if both_feasible:
+        # Evaluate both the domain and each point from the same exact affine envelope.
+        # Subtracting binary floats first can turn a touching bound into a strict winner.
+        def difference(opt: Bounds, cu: Bounds) -> tuple[Fraction, Fraction]:
+            return (
+                decimal_value(opt.lo) - decimal_value(cu.hi),
+                decimal_value(opt.hi) - decimal_value(cu.lo),
+            )
+
+        idle_lo, idle_hi = difference(optical.idle_w, copper.idle_w)
+        load_lo, load_hi = difference(
+            optical.incremental_full_load_w, copper.incremental_full_load_w
+        )
         advantages = {
-            "optical_lower": strict_negative_domain(idle.hi, dynamic.hi),
-            "copper_lower": strict_negative_domain(-idle.lo, -dynamic.lo),
+            "optical_lower": strict_negative_domain(idle_hi, load_hi),
+            "copper_lower": strict_negative_domain(-idle_lo, -load_lo),
         }
         if useful_ceiling > 0:
-            delta = idle.add(dynamic.scale(utilization))
-            if delta.hi < 0:
+            u = decimal_value(utilization)
+            delta_lo, delta_hi = idle_lo + load_lo * u, idle_hi + load_hi * u
+            delta = Bounds(float(delta_lo), float(delta_hi))
+            if delta_hi < 0:
                 comparison = "optical_lower_throughout_bounds"
-            elif delta.lo > 0:
+            elif delta_lo > 0:
                 comparison = "copper_lower_throughout_bounds"
-            elif delta.lo == delta.hi == 0:
+            elif delta_lo == delta_hi == 0:
                 comparison = "equal_throughout_bounds"
             else:
                 comparison = "no_strict_advantage_throughout_bounds"

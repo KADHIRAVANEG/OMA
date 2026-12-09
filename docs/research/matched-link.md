@@ -57,8 +57,12 @@ the method. None was fitted to data from any actual copper or optical part.
   difference. If its entire interval is below zero, optics is strictly lower;
   if the entire interval is above zero, copper is strictly lower. If the
   interval touches zero, or includes both signs, do not report a strict winner.
-  The report includes exact domains in *u* under these affine assumptions,
-  with ties excluded. They are not distance thresholds observed on hardware.
+  The point and open/closed domain decisions use exact rational operations on
+  the shortest round-trippable decimal spelling of each input number. Domain
+  endpoints are rounded for JSON output, and ties are excluded. In the example
+  at 15 cm, neither 20% nor 55% utilization has a strict winner. Separately,
+  the conservative joint reach is about 25.9615 cm; at 26.0 cm the copper
+  budget is uncertain, not guaranteed. Neither result is a hardware measurement.
 
 ## Provenance
 
