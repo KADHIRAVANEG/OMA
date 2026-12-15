@@ -1,5 +1,12 @@
 # OMA - Optical Motherboard Architecture
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/branding/light-key/oma-light-key-dark.svg">
+  <img alt="OMA: Optical Motherboard Architecture" src="docs/branding/light-key/oma-light-key.svg" width="430">
+</picture>
+
+[Official Light Key branding](docs/branding/light-key/README.md)
+
 **An independent research initiative toward optical-first computer motherboard communication.**
 
 **Project Status:** Conceptual Architecture & Feasibility Research  

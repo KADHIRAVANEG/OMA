@@ -99,8 +99,8 @@ route without navigating away from Simulation. Detailed engineering notes are
 expandable. Camera, imported results, geometry, visibility and animation settings
 are preserved across section changes. The mobile navigation scrolls horizontally.
 
-Camera framing uses a bounding sphere covering the board, tallest components and
-exploded layers. Both horizontal and vertical field of view constrain the fit.
+Camera framing projects the board envelope, tallest components and exploded
+layers onto the camera basis, retaining an annotation margin. Both horizontal and vertical field of view constrain the fit.
 Presets refit when viewport dimensions, board size or layer separation change.
 **Fit board** recenters the view after manual zoom/pan while retaining the current
 view direction. Manually saved camera positions are restored as recorded.

@@ -5,6 +5,11 @@ export const workbenchSections = [
     description: "Explore the proposed optical-first architecture.",
   },
   {
+    id: "blueprint",
+    label: "Blueprint",
+    description: "Inspect the original 2D mechanical drawing in blue.",
+  },
+  {
     id: "components",
     label: "Components",
     description: "Inspect component roles and interfaces.",

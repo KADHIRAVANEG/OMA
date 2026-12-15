@@ -96,3 +96,29 @@ it does not serve the editable Blender file, research drafts, or hardware CAD.
 For a Vercel project linked to this repository, use **Vite** with Root Directory
 `visualization`, install command `npm ci`, build command `npm run build`, and
 output directory `dist`. This is a static site and needs no environment variables.
+
+The workbench uses the official repository Light Key logo and SVG favicon.
+Canonical artwork lives in `docs/branding/light-key/`; browser-served copies are
+in `visualization/public/branding/`. Preserve the SVGs and synchronize copies when
+updating approved branding. Ownership and All Rights Reserved notices apply.
+
+The engineering review interface uses a consolidated graphite stylesheet, compact
+model register and responsive projected camera framing. Design rationale and
+Unslop attribution are in [visual-design.md](../docs/architecture/visual-design.md).
+
+**Blueprint** provides five selectable blue vector sheets: top and isometric
+CM5/carrier illustrations with a separate proposed OMA adapter, a logical
+integration drawing, and the two original CM5IO Rev 2 mechanical fit-check pages.
+Numbered callouts link to readable connection notes. Zoom, Fit sheet, mobile
+panning, and selected-sheet SVG download are available. The integration and board
+illustrations are proposed, with no verified Pi bridge or assigned pins.
+
+Original mechanical pages were converted with Poppler `pdftocairo -svg`; CSS
+changes only their display colors. Download original PDF preserves the exact
+source bytes for printing at Actual size. Screen zoom is not a print scale or
+fabrication approval. Source: `docs/mechanical/OMA-CM5-R2-PRINT-BLUEPRINT.pdf`,
+recovered from repository branch `docs/oma-project-files`. That PDF describes a
+mounting gauge, not a validated electrical board. See the
+[integration scope](../docs/interfaces/raspberry-pi-oma-integration.md) for limitations.
+Regenerate the original board illustrations with
+`python3 visualization/scripts/build_board_blueprints.py` from the repository root.

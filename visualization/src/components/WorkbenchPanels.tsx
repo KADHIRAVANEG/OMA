@@ -315,58 +315,59 @@ export function OverviewPanel({
   const [blenderModel, setBlenderModel] = useState<"original" | "cm5" | null>(
     null,
   );
+  const board = useArchitecture((s) => s.board);
   const assetRoot = import.meta.env.BASE_URL + "figures/";
   const modelUrl =
     assetRoot +
     (blenderModel === "cm5" ? "oma-cm5-carrier.glb" : "oma-exploded.glb");
   return (
     <section className="overview-panel">
-      <span className="overview-mark">
-        <Icon name="cube" />
-      </span>
+      <p className="panel-context">System model</p>
       <h2>Explore the architecture</h2>
       <p>
-        A proposed motherboard with optical data pathways and electrical power
-        and control.
+        Inspect the proposed optical fabric alongside the electronic components
+        it connects.
       </p>
-      <p className="overview-hint">
-        Rotate the board, zoom in, or click a component to learn about its role.
-      </p>
-      <div className="overview-facts">
+      <dl className="model-register">
         <div>
-          <strong>{components.length}</strong>
-          <span>Component groups</span>
+          <dt>Board envelope</dt>
+          <dd>
+            {board.widthMm} × {board.depthMm} mm
+          </dd>
         </div>
         <div>
-          <strong>{opticalLinks.length}</strong>
-          <span>Optical pathways</span>
+          <dt>Components</dt>
+          <dd>{components.length} groups</dd>
         </div>
         <div>
-          <strong>{layers.length}</strong>
-          <span>Conceptual layers</span>
+          <dt>Optical routes</dt>
+          <dd>{opticalLinks.length} pathways</dd>
         </div>
-      </div>
-      <div className="overview-actions">
+        <div>
+          <dt>Layer model</dt>
+          <dd>{layers.length} layers</dd>
+        </div>
+        <div>
+          <dt>Validation</dt>
+          <dd>Concept only</dd>
+        </div>
+      </dl>
+      <div className="review-actions">
+        <button onClick={() => onNavigate("components")}>
+          Inspect components
+          <Icon name="cube" />
+        </button>
         <button onClick={() => onNavigate("layers")}>
+          Review layer stack
           <Icon name="layers" />
-          <span>
-            <strong>Explore the layers</strong>
-            <small>Separate the hybrid board stack</small>
-          </span>
         </button>
         <button onClick={() => onNavigate("flow")}>
+          Trace data flow
           <Icon name="play" />
-          <span>
-            <strong>Follow the data</strong>
-            <small>Animate logical communication</small>
-          </span>
         </button>
         <button onClick={() => onNavigate("simulation")}>
+          Load simulation results
           <Icon name="download" />
-          <span>
-            <strong>Inspect simulation results</strong>
-            <small>Load your Python model output</small>
-          </span>
         </button>
       </div>
       <details className="research-disclosure blender-gallery">

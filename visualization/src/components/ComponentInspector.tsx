@@ -43,14 +43,10 @@ export function ComponentInspector({
     <section className="inspector">
       <div className="section-title">
         <h2>{metricsOnly ? "Pathway results" : "Architecture inspector"}</h2>
-        <span className="crosshair">⌖</span>
       </div>
       {component || link ? (
         <>
           <div className="inspector-heading">
-            <span className="component-glyph">
-              {link ? "⌁" : component?.kind === "cpu" ? "▣" : "◇"}
-            </span>
             <div>
               <p className="muted text-sm">
                 {component?.subsystem ?? "OCF / PRL"}

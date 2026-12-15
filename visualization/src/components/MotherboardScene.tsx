@@ -66,7 +66,7 @@ function SceneContent({ onStatus }: { onStatus: (message: string) => void }) {
   }, [gl, scene, camera, onStatus]);
   return (
     <>
-      <color attach="background" args={["#171e24"]} />
+      <color attach="background" args={["#18191b"]} />
       <ambientLight intensity={1.2} />
       <hemisphereLight args={["#dceaf0", "#24352f", 1.6]} />
       <directionalLight position={[80, 280, 90]} intensity={3} />
@@ -91,8 +91,8 @@ function SceneContent({ onStatus }: { onStatus: (message: string) => void }) {
         args={[900, 900]}
         cellSize={25}
         sectionSize={100}
-        cellColor="#2d3942"
-        sectionColor="#3c4c57"
+        cellColor="#25272a"
+        sectionColor="#34363a"
         fadeDistance={1050}
         infiniteGrid
       />

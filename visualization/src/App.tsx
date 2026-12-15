@@ -1,3 +1,4 @@
+import { BlueprintViewer } from "./components/BlueprintViewer";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MotherboardScene } from "./components/MotherboardScene";
 import { PCBLayerExplorer } from "./components/PCBLayerExplorer";
@@ -63,25 +64,26 @@ export default function App() {
     <div className="workbench" ref={root}>
       <header className="main-header">
         <a className="brand" href="./" aria-label="OMA architecture workbench">
-          <span className="brand-symbol">
-            <i />
-            <i />
-            <i />
-          </span>
-          <strong>OMA</strong>
-          <span className="brand-description">
-            Optical Motherboard
-            <br />
-            Architecture
-          </span>
+          <picture className="brand-artwork">
+            <source
+              media="(max-width: 600px)"
+              srcSet="./branding/oma-light-key-symbol-dark.svg"
+            />
+            <img
+              className="brand-logo"
+              src="./branding/oma-light-key-dark.svg"
+              alt="OMA: Optical Motherboard Architecture"
+            />
+          </picture>
         </a>
         <div className="workspace-title">
-          <span className="workspace-divider" />
-          Architecture workbench
-          <span className="version">Research build 0.1</span>
+          Architecture review
+          <span className="workspace-subtitle">
+            Optical Motherboard Architecture
+          </span>
         </div>
         <div className="header-actions">
-          <span className="concept-tag">Conceptual architecture</span>
+          <span className="concept-tag">Concept model</span>
           <div className="export-control">
             <button
               aria-label="Export"
@@ -117,16 +119,6 @@ export default function App() {
           </div>
         </div>
       </header>
-      <div className="workspace-bar">
-        <div className="project-location">
-          <span>OMA</span>
-          <span>/</span>
-          <strong>Hybrid optical motherboard</strong>
-        </div>
-        <span className="research-notice">
-          Proposed design. No experimentally validated hardware.
-        </span>
-      </div>
       <nav className="section-navigation" aria-label="Workbench sections">
         {workbenchSections.map((item) => (
           <button
@@ -139,8 +131,11 @@ export default function App() {
           </button>
         ))}
       </nav>
-      <div className="workbench-body sectioned-workbench">
-        <main className="viewport-column">
+      <div
+        className={`workbench-body sectioned-workbench ${section === "blueprint" ? "blueprint-active" : ""}`}
+      >
+        {section === "blueprint" && <BlueprintViewer />}
+        <main className="viewport-column" hidden={section === "blueprint"}>
           <div className="viewport-toolbar">
             <div className="mode-switch" aria-label="Architecture comparison">
               <button
@@ -273,6 +268,7 @@ export default function App() {
         </main>
         <aside
           className="section-panel"
+          hidden={section === "blueprint"}
           aria-label={`${workbenchSections.find((item) => item.id === section)?.label} section`}
         >
           <div className="section-content" key={section}>
