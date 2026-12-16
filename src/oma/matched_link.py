@@ -1,10 +1,12 @@
 """Bounded, idealized full-duplex link comparison; no hardware predictions."""
 
 import argparse
+import csv
 import json
 import math
 from dataclasses import asdict, dataclass, fields
 from fractions import Fraction
+from io import StringIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any, Literal
@@ -267,14 +269,64 @@ def unique_config_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def write_report(path: Path, report: dict[str, Any]) -> None:
+# Keep the portable table explicit. CSV is a view of the JSON, not a replacement
+# for its assumptions, frame latency, or full utilization-domain metadata.
+CSV_CASE_COLUMNS = ("distance_m", "utilization_per_direction", "comparison")
+CSV_MEDIUM_COLUMNS = ("budget_status", "useful_ceiling_aggregate_bps")
+CSV_BOUND_COLUMNS = ("loss_margin_db", "provisioned_power_w", "energy_per_useful_bit_pj")
+CSV_MEDIA = ("copper", "optical")
+CSV_ENDPOINTS = ("lo", "hi")
+CSV_DELTA = "optical_minus_copper_power_w"
+
+
+def _csv_bounds(bounds: dict[str, float] | None) -> list[float | None]:
+    return [bounds[key] if bounds is not None else None for key in CSV_ENDPOINTS]
+
+
+def serialize_csv(report: dict[str, Any]) -> str:
+    """Flatten case rows with explicit units and empty cells for withheld metrics."""
+    stream = StringIO(newline="")
+    writer = csv.writer(stream, lineterminator="\n")
+    headers = ["classification", "direction_rate_bps", "directions", *CSV_CASE_COLUMNS]
+    for medium in CSV_MEDIA:
+        headers.extend(f"{medium}_{key}" for key in CSV_MEDIUM_COLUMNS)
+        headers.extend(
+            f"{medium}_{key}_{bound}" for key in CSV_BOUND_COLUMNS for bound in CSV_ENDPOINTS
+        )
+    headers.extend(f"{CSV_DELTA}_{bound}" for bound in CSV_ENDPOINTS)
+    writer.writerow(headers)
+    for case in report["cases"]:
+        values = [report["classification"], report["direction_rate_bps"], report["directions"]]
+        values.extend(case[key] for key in CSV_CASE_COLUMNS)
+        for medium in CSV_MEDIA:
+            stats = case[medium]
+            values.extend(stats[key] for key in CSV_MEDIUM_COLUMNS)
+            for key in CSV_BOUND_COLUMNS:
+                values.extend(_csv_bounds(stats[key]))
+        values.extend(_csv_bounds(case[CSV_DELTA]))
+        if any(isinstance(value, float) and not math.isfinite(value) for value in values):
+            raise ValueError("CSV results must be finite")
+        writer.writerow(values)
+    return stream.getvalue()
+
+
+def write_report(path: Path, report: dict[str, Any], *, output_format: str = "json") -> None:
     """Write a complete report before replacing the destination directory entry."""
-    payload = json.dumps(report, indent=2, allow_nan=False) + "\n"
+    payload = (
+        serialize_csv(report)
+        if output_format == "csv"
+        else json.dumps(report, indent=2, allow_nan=False) + "\n"
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
         with NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent, prefix=".oma-report-", delete=False
+            mode="w",
+            encoding="utf-8",
+            newline="" if output_format == "csv" else None,
+            dir=path.parent,
+            prefix=".oma-report-",
+            delete=False,
         ) as stream:
             temporary = Path(stream.name)
             stream.write(payload)
@@ -288,6 +340,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--format", choices=("json", "csv"), default="json", dest="output_format")
     args = parser.parse_args()
     try:
         try:
@@ -301,7 +354,7 @@ def main() -> None:
         config = json.loads(
             args.config.read_text(encoding="utf-8"), object_pairs_hook=unique_config_object
         )
-        write_report(args.output, run(config))
+        write_report(args.output, run(config), output_format=args.output_format)
     except (OSError, ValueError) as error:
         parser.exit(2, f"oma matched-link: {error}\n")
 
