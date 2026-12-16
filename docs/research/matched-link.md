@@ -8,12 +8,28 @@ implementation at the same workload, while each meets its own loss budget?
 
 ## Run
 
-From the repository root, with the Python package installed:
+Use Python 3.12 or newer. From the repository root, run just the matched-link
+benchmark without installing dependencies:
 
 ```sh
-python -m oma.matched_link benchmarks/matched-link-hypothetical.json \
+PYTHONPATH="$PWD/src" python3 -B -S -P -m oma.matched_link \
+  benchmarks/matched-link-hypothetical.json --output results/matched-link.json
+```
+
+For the full OMA package, use a project virtual environment instead of
+installing into system Python. On Linux or macOS:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e .
+.venv/bin/python -m oma.matched_link benchmarks/matched-link-hypothetical.json \
   --output results/matched-link.json
 ```
+
+CI compares the two reports byte for byte. The bundled input yields **20
+hypothetical cases**: 3 copper-lower, 3 optical-lower, 3 without a strict
+advantage, and 11 not comparable. The last group includes five idle cases
+and six positive-load cases where copper does not pass the worst-case loss gate.
 
 The JSON records all inputs and all distance/load cases. It does not modify the
 previous six scenarios or their schemas. Array bounds are `[low, high]` and are
