@@ -6,6 +6,7 @@ import math
 from dataclasses import asdict, dataclass, fields
 from fractions import Fraction
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any, Literal
 
 from oma.models import C_M_S
@@ -257,17 +258,50 @@ def run(config: object) -> dict[str, Any]:
     }
 
 
+def unique_config_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate configuration key: {key!r}")
+        result[key] = value
+    return result
+
+
+def write_report(path: Path, report: dict[str, Any]) -> None:
+    """Write a complete report before replacing the destination directory entry."""
+    payload = json.dumps(report, indent=2, allow_nan=False) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, prefix=".oma-report-", delete=False
+        ) as stream:
+            temporary = Path(stream.name)
+            stream.write(payload)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        report = run(json.loads(args.config.read_text(encoding="utf-8")))
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(
-            json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        try:
+            same_file = args.config.samefile(args.output)
+        except FileNotFoundError:
+            same_file = False
+        if same_file:
+            raise ValueError("output must not refer to the input configuration")
+        if args.output.is_symlink():
+            raise ValueError("output must not be a symbolic link")
+        config = json.loads(
+            args.config.read_text(encoding="utf-8"), object_pairs_hook=unique_config_object
         )
+        write_report(args.output, run(config))
     except (OSError, ValueError) as error:
         parser.exit(2, f"oma matched-link: {error}\n")
 
