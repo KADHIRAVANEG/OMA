@@ -38,7 +38,31 @@ jobs:
       - run: pytest -q
       - run: oma validate scenarios
       - run: oma benchmark scenarios --output results
-      - run: python -m build
+      - name: Build fresh distribution artifacts
+        run: python -m build --outdir "$RUNNER_TEMP/oma-dist"
+      - name: Verify built wheel reproduces the matched benchmark
+        run: |
+          set -- "$RUNNER_TEMP"/oma-dist/*.whl
+          [[ $# -eq 1 && -f "$1" ]]
+          wheel_venv="$RUNNER_TEMP/oma-wheel-env"
+          python -m venv "$wheel_venv"
+          "$wheel_venv/bin/python" -I -m pip install --no-deps --no-index "$1"
+          cd "$RUNNER_TEMP"
+          "$wheel_venv/bin/python" -I - <<'PY'
+          import sysconfig
+          from pathlib import Path
+
+          from oma import matched_link
+
+          library = Path(sysconfig.get_path("purelib")).resolve()
+          module_file = Path(matched_link.__file__).resolve()
+          if not module_file.is_relative_to(library):
+              raise SystemExit(f"Expected wheel-installed module, got {module_file}")
+          PY
+          "$wheel_venv/bin/python" -I -m oma.matched_link \
+            "$GITHUB_WORKSPACE/benchmarks/matched-link-hypothetical.json" \
+            --output "$RUNNER_TEMP/matched-wheel.json"
+          diff -u "$RUNNER_TEMP/matched-source.json" "$RUNNER_TEMP/matched-wheel.json"
   visualization:
     runs-on: ubuntu-latest
     steps:
