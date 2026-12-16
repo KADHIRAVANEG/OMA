@@ -44,6 +44,23 @@ treated as independent, closed intervals: not confidence levels, device
 tolerances, or probability distributions. The included numerical ranges exercise
 the method. None was fitted to data from any actual copper or optical part.
 
+## Tabular results
+
+Use the optional CSV view for plotting or filtering cases:
+
+```sh
+PYTHONPATH="$PWD/src" python3 -B -S -P -m oma.matched_link \
+  benchmarks/matched-link-hypothetical.json --format csv --output results/matched-link.csv
+```
+
+Rows retain the JSON case order, label every case hypothetical, and include
+measurement units in column names. An empty cell means the metric is undefined
+or withheld; it is not zero. In particular, a qualified idle case has zero
+useful throughput and no energy-per-useful-bit value. A case with an uncertain
+budget can still include a provisioned-power range without a valid comparison.
+Keep the JSON with the CSV to preserve the input assumptions, latency ranges,
+and utilization domains. The default output is still JSON.
+
 ## Measurement boundary and equations
 
 - Match the board route length, two active directions, **32 Gb/s raw in each
