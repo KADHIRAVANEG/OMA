@@ -31,6 +31,13 @@ hypothetical cases**: 3 copper-lower, 3 optical-lower, 3 without a strict
 advantage, and 11 not comparable. The last group includes five idle cases
 and six positive-load cases where copper does not pass the worst-case loss gate.
 
+The CLI writes a complete temporary report in the destination directory before
+replacing the requested file. It refuses an output symlink; pass the intended
+file path directly. On POSIX the replacement is a new, owner-only file, so it
+does not retain an old report's permissions or update its hardlink aliases.
+This prevents partial reports on ordinary write failures, not data loss on
+power failure.
+
 The JSON records all inputs and all distance/load cases. It does not modify the
 previous six scenarios or their schemas. Array bounds are `[low, high]` and are
 treated as independent, closed intervals: not confidence levels, device

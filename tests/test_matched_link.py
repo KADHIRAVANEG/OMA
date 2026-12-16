@@ -198,3 +198,48 @@ def test_cli_rejects_duplicate_config_keys(tmp_path, monkeypatch, capsys, key, f
     assert error.value.code == 2
     assert f"duplicate configuration key: {key!r}" in capsys.readouterr().err
     assert output.read_bytes() == b"existing report"
+
+
+def test_cli_preserves_existing_report_if_replace_fails(tmp_path, monkeypatch, capsys):
+    config = Path(__file__).resolve().parents[1] / "benchmarks/matched-link-hypothetical.json"
+    output = tmp_path / "output.json"
+    output.write_bytes(b"existing report")
+    monkeypatch.setattr(sys, "argv", ["matched-link", str(config), "--output", str(output)])
+
+    def fail_replace(temporary, target):
+        assert temporary.parent == output.parent
+        assert target == output
+        assert len(json.loads(temporary.read_text(encoding="utf-8"))["cases"]) == 20
+        assert target.read_bytes() == b"existing report"
+        raise OSError("replace failed")
+
+    monkeypatch.setattr(Path, "replace", fail_replace)
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 2
+    assert "replace failed" in capsys.readouterr().err
+    assert output.read_bytes() == b"existing report"
+    assert list(tmp_path.iterdir()) == [output]
+
+
+@pytest.mark.parametrize("existing_target", [False, True])
+def test_cli_refuses_symbolic_report_destination(tmp_path, monkeypatch, capsys, existing_target):
+    config = Path(__file__).resolve().parents[1] / "benchmarks/matched-link-hypothetical.json"
+    target = tmp_path / "target.json"
+    if existing_target:
+        target.write_bytes(b"unchanged")
+    output = tmp_path / "output.json"
+    output.symlink_to(target.name)
+    monkeypatch.setattr(sys, "argv", ["matched-link", str(config), "--output", str(output)])
+
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 2
+    assert "output must not be a symbolic link" in capsys.readouterr().err
+    assert output.is_symlink()
+    if existing_target:
+        assert target.read_bytes() == b"unchanged"
+    else:
+        assert not target.exists()
