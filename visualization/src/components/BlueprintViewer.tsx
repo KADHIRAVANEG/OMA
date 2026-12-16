@@ -35,6 +35,7 @@ export function BlueprintViewer() {
   const [fitWidth, setFitWidth] = useState(800);
   const [sheet, setSheet] = useState(1);
   const [zoom, setZoom] = useState(100);
+  const [loadFailed, setLoadFailed] = useState(false);
   const current = sheets[sheet - 1]!;
   const boardSheet = sheet <= 2;
   const ratio = boardSheet ? 1400 / 800 : 841.89 / 595.276;
@@ -93,7 +94,9 @@ export function BlueprintViewer() {
             value={sheet}
             onChange={(e) => {
               setSheet(Number(e.target.value));
+              setLoadFailed(false);
               setZoom(100);
+              viewport.current?.scrollTo(0, 0);
             }}
           >
             {sheets.map((item, index) => (
@@ -134,18 +137,37 @@ export function BlueprintViewer() {
         >
           <div
             className="blueprint-paper"
-            style={{ width: `${(fitWidth * zoom) / 100}px` }}
+            style={{
+              width: loadFailed
+                ? "min(100%, 560px)"
+                : `${(fitWidth * zoom) / 100}px`,
+            }}
           >
-            <img
-              src={root + current.file}
-              style={
-                sheet <= 3
-                  ? { filter: "none", mixBlendMode: "normal" }
-                  : undefined
-              }
-              alt={`Blue 2D blueprint: ${current.title}. ${current.description}.`}
-              draggable={false}
-            />
+            {loadFailed ? (
+              <div role="alert" className="blueprint-load-error">
+                <p className="blueprint-register">Drawing unavailable</p>
+                <h2>This drawing could not be loaded</h2>
+                <p>
+                  Retry the request, choose another sheet, or use the original
+                  PDF.
+                </p>
+                <button onClick={() => setLoadFailed(false)}>
+                  Retry drawing
+                </button>
+              </div>
+            ) : (
+              <img
+                onError={() => setLoadFailed(true)}
+                src={root + current.file}
+                style={
+                  sheet <= 3
+                    ? { filter: "none", mixBlendMode: "normal" }
+                    : undefined
+                }
+                alt={`Blue 2D blueprint: ${current.title}. ${current.description}.`}
+                draggable={false}
+              />
+            )}
           </div>
         </div>
         <aside className="blueprint-notes" aria-label="Drawing notes">

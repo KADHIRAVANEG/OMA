@@ -34,3 +34,18 @@ def test_invalid_budget():
         OpticalBudget(-20, -10, -30, -5, -1, 1)
     with pytest.raises(ValueError):
         OpticalBudget(-20, math.nan, -30, -5, 0, 1)
+
+
+def test_prototype_uart_calculation_matches_independent_serial_accounting():
+    import json
+    from pathlib import Path
+
+    from oma.engineering import report
+
+    root = Path(__file__).resolve().parents[1]
+    design = json.loads((root / "hardware/prototype/design.json").read_text())
+    uart = report(design)["uart"]
+    # 74 bytes each require start + eight data + stop bits; 64 carry payload.
+    duration = (74 * (1 + 8 + 1)) / 250000
+    assert uart["serialization_s"] == pytest.approx(duration)
+    assert uart["ideal_payload_bps"] == pytest.approx((64 * 8) / duration)

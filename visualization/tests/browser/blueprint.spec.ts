@@ -116,3 +116,56 @@ test("blueprint review desk fits on desktop and pans on mobile", async ({
     page.getByRole("heading", { name: "Connection key", exact: true }),
   ).toBeVisible();
 });
+
+test("failed blueprint loads can recover without losing the workspace", async ({
+  page,
+}) => {
+  await page.route("**/blueprints/oma-pi-board-top.svg", (route) =>
+    route.abort(),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Blueprint", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("could not be loaded");
+  await page.unroute("**/blueprints/oma-pi-board-top.svg");
+  await page
+    .getByRole("button", { name: "Retry drawing", exact: true })
+    .click();
+  await expect(
+    page.getByRole("img", { name: /Blue 2D blueprint/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("mobile recovery fits and sheet changes reset panning", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/blueprints/oma-pi-board-top.svg", (route) =>
+    route.abort(),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Blueprint", exact: true }).click();
+  const alert = page.getByRole("alert");
+  await expect(alert).toBeVisible();
+  const bounds = await alert.boundingBox();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);
+  await page.unroute("**/blueprints/oma-pi-board-top.svg");
+  await page
+    .getByRole("button", { name: "Retry drawing", exact: true })
+    .click();
+  await expect(
+    page.getByRole("img", { name: /Blue 2D blueprint/ }),
+  ).toBeVisible();
+  await page.locator(".blueprint-canvas").evaluate((element) => {
+    element.scrollLeft = 250;
+  });
+  await page.getByLabel("Drawing sheet", { exact: true }).selectOption("2");
+  await expect
+    .poll(() =>
+      page
+        .locator(".blueprint-canvas")
+        .evaluate((element) => element.scrollLeft),
+    )
+    .toBe(0);
+});

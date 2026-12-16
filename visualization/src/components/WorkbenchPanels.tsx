@@ -353,6 +353,10 @@ export function OverviewPanel({
         </div>
       </dl>
       <div className="review-actions">
+        <button onClick={() => onNavigate("blueprint")}>
+          Review blueprints
+          <Icon name="top" />
+        </button>
         <button onClick={() => onNavigate("components")}>
           Inspect components
           <Icon name="cube" />
