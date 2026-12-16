@@ -6,6 +6,7 @@ jobs:
   python:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python: ['3.12', '3.14']
     steps:
@@ -13,7 +14,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - name: Run matched benchmark from source without dependencies
+        run: |
+          PYTHONPATH="$PWD/src" python -B -S -P -m oma.matched_link \
+            benchmarks/matched-link-hypothetical.json --output "$RUNNER_TEMP/matched-source.json"
       - run: python -m pip install -e '.[dev]'
+      - name: Verify installed benchmark matches source runner
+        run: |
+          python -m oma.matched_link benchmarks/matched-link-hypothetical.json \
+            --output "$RUNNER_TEMP/matched-installed.json"
+          diff -u "$RUNNER_TEMP/matched-source.json" "$RUNNER_TEMP/matched-installed.json"
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy src
