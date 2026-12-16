@@ -2,8 +2,10 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Literal
 
 MICROS_PER_SECOND = 1_000_000
+PICOJOULES_PER_MICROJOULE = 1_000_000
 
 
 @dataclass(frozen=True)
@@ -74,3 +76,51 @@ def qualification(
         if cu_lo < required_ratio * op_hi or op_lo < required_ratio * cu_hi:
             reasons.append(f"{direction}_rates_not_matched")
     return tuple(reasons)
+
+
+@dataclass(frozen=True)
+class PairedDecision:
+    outcome: Literal["not_comparable", "optical_lower", "copper_lower", "unresolved"]
+    reasons: tuple[str, ...]
+    copper_pj_per_bit: tuple[Fraction, Fraction] | None = None
+    optical_pj_per_bit: tuple[Fraction, Fraction] | None = None
+
+
+def _energy_per_bit(
+    observation: Observation, energy_uj: IntegerBounds
+) -> tuple[Fraction, Fraction]:
+    delivered_lo = observation.forward_bits.lo + observation.reverse_bits.lo
+    delivered_hi = observation.forward_bits.hi + observation.reverse_bits.hi
+    return (
+        Fraction(energy_uj.lo * PICOJOULES_PER_MICROJOULE, delivered_hi),
+        Fraction(energy_uj.hi * PICOJOULES_PER_MICROJOULE, delivered_lo),
+    )
+
+
+def compare(
+    copper: Observation,
+    optical: Observation,
+    *,
+    copper_energy_uj: IntegerBounds,
+    optical_energy_uj: IntegerBounds,
+    minimum_bps: int,
+    tolerance_ppm: int,
+) -> PairedDecision:
+    """Compare conservative loaded-energy intervals after service qualification.
+
+    Energies must span the same windows as delivered bits, using an equivalent
+    boundary that covers both endpoints. Touching intervals do not rank.
+    """
+    reasons = qualification(copper, optical, minimum_bps=minimum_bps, tolerance_ppm=tolerance_ppm)
+    if copper_energy_uj.lo == 0 or optical_energy_uj.lo == 0:
+        reasons += ("nonpositive_energy_lower_bound",)
+    if reasons:
+        return PairedDecision("not_comparable", reasons)
+    cu = _energy_per_bit(copper, copper_energy_uj)
+    op = _energy_per_bit(optical, optical_energy_uj)
+    outcome: Literal["optical_lower", "copper_lower", "unresolved"] = "unresolved"
+    if op[1] < cu[0]:
+        outcome = "optical_lower"
+    elif cu[1] < op[0]:
+        outcome = "copper_lower"
+    return PairedDecision(outcome, (), cu, op)

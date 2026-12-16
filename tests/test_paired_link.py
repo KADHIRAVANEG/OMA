@@ -1,8 +1,10 @@
 """Synthetic qualification fixtures, not measured link performance."""
 
+from fractions import Fraction
+
 import pytest
 
-from oma.paired_link import IntegerBounds, Observation, qualification
+from oma.paired_link import IntegerBounds, Observation, compare, qualification
 
 
 def make(forward, reverse, duration=1_000_000, qualified=True):
@@ -47,3 +49,55 @@ def test_service_and_minimum_rate_gate_survive_a_perfect_match():
 def test_reject_invalid_integer_bounds(lo, hi):
     with pytest.raises(ValueError, match="ordered nonnegative integers"):
         IntegerBounds(lo, hi)
+
+
+@pytest.mark.parametrize(
+    "optical_energy,expected",
+    [((13, 14), "optical_lower"), ((14, 15), "unresolved"), ((21, 22), "copper_lower")],
+)
+def test_compare_disjoint_or_touching_energy_bounds(optical_energy, expected):
+    copper = make((500_000, 500_000), (500_000, 500_000))
+    optical = make((625_000, 625_000), (625_000, 625_000), duration=1_250_000)
+    result = compare(
+        copper,
+        optical,
+        copper_energy_uj=IntegerBounds(12, 16),
+        optical_energy_uj=IntegerBounds(*optical_energy),
+        minimum_bps=500_000,
+        tolerance_ppm=0,
+    )
+    assert result.outcome == expected
+    assert result.copper_pj_per_bit == (12, 16)
+    assert result.optical_pj_per_bit == tuple(Fraction(x * 4, 5) for x in optical_energy)
+
+
+def test_payload_uncertainty_can_prevent_a_power_only_ranking():
+    copper = make((450_000, 550_000), (450_000, 550_000))
+    optical = make((450_000, 550_000), (450_000, 550_000))
+    result = compare(
+        copper,
+        optical,
+        copper_energy_uj=IntegerBounds(12, 12),
+        optical_energy_uj=IntegerBounds(11, 11),
+        minimum_bps=450_000,
+        tolerance_ppm=200_000,
+    )
+    assert result.outcome == "unresolved"
+    assert result.optical_pj_per_bit == (10, Fraction(110, 9))
+    assert result.copper_pj_per_bit == (Fraction(120, 11), Fraction(40, 3))
+
+
+def test_no_ratio_is_emitted_for_unqualified_zero_payload():
+    copper = make((0, 0), (0, 0), qualified=False)
+    optical = make((0, 0), (0, 0))
+    result = compare(
+        copper,
+        optical,
+        copper_energy_uj=IntegerBounds(0, 10),
+        optical_energy_uj=IntegerBounds(9, 12),
+        minimum_bps=1,
+        tolerance_ppm=0,
+    )
+    assert result.outcome == "not_comparable"
+    assert "nonpositive_energy_lower_bound" in result.reasons
+    assert result.copper_pj_per_bit is result.optical_pj_per_bit is None
