@@ -63,6 +63,17 @@ jobs:
             "$GITHUB_WORKSPACE/benchmarks/matched-link-hypothetical.json" \
             --output "$RUNNER_TEMP/matched-wheel.json"
           diff -u "$RUNNER_TEMP/matched-source.json" "$RUNNER_TEMP/matched-wheel.json"
+      - name: Verify source distribution includes a runnable matched benchmark
+        run: |
+          set -- "$RUNNER_TEMP"/oma-dist/*.tar.gz
+          [[ $# -eq 1 && -f "$1" ]]
+          extracted=$(mktemp -d "$RUNNER_TEMP/oma-sdist.XXXXXX")
+          tar -xzf "$1" -C "$extracted" --strip-components=1
+          cd "$extracted"
+          PYTHONPATH="$extracted/src" python -B -S -P -m oma.matched_link \
+            benchmarks/matched-link-hypothetical.json \
+            --output "$RUNNER_TEMP/matched-sdist.json"
+          diff -u "$RUNNER_TEMP/matched-source.json" "$RUNNER_TEMP/matched-sdist.json"
   visualization:
     runs-on: ubuntu-latest
     steps:
