@@ -263,6 +263,12 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
+        try:
+            same_file = args.config.samefile(args.output)
+        except FileNotFoundError:
+            same_file = False
+        if same_file:
+            raise ValueError("output must not refer to the input configuration")
         report = run(json.loads(args.config.read_text(encoding="utf-8")))
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(

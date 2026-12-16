@@ -1,11 +1,12 @@
 """Independent arithmetic, screening and reproducibility checks for matched links."""
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
-from oma.matched_link import Bounds, Medium, evaluate, run, strict_negative_domain
+from oma.matched_link import Bounds, Medium, evaluate, main, run, strict_negative_domain
 
 
 def medium(
@@ -139,3 +140,36 @@ def test_example_decimal_boundaries():
         "uncertain",
     ]
     assert gate_rows[1]["strict_advantage_utilization_domains"] is None
+
+
+@pytest.mark.parametrize("alias", ["same", "symlink", "hardlink"])
+def test_cli_preserves_input_when_output_aliases_it(tmp_path, monkeypatch, capsys, alias):
+    config = tmp_path / "input.json"
+    data = (
+        Path(__file__).resolve().parents[1] / "benchmarks/matched-link-hypothetical.json"
+    ).read_bytes()
+    config.write_bytes(data)
+    output = config if alias == "same" else tmp_path / "output.json"
+    if alias == "symlink":
+        output.symlink_to(config.name)
+    elif alias == "hardlink":
+        output.hardlink_to(config)
+    monkeypatch.setattr(sys, "argv", ["matched-link", str(config), "--output", str(output)])
+
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 2
+    assert "output must not refer to the input configuration" in capsys.readouterr().err
+    assert config.read_bytes() == output.read_bytes() == data
+
+
+def test_cli_can_replace_a_distinct_report(tmp_path, monkeypatch):
+    config = Path(__file__).resolve().parents[1] / "benchmarks/matched-link-hypothetical.json"
+    output = tmp_path / "output.json"
+    output.write_text("old report", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["matched-link", str(config), "--output", str(output)])
+
+    main()
+
+    assert len(json.loads(output.read_text(encoding="utf-8"))["cases"]) == 20
