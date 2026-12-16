@@ -257,6 +257,15 @@ def run(config: object) -> dict[str, Any]:
     }
 
 
+def unique_config_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate configuration key: {key!r}")
+        result[key] = value
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path)
@@ -269,7 +278,10 @@ def main() -> None:
             same_file = False
         if same_file:
             raise ValueError("output must not refer to the input configuration")
-        report = run(json.loads(args.config.read_text(encoding="utf-8")))
+        config = json.loads(
+            args.config.read_text(encoding="utf-8"), object_pairs_hook=unique_config_object
+        )
+        report = run(config)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(
             json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"

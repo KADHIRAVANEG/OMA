@@ -173,3 +173,28 @@ def test_cli_can_replace_a_distinct_report(tmp_path, monkeypatch):
     main()
 
     assert len(json.loads(output.read_text(encoding="utf-8"))["cases"]) == 20
+
+
+@pytest.mark.parametrize(
+    "key,first_value",
+    [("classification", '"measured"'), ("idle_w", "[999, 999]")],
+)
+def test_cli_rejects_duplicate_config_keys(tmp_path, monkeypatch, capsys, key, first_value):
+    original = (
+        Path(__file__).resolve().parents[1] / "benchmarks/matched-link-hypothetical.json"
+    ).read_text(encoding="utf-8")
+    label = f'"{key}":'
+    config = tmp_path / "input.json"
+    config.write_text(
+        original.replace(label, f"{label} {first_value}, {label}", 1), encoding="utf-8"
+    )
+    output = tmp_path / "output.json"
+    output.write_bytes(b"existing report")
+    monkeypatch.setattr(sys, "argv", ["matched-link", str(config), "--output", str(output)])
+
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 2
+    assert f"duplicate configuration key: {key!r}" in capsys.readouterr().err
+    assert output.read_bytes() == b"existing report"
