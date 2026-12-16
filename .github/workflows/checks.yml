@@ -18,6 +18,14 @@ jobs:
         run: |
           PYTHONPATH="$PWD/src" python -B -S -P -m oma.matched_link \
             benchmarks/matched-link-hypothetical.json --output "$RUNNER_TEMP/matched-source.json"
+      - name: Verify source benchmark is stable across Python hash seeds
+        run: |
+          for seed in 1 2; do
+            PYTHONHASHSEED="$seed" PYTHONPATH="$PWD/src" python -B -S -P -m oma.matched_link \
+              benchmarks/matched-link-hypothetical.json \
+              --output "$RUNNER_TEMP/matched-seed-$seed.json"
+            diff -u "$RUNNER_TEMP/matched-source.json" "$RUNNER_TEMP/matched-seed-$seed.json"
+          done
       - run: python -m pip install -e '.[dev]'
       - name: Verify installed benchmark matches source runner
         run: |
