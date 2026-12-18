@@ -1,0 +1,54 @@
+"""Synthetic transition histories, not bench measurements."""
+
+import pytest
+
+from oma.pilot_drift import TimedWindow
+from oma.pilot_history import LinkEvent, trace_history
+
+
+def test_event_join_preserves_switch_reset_and_unchanged_states():
+    windows = (
+        TimedWindow("r0", "copper", 10, 20),
+        TimedWindow("r1", "fiber", 30, 40),
+        TimedWindow("r2", "fiber", 50, 60),
+        TimedWindow("r3", "fiber", 70, 80),
+    )
+    events = (LinkEvent("switch", 22, 25, "fiber"), LinkEvent("reset", 63, 68, "fiber"))
+    report = trace_history(windows, events, initial="copper")
+    assert [(r.exposure, r.event_id, r.settling_us) for r in report] == [
+        ("initial", None, None),
+        ("switched", "switch", 5),
+        ("unchanged", "switch", 25),
+        ("reset", "reset", 2),
+    ]
+
+
+def test_unknown_recovery_and_mismatched_medium_are_not_silently_assumed():
+    windows = (TimedWindow("r0", "copper", 5, 10), TimedWindow("r1", "copper", 15, 20))
+    report = trace_history(windows, (LinkEvent("acquired", 11, 12, "copper"),))
+    assert [(r.exposure, r.settling_us) for r in report] == [
+        ("unknown", None),
+        ("unknown", 3),
+    ]
+    with pytest.raises(ValueError, match="disagrees with window"):
+        trace_history(windows, (), initial="fiber")
+
+
+def test_overlapping_physical_event_disrupts_window_but_touching_edges_do_not():
+    windows = (
+        TimedWindow("r0", "copper", 0, 10),
+        TimedWindow("r1", "copper", 10, 20),
+        TimedWindow("r2", "fiber", 25, 30),
+    )
+    result = trace_history(windows, (LinkEvent("switch", 10, 25, "fiber"),), initial="copper")
+    assert [r.exposure for r in result] == ["initial", "disrupted", "switched"]
+    assert result[1].settling_us is None
+    assert result[2].settling_us == 0
+
+
+def test_invalid_event_order_and_duplicate_identifiers_fail_closed():
+    windows = (TimedWindow("r1", "copper", 0, 10),)
+    with pytest.raises(ValueError, match="overlap or are out of order"):
+        trace_history(windows, (LinkEvent("a", 20, 23, "copper"), LinkEvent("b", 22, 26, "fiber")))
+    with pytest.raises(ValueError, match="duplicate event_id"):
+        trace_history(windows, (LinkEvent("a", 20, 23, "copper"), LinkEvent("a", 23, 26, "fiber")))

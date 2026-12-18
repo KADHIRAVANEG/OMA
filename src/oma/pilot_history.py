@@ -1,0 +1,98 @@
+"""Audit physical link history without treating carryover as a correction."""
+
+from dataclasses import dataclass
+from typing import Literal
+
+from oma.pilot_drift import Medium, TimedWindow
+
+Exposure = Literal["switched", "reset", "initial", "unchanged", "unknown", "disrupted"]
+
+
+@dataclass(frozen=True)
+class LinkEvent:
+    """One completed switch, reset, or break in known continuity on the window clock."""
+
+    event_id: str
+    start_us: int
+    end_us: int
+    after: Medium | None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.event_id, str) or not self.event_id.strip():
+            raise ValueError("event_id must be nonempty")
+        if type(self.start_us) is not int or type(self.end_us) is not int:
+            raise ValueError("event timestamps must be integer microseconds")
+        if self.start_us >= self.end_us:
+            raise ValueError("event start must precede the end")
+        if self.after not in ("copper", "fiber", None):
+            raise ValueError("event's resulting medium must be copper, fiber or unknown")
+
+
+@dataclass(frozen=True)
+class WindowHistory:
+    """Physical state evidence for a single accepted, labeled window."""
+
+    run_id: str
+    medium: Medium
+    exposure: Exposure
+    event_id: str | None
+    settling_us: int | None
+
+
+def trace_history(
+    windows: tuple[TimedWindow, ...],
+    events: tuple[LinkEvent, ...],
+    *,
+    initial: Medium | None = None,
+) -> tuple[WindowHistory, ...]:
+    """Join accepted windows to a complete physical-event log, not accepted neighbors."""
+    if initial not in ("copper", "fiber", None):
+        raise ValueError("initial medium must be copper, fiber or unknown")
+    if len({e.event_id for e in events}) != len(events):
+        raise ValueError("duplicate event_id")
+    if any(a.end_us > b.start_us for a, b in zip(events, events[1:], strict=False)):
+        raise ValueError("physical events overlap or are out of order")
+    if len({w.run_id for w in windows}) != len(windows):
+        raise ValueError("duplicate run_id")
+    if any(a.end_us > b.start_us for a, b in zip(windows, windows[1:], strict=False)):
+        raise ValueError("windows overlap or are out of order")
+
+    current = initial
+    previous_event: LinkEvent | None = None
+    exposure: Exposure = "initial" if current is not None else "unknown"
+    next_event = 0
+    rows = []
+    for window in windows:
+        while next_event < len(events) and events[next_event].end_us <= window.start_us:
+            completed = events[next_event]
+            if current is None or completed.after is None:
+                exposure = "unknown"
+            elif completed.after == current:
+                exposure = "reset"
+            else:
+                exposure = "switched"
+            current, previous_event = completed.after, completed
+            next_event += 1
+        if next_event < len(events) and events[next_event].start_us < window.end_us:
+            rows.append(
+                WindowHistory(
+                    window.run_id, window.medium, "disrupted", events[next_event].event_id, None
+                )
+            )
+            continue
+        if current is not None and window.medium != current:
+            raise ValueError(f"logged medium disagrees with window {window.run_id}")
+        rows.append(
+            WindowHistory(
+                window.run_id,
+                window.medium,
+                exposure,
+                previous_event.event_id if previous_event else None,
+                window.start_us - previous_event.end_us
+                if previous_event and current is not None
+                else None,
+            )
+        )
+        if current is not None:
+            exposure = "unchanged"
+    return tuple(rows)
