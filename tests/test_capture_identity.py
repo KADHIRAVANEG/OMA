@@ -4,7 +4,14 @@ from dataclasses import replace
 
 import pytest
 
-from oma.capture_identity import BoundCapture, CaptureIdentity, CaptureWindow, TrialPlan
+from oma.capture_identity import (
+    BoundCapture,
+    CapturedInput,
+    CaptureIdentity,
+    CaptureWindow,
+    TrialPlan,
+    verify_trial,
+)
 from oma.meter_coverage import MeterInterval
 
 
@@ -61,3 +68,16 @@ def test_plan_rejects_role_duplicates_mixed_trials_and_wrong_clock_mapping():
     ):
         with pytest.raises(ValueError, match=error):
             TrialPlan(plan.common, captures)
+
+
+def test_complete_join_is_order_independent_and_allows_equal_bytes_across_roles():
+    plan = trial()
+    captures = tuple(
+        CapturedInput(BoundCapture.from_bytes(window, b"identical payload"), b"identical payload")
+        for window in reversed(plan.captures)
+    )
+    assert len(verify_trial(plan, captures)) == 3
+    with pytest.raises(ValueError, match="missing capture"):
+        verify_trial(plan, captures[:-1])
+    with pytest.raises(ValueError, match="duplicate capture"):
+        verify_trial(plan, (*captures, captures[0]))

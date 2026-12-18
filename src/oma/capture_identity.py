@@ -105,3 +105,24 @@ class TrialPlan:
 
     def for_role(self, role: Role) -> CaptureWindow:
         return next(capture for capture in self.captures if capture.identity.role == role)
+
+
+@dataclass(frozen=True)
+class CapturedInput:
+    binding: BoundCapture
+    raw: bytes
+
+
+def verify_trial(plan: TrialPlan, supplied: tuple[CapturedInput, ...]) -> dict[Role, bytes]:
+    """Return a complete verified role join; no input is inferred from list order."""
+    result: dict[Role, bytes] = {}
+    for item in supplied:
+        role = item.binding.window.identity.role
+        if role in result:
+            raise ValueError(f"duplicate capture role: {role}")
+        item.binding.check(plan.for_role(role), item.raw)
+        result[role] = item.raw
+    missing = {capture.identity.role for capture in plan.captures} - result.keys()
+    if missing:
+        raise ValueError("missing capture roles: " + ", ".join(sorted(missing)))
+    return result
