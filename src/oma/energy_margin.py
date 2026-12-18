@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Literal
 
 PPM = 1_000_000
 Exact = Fraction | int
@@ -25,3 +26,21 @@ class EnergyBounds:
 def candidate_ratio(reference: EnergyBounds, candidate: EnergyBounds) -> tuple[Fraction, Fraction]:
     """Candidate/reference envelope, with no assumed correlation."""
     return Fraction(candidate.lo, reference.hi), Fraction(candidate.hi, reference.lo)
+
+
+MarginVerdict = Literal["established", "excluded", "unresolved"]
+
+
+def relative_saving(
+    reference: EnergyBounds, candidate: EnergyBounds, *, minimum_ppm: int
+) -> MarginVerdict:
+    """Resolve whether the candidate saves at least a predeclared positive fraction."""
+    if type(minimum_ppm) is not int or not 0 < minimum_ppm < PPM:
+        raise ValueError("minimum relative saving must be 1 through 999999 ppm")
+    limit = Fraction(PPM - minimum_ppm, PPM)
+    low, high = candidate_ratio(reference, candidate)
+    if high <= limit:
+        return "established"
+    if low > limit:
+        return "excluded"
+    return "unresolved"

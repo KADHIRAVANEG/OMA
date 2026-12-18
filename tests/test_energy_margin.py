@@ -4,7 +4,7 @@ from fractions import Fraction
 
 import pytest
 
-from oma.energy_margin import EnergyBounds, candidate_ratio
+from oma.energy_margin import EnergyBounds, candidate_ratio, relative_saving
 
 
 def test_ratio_uses_opposing_corners_and_keeps_exact_fraction():
@@ -15,3 +15,13 @@ def test_ratio_uses_opposing_corners_and_keeps_exact_fraction():
     for a, b in ((0, 1), (True, 2), (1, 0.8), (2, 1)):
         with pytest.raises(ValueError, match="energy bounds"):
             EnergyBounds(a, b)
+
+
+def test_strict_energy_win_need_not_establish_a_practical_relative_saving():
+    ref = EnergyBounds(100, 101)
+    candidate = EnergyBounds(90, 97)
+    assert relative_saving(ref, candidate, minimum_ppm=50_000) == "unresolved"
+    assert relative_saving(ref, candidate, minimum_ppm=30_000) == "established"
+    assert relative_saving(ref, candidate, minimum_ppm=200_000) == "excluded"
+    with pytest.raises(ValueError, match="relative saving"):
+        relative_saving(ref, candidate, minimum_ppm=0)
