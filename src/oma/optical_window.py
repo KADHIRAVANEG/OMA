@@ -156,3 +156,51 @@ def guaranteed_nominal_pad(
     need_low = max(tolerance, unpadded.hi - rx.bright_limit.lo + tolerance)
     allow_high = unpadded.lo - rx.weak_limit.hi - tolerance
     return Rail(need_low, allow_high) if need_low <= allow_high else None
+
+
+@dataclass(frozen=True)
+class PadOption:
+    option_id: str
+    nominal_db: Exact
+    tolerance_db: Exact
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.option_id, str) or not self.option_id.strip():
+            raise ValueError("option_id must be identified")
+        tolerance = _nonnegative(self.tolerance_db)
+        if _nonnegative(self.nominal_db) < tolerance:
+            raise ValueError("symmetric tolerance would imply negative passive loss")
+
+    @property
+    def loss_db(self) -> Rail:
+        return Rail(self.nominal_db - self.tolerance_db, self.nominal_db + self.tolerance_db)
+
+
+@dataclass(frozen=True)
+class PadAssessment:
+    option_id: str
+    pad_loss_db: Rail
+    check: RxCheck
+
+
+def compare_pad_options(
+    launch_dbm: Rail,
+    path: PassivePath,
+    rx: Receiver,
+    *,
+    distance_m: Exact,
+    candidates: tuple[PadOption, ...],
+) -> tuple[PadAssessment, ...]:
+    """Evaluate all named candidates without inventing a setting or ranking energy."""
+    if len({c.option_id for c in candidates}) != len(candidates):
+        raise ValueError("duplicate attenuation option")
+    return tuple(
+        PadAssessment(
+            c.option_id,
+            c.loss_db,
+            check_received(
+                received_dbm(launch_dbm, path.loss_at(distance_m, pad_db=c.loss_db)), rx
+            ),
+        )
+        for c in candidates
+    )

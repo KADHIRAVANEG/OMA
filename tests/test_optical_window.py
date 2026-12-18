@@ -74,3 +74,26 @@ def test_toleranced_extra_loss_can_fix_a_bright_end_but_spend_weak_margin():
     assert guaranteed_nominal_pad(*data, distance_m=Q(5, 4), symmetric_tolerance_db=0) == (
         Rail(0, 0)
     )
+
+
+def test_named_pad_candidates_distinguish_bright_unresolved_good_and_weak():
+    from oma.optical_window import PadOption, Receiver, compare_pad_options
+
+    launch = Rail(-2, -1)
+    path = PassivePath(Rail(0, 0), Rail(4, 4))
+    rx = Receiver(Rail(-8, -7), Rail(-4, -3))
+    pads = (
+        PadOption("bypass", 0, 0),
+        PadOption("marginal", 3, Q(1, 4)),
+        PadOption("within", 4, Q(1, 4)),
+        PadOption("excess", 8, Q(1, 4)),
+    )
+    states = compare_pad_options(launch, path, rx, distance_m=0, candidates=pads)
+    assert [x.check.overall for x in states] == [
+        "outside_declared_bounds",
+        "unresolved",
+        "within_declared_bounds",
+        "outside_declared_bounds",
+    ]
+    assert states[0].check.bright_gate == "outside_declared_bounds"
+    assert states[3].check.weak_gate == "outside_declared_bounds"
