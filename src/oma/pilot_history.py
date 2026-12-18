@@ -124,3 +124,27 @@ def count_exposures(history: tuple[WindowHistory, ...], *, medium: Medium) -> Ex
         unknown=counts["unknown"],
         disrupted=counts["disrupted"],
     )
+
+
+def settling_issues(
+    history: tuple[WindowHistory, ...],
+    *,
+    copper_min_us: int,
+    fiber_min_us: int,
+) -> tuple[tuple[str, str], ...]:
+    """Check supplied settling minima and retain exact reasons, not an energy ranking."""
+    for value in (copper_min_us, fiber_min_us):
+        if type(value) is not int or value < 0:
+            raise ValueError("settling minima must be nonnegative integer microseconds")
+    issues = []
+    for row in history:
+        minimum = copper_min_us if row.medium == "copper" else fiber_min_us
+        if row.exposure == "disrupted":
+            issues.append((row.run_id, "event_overlaps_window"))
+        elif row.exposure == "unknown":
+            issues.append((row.run_id, "unknown_link_history"))
+        elif row.settling_us is None:
+            issues.append((row.run_id, "unknown_settling_time"))
+        elif row.settling_us < minimum:
+            issues.append((row.run_id, "below_settling_minimum"))
+    return tuple(issues)

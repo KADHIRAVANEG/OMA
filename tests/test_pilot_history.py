@@ -3,7 +3,7 @@
 import pytest
 
 from oma.pilot_drift import TimedWindow
-from oma.pilot_history import LinkEvent, count_exposures, trace_history
+from oma.pilot_history import LinkEvent, count_exposures, settling_issues, trace_history
 
 
 def test_event_join_preserves_switch_reset_and_unchanged_states():
@@ -65,3 +65,27 @@ def test_exposure_is_summarized_per_medium_without_pooling_unknowns():
     assert count_exposures(rows, medium="copper").initial == 1
     fiber = count_exposures(rows, medium="fiber")
     assert (fiber.switched, fiber.disrupted, fiber.unchanged) == (1, 1, 0)
+
+
+def test_settling_checks_preserve_unknowns_and_allow_exact_threshold():
+    windows = (
+        TimedWindow("a", "copper", 0, 10),
+        TimedWindow("b", "fiber", 20, 21),
+        TimedWindow("c", "fiber", 24, 25),
+        TimedWindow("d", "fiber", 30, 40),
+        TimedWindow("e", "copper", 50, 60),
+    )
+    events = (
+        LinkEvent("switch", 12, 19, "fiber"),
+        LinkEvent("gap", 34, 35, None),
+        LinkEvent("reacquire", 41, 44, "copper"),
+    )
+    history = trace_history(windows, events, initial="copper")
+    assert settling_issues(history, copper_min_us=2, fiber_min_us=5) == (
+        ("a", "unknown_settling_time"),
+        ("b", "below_settling_minimum"),
+        ("d", "event_overlaps_window"),
+        ("e", "unknown_link_history"),
+    )
+    with pytest.raises(ValueError, match="settling minima"):
+        settling_issues(history, copper_min_us=True, fiber_min_us=5)
