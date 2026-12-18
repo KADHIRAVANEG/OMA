@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "launch": {
+    "dbm": [
+      -2,
+      -1
+    ],
+    "source": {
+      "scope": {
+        "metric": "average_power",
+        "wavelength_band": "illustrative-band",
+        "service_profile": "invented-fixed-service",
+        "environment_id": "invented-range",
+        "launch_plane": "synthetic-tx-face",
+        "receive_plane": "synthetic-rx-face"
+      },
+      "evidence_id": "synthetic-launch-bounds"
+    }
+  },
+  "path": {
+    "fixed_db": [
+      0,
+      0
+    ],
+    "slope_db_per_m": [
+      20,
+      20
+    ],
+    "source": {
+      "scope": {
+        "metric": "average_power",
+        "wavelength_band": "illustrative-band",
+        "service_profile": "invented-fixed-service",
+        "environment_id": "invented-range",
+        "launch_plane": "synthetic-tx-face",
+        "receive_plane": "synthetic-rx-face"
+      },
+      "evidence_id": "synthetic-path-bounds"
+    }
+  },
+  "receiver": {
+    "sensitivity_dbm": [
+      -8,
+      -7
+    ],
+    "overload_dbm": [
+      -4,
+      -3
+    ],
+    "weak_reserve_db": 0,
+    "bright_reserve_db": 0,
+    "source": {
+      "scope": {
+        "metric": "average_power",
+        "wavelength_band": "illustrative-band",
+        "service_profile": "invented-fixed-service",
+        "environment_id": "invented-range",
+        "launch_plane": "synthetic-tx-face",
+        "receive_plane": "synthetic-rx-face"
+      },
+      "evidence_id": "synthetic-receiver-bounds"
+    }
+  },
+  "distances_m": [
+    "0.025",
+    "0.15",
+    "0.20",
+    "0.25",
+    "0.40"
+  ],
+  "nominal_pad_tolerance_db": "0.25",
+  "pads": [
+    {
+      "option_id": "synthetic-bypass",
+      "nominal_db": 0,
+      "tolerance_db": 0
+    },
+    {
+      "option_id": "synthetic-3dB",
+      "nominal_db": 3,
+      "tolerance_db": "0.25"
+    },
+    {
+      "option_id": "synthetic-8dB",
+      "nominal_db": 8,
+      "tolerance_db": "0.25"
+    }
+  ]
+}
