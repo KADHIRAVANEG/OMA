@@ -51,3 +51,7 @@ continuity check. The clustered fixture has a gap of two and fails.
 Without evidence of complete reception capture, the clustered result is
 unresolved instead. These are software controls, not hardware data, a
 prediction of network loss, or a requirement for the first throughput run.
+
+If a workload explicitly requires timely delivery, apply the separate
+[one-way deadline screen](pilot-deadline-service.md). A throughput-only
+run does not acquire a deadline by using this receiver accounting.
