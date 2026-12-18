@@ -1,6 +1,10 @@
 """Acquisition identities are independent of filenames, digests and trial order."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
+from hashlib import sha256
+from string import hexdigits
 from typing import Literal
 
 from oma.meter_coverage import MeterInterval
@@ -47,3 +51,31 @@ class CaptureWindow:
             self.local.start_us + self.offset_to_trial_us,
             self.local.end_us + self.offset_to_trial_us,
         )
+
+
+@dataclass(frozen=True)
+class BoundCapture:
+    """Capture-time association to the raw byte digest; not a signature."""
+
+    window: CaptureWindow
+    sha256_hex: str
+
+    def __post_init__(self) -> None:
+        value = self.sha256_hex
+        if (
+            not isinstance(value, str)
+            or len(value) != 64
+            or any(ch not in hexdigits.lower() for ch in value)
+        ):
+            raise ValueError("capture digest must be a lowercase SHA-256 hexadecimal string")
+
+    @classmethod
+    def from_bytes(cls, window: CaptureWindow, data: bytes) -> BoundCapture:
+        return cls(window, sha256(data).hexdigest())
+
+    def check(self, expected: CaptureWindow, raw: bytes) -> None:
+        """Verify independent expected labels before trusting even a genuine raw digest."""
+        if self.window != expected:
+            raise ValueError("capture binding differs from the planned role, trial or clock")
+        if self.sha256_hex != sha256(raw).hexdigest():
+            raise ValueError("capture SHA-256 does not match the raw bytes")
