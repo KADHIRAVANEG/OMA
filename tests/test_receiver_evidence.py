@@ -9,6 +9,7 @@ from oma.receiver_evidence import (
     assess_delivery,
     missing_spans,
     qualify_delivery,
+    verify_sender_ranges,
 )
 
 
@@ -85,3 +86,15 @@ def test_equal_delivered_bits_do_not_imply_equal_sequence_continuity():
     assert qualify_delivery(scattered, **limits).outcome == "pass"
     assert qualify_delivery(clustered, **limits).outcome == "fail"
     assert qualify_delivery(partial, **limits).outcome == "unresolved"
+
+
+def test_emitted_range_must_be_known_instead_of_conflating_planned_sends_with_losses():
+    plan = ReceiverPlan(SequenceSpan(10, 16), 56)
+    assert verify_sender_ranges(plan, (SequenceSpan(10, 14), SequenceSpan(14, 16))) is None
+    for spans in (
+        (SequenceSpan(10, 15),),
+        (SequenceSpan(10, 13), SequenceSpan(14, 16)),
+        (SequenceSpan(10, 14), SequenceSpan(13, 16)),
+    ):
+        with pytest.raises(ValueError, match="sender ranges"):
+            verify_sender_ranges(plan, spans)

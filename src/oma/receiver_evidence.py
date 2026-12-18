@@ -150,3 +150,14 @@ def qualify_delivery(
     if evidence.missing_packets.hi <= max_missing and run.hi <= max_missing_run:
         return ServiceCheck("pass", run)
     return ServiceCheck("unresolved", run)
+
+
+def verify_sender_ranges(plan: ReceiverPlan, emitted: tuple[SequenceSpan, ...]) -> None:
+    """Check the declared sender export covers the expected range exactly once."""
+    cursor = plan.expected.start
+    for span in emitted:
+        if span.start != cursor or span.end > plan.expected.end:
+            raise ValueError("sender ranges are gapped, overlapping or outside the trial")
+        cursor = span.end
+    if cursor != plan.expected.end:
+        raise ValueError("sender ranges do not cover the full expected trial")
