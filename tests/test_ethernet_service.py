@@ -4,7 +4,7 @@ from fractions import Fraction
 
 import pytest
 
-from oma.ethernet_service import UdpFrame, useful_rate_ceiling
+from oma.ethernet_service import UdpFrame, complete_frame_limit, useful_rate_ceiling
 
 
 def test_udp_payload_cost_includes_padding_crc_preamble_and_gap():
@@ -42,3 +42,12 @@ def test_gigabit_ceilings_are_exact_and_do_not_use_phy_symbol_rate():
     assert useful_rate_ceiling(UdpFrame(64), link_bps=100_000_000) == Fraction(640_000_000, 13)
     with pytest.raises(ValueError, match="MAC link rate"):
         useful_rate_ceiling(UdpFrame(64), link_bps=0)
+
+
+def test_finite_window_does_not_charge_a_trailing_gap():
+    frame = UdpFrame(0)
+    # 8 Mb/s = exactly one octet-time per microsecond.
+    assert complete_frame_limit(frame, elapsed_us=71, link_bps=8_000_000) == 0
+    assert complete_frame_limit(frame, elapsed_us=72, link_bps=8_000_000) == 1
+    assert complete_frame_limit(frame, elapsed_us=155, link_bps=8_000_000) == 1
+    assert complete_frame_limit(frame, elapsed_us=156, link_bps=8_000_000) == 2

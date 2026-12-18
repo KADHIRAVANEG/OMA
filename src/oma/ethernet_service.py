@@ -57,3 +57,13 @@ def useful_rate_ceiling(frame: UdpFrame, *, link_bps: int = GIGABIT) -> Fraction
     """An exact asymptotic ceiling for a continuous same-frame stream in one direction."""
     _positive_integer(link_bps, "MAC link rate")
     return Fraction(link_bps * frame.useful_bits, 8 * frame.slot_octets)
+
+
+def complete_frame_limit(frame: UdpFrame, *, elapsed_us: int, link_bps: int = GIGABIT) -> int:
+    """Bound complete serializations in a selected window without charging a final gap."""
+    _positive_integer(link_bps, "MAC link rate")
+    _positive_integer(elapsed_us, "elapsed microseconds")
+    # The interval must contain each counted preamble and frame to FCS.
+    # N whole frames require N full slots minus the unneeded trailing gap.
+    capacity_bits = Fraction(elapsed_us * link_bps, 1_000_000)
+    return (capacity_bits + 8 * INTERFRAME_OCTET_TIMES) // (8 * frame.slot_octets)
