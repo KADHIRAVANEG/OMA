@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from oma.receiver_evidence import SequenceSpan
+
 
 def _uint(value: int, name: str) -> None:
     if type(value) is not int or value < 0:
@@ -95,3 +97,53 @@ def basis_issue(basis: Basis, *, reference_id: str, plane: Plane) -> str | None:
     if basis.calibration_id is None:
         return "missing_calibration"
     return None
+
+
+Direction = Literal["a_to_b", "b_to_a"]
+
+
+@dataclass(frozen=True)
+class StreamKey:
+    run_id: str
+    stream_id: str
+    direction: Direction
+
+    def __post_init__(self) -> None:
+        _label(self.run_id)
+        _label(self.stream_id)
+        if self.direction not in ("a_to_b", "b_to_a"):
+            raise ValueError("expected a_to_b or b_to_a direction")
+
+
+@dataclass(frozen=True)
+class PacketStamp:
+    sequence: int
+    stamp: Stamp
+
+    def __post_init__(self) -> None:
+        _uint(self.sequence, "sequence")
+
+
+def join_population(
+    expected: SequenceSpan,
+    tx: tuple[PacketStamp, ...],
+    rx: tuple[PacketStamp, ...],
+) -> tuple[tuple[int, Stamp, Stamp | None], ...]:
+    """The complete planned sender roster, not the amount received, is the population."""
+    sides = []
+    for side, records in (("sender", tx), ("receiver", rx)):
+        lookup: dict[int, Stamp] = {}
+        for record in records:
+            seq = record.sequence
+            if not expected.start <= seq < expected.end:
+                raise ValueError(f"{side} sequence outside declared population")
+            if seq in lookup:
+                raise ValueError(
+                    f"duplicate {side} sequence; retain one witnessed first valid receipt"
+                )
+            lookup[seq] = record.stamp
+        sides.append(lookup)
+    sent, received = sides
+    if len(sent) != expected.count:
+        raise ValueError("sender roster incomplete; the deadline denominator is not established")
+    return tuple((seq, sent[seq], received.get(seq)) for seq in sorted(sent))

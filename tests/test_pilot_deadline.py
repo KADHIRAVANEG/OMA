@@ -39,3 +39,28 @@ def test_clock_basis_requires_reference_plane_and_independent_calibration():
         (Basis("ref", "host", None), "missing_calibration"),
     ):
         assert basis_issue(basis, reference_id="ref", plane="host") == reason
+
+
+def _packet(seq, lo, hi, *, ref="ref", plane="host", calibration="declared"):
+    from oma.pilot_deadline import Basis, PacketStamp, Stamp
+
+    return PacketStamp(seq, Stamp(TimeBounds(lo, hi), Basis(ref, plane, calibration)))
+
+
+def test_join_keeps_unreceived_sequences_and_refuses_ambiguous_identity():
+    from oma.pilot_deadline import join_population
+    from oma.receiver_evidence import SequenceSpan
+
+    expected = SequenceSpan(10, 12)
+    tx = (_packet(11, 100, 100), _packet(10, 0, 0))
+    rx = (_packet(10, 10, 10),)
+    assert [(seq, receive is None) for seq, _, receive in join_population(expected, tx, rx)] == [
+        (10, False),
+        (11, True),
+    ]
+    with pytest.raises(ValueError, match="sender roster incomplete"):
+        join_population(expected, tx[:1], rx)
+    with pytest.raises(ValueError, match="duplicate receiver"):
+        join_population(expected, tx, rx * 2)
+    with pytest.raises(ValueError, match="outside declared"):
+        join_population(expected, tx, (_packet(12, 10, 10),))
