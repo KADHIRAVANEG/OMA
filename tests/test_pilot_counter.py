@@ -67,3 +67,34 @@ def test_counter_identity_and_epoch_must_both_match():
             )
             == "counter_identity_changed"
         )
+
+
+def test_placement_uses_all_possible_read_times_not_the_midpoints():
+    from oma.pilot_counter import ReadTime, TrialTime, read_placement
+
+    trial = TrialTime("local-a", 0, 20)
+    assert read_placement(ReadTime("local-a", -3, 0), ReadTime("local-a", 20, 40), trial) == (
+        "surrounds"
+    )
+    assert read_placement(ReadTime("local-a", -3, 1), ReadTime("local-a", 20, 40), trial) == (
+        "uncertain_overlap"
+    )
+    assert read_placement(ReadTime("local-a", 1, 2), ReadTime("local-a", 18, 20), trial) == (
+        "inside"
+    )
+    assert read_placement(ReadTime("local-a", 0, 0), ReadTime("local-a", 20, 20), trial) == (
+        "equal"
+    )
+    assert read_placement(ReadTime("local-a", -3, -2), ReadTime("local-a", -1, 0), trial) == (
+        "disjoint"
+    )
+
+
+def test_unaligned_clocks_and_overlapping_read_bounds_are_unusable():
+    from oma.pilot_counter import CounterTimeError, ReadTime, TrialTime, read_placement
+
+    trial = TrialTime("a", 0, 20)
+    with pytest.raises(CounterTimeError, match="clock_not_aligned"):
+        read_placement(ReadTime("a", 0, 0), ReadTime("b", 20, 20), trial)
+    with pytest.raises(CounterTimeError, match="read_order_not_established"):
+        read_placement(ReadTime("a", 0, 20), ReadTime("a", 20, 21), trial)

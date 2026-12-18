@@ -88,3 +88,57 @@ def continuity_issue(
     if before_epoch != after_epoch:
         return "counter_epoch_changed"
     return None
+
+
+class CounterTimeError(ValueError):
+    """A typed reason for unusable counter timing evidence."""
+
+
+@dataclass(frozen=True)
+class ReadTime:
+    clock_id: str
+    earliest_us: int
+    latest_us: int
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.clock_id, str) or not self.clock_id.strip():
+            raise ValueError("counter clock_id is required")
+        if type(self.earliest_us) is not int or type(self.latest_us) is not int:
+            raise ValueError("read bounds require integer microseconds")
+        if self.earliest_us > self.latest_us:
+            raise ValueError("counter read bounds are reversed")
+
+
+@dataclass(frozen=True)
+class TrialTime:
+    clock_id: str
+    start_us: int
+    end_us: int
+
+    def __post_init__(self) -> None:
+        ReadTime(self.clock_id, self.start_us, self.end_us)
+        if self.start_us == self.end_us:
+            raise ValueError("trial needs a positive duration")
+
+
+Placement = Literal["equal", "surrounds", "inside", "disjoint", "uncertain_overlap"]
+
+
+def read_placement(before: ReadTime, after: ReadTime, trial: TrialTime) -> Placement:
+    """Compare the half-open event intervals (start, end] on an aligned clock."""
+    if before.clock_id != after.clock_id or before.clock_id != trial.clock_id:
+        raise CounterTimeError("counter_clock_not_aligned")
+    if before.latest_us >= after.earliest_us:
+        raise CounterTimeError("counter_read_order_not_established")
+    if (
+        before.earliest_us == before.latest_us == trial.start_us
+        and after.earliest_us == after.latest_us == trial.end_us
+    ):
+        return "equal"
+    if before.latest_us <= trial.start_us and after.earliest_us >= trial.end_us:
+        return "surrounds"
+    if before.earliest_us >= trial.start_us and after.latest_us <= trial.end_us:
+        return "inside"
+    if after.latest_us <= trial.start_us or before.earliest_us >= trial.end_us:
+        return "disjoint"
+    return "uncertain_overlap"
