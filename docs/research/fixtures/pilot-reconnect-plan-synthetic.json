@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "strata": [
+    {"medium": "copper", "profile": "linked-idle"},
+    {"medium": "copper", "profile": "synthetic-load"}
+  ],
+  "minimum_per_stratum": 2,
+  "settle_us": 10000000,
+  "budget": {"minimum_effect_mw": 100, "acceptable_reconnect_mw": 40},
+  "setup_id": "synthetic-setup",
+  "boundary_id": "synthetic-paired-ac",
+  "clock_id": "synthetic-monotonic-us"
+}
