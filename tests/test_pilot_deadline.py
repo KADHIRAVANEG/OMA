@@ -95,3 +95,39 @@ def test_full_deadline_assessment_keeps_missing_calibration_and_absence_separate
     assert assess_packet(0, tx, None, sufficient, plan).state == "absent_with_coverage"
     wrong_plane = _packet(0, 700, 800, plane="wire").stamp
     assert assess_packet(0, tx, wrong_plane, sufficient, plan).state == "inconsistent"
+
+
+def test_aggregate_distinguishes_possible_from_definite_misses():
+    from dataclasses import replace
+
+    from oma.pilot_deadline import qualify_deadline
+
+    plan = _plan()
+    tx = tuple(_packet(i, 2000 * i, 2000 * i) for i in range(4))
+    rx = (
+        _packet(0, 800, 800),
+        _packet(1, 2800, 2800),
+        _packet(2, 4950, 5050),
+        _packet(3, 6950, 7050),
+    )
+
+    def call(p, rows):
+        return qualify_deadline(p, stream=p.stream, tx=tx, rx=rows, coverage=None)
+
+    report = call(plan, rx)
+    assert (report.verdict, report.definite_misses, report.possible_misses) == ("unresolved", 0, 2)
+    assert call(replace(plan, max_misses=2), rx).verdict == "pass"
+    assert call(plan, (*rx[:2], _packet(2, 5100, 5100), _packet(3, 7100, 7100))).verdict == "fail"
+    assert call(plan, (*rx[:3], _packet(3, 5990, 5999))).verdict == "invalid_evidence"
+
+
+def test_observations_from_another_stream_are_not_joined_by_sequence_alone():
+    from dataclasses import replace
+
+    from oma.pilot_deadline import qualify_deadline
+
+    plan = _plan()
+    with pytest.raises(ValueError, match="stream identity"):
+        qualify_deadline(
+            plan, stream=replace(plan.stream, direction="b_to_a"), tx=(), rx=(), coverage=None
+        )

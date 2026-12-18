@@ -216,3 +216,44 @@ def assess_packet(
     ):
         return PacketDeadline(seq, "absent_with_coverage", "complete_receiver_horizon")
     return PacketDeadline(seq, "absent_unresolved", "receiver_horizon_not_established")
+
+
+Verdict = Literal["pass", "fail", "unresolved", "invalid_evidence"]
+
+
+@dataclass(frozen=True)
+class DeadlineReport:
+    verdict: Verdict
+    definite_misses: int
+    possible_misses: int
+    timely: int
+    intended_packets: int
+    packets: tuple[PacketDeadline, ...]
+
+
+def qualify_deadline(
+    plan: DeadlinePlan,
+    *,
+    stream: StreamKey,
+    tx: tuple[PacketStamp, ...],
+    rx: tuple[PacketStamp, ...],
+    coverage: Stamp | None,
+) -> DeadlineReport:
+    """Deterministic bounds for this finite population, not a reliability estimate."""
+    if stream != plan.stream:
+        raise ValueError("observation stream identity does not match the declared deadline plan")
+    rows = tuple(
+        assess_packet(seq, sent, received, coverage, plan)
+        for seq, sent, received in join_population(plan.expected, tx, rx)
+    )
+    lo = sum(r.state in ("late", "absent_with_coverage") for r in rows)
+    timely = sum(r.state == "timely" for r in rows)
+    hi = len(rows) - timely
+    verdict: Verdict = "unresolved"
+    if any(r.state == "inconsistent" for r in rows):
+        verdict = "invalid_evidence"
+    elif hi <= plan.max_misses:
+        verdict = "pass"
+    elif lo > plan.max_misses:
+        verdict = "fail"
+    return DeadlineReport(verdict, lo, hi, timely, len(rows), rows)
