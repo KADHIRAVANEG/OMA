@@ -57,6 +57,41 @@ def _rate_bounds(observation: Observation, delivered: IntegerBounds) -> tuple[Fr
     )
 
 
+@dataclass(frozen=True)
+class DirectionalRates:
+    """Exact loaded service bounds and the worst smaller/larger rate ratio."""
+
+    direction: Literal["forward", "reverse"]
+    copper_bps: tuple[Fraction, Fraction]
+    optical_bps: tuple[Fraction, Fraction]
+
+    @property
+    def match_floor(self) -> Fraction | None:
+        cu_lo, cu_hi = self.copper_bps
+        op_lo, op_hi = self.optical_bps
+        if cu_hi == 0 or op_hi == 0:
+            return None
+        return min(cu_lo / op_hi, op_lo / cu_hi)
+
+
+def directional_rates(
+    copper: Observation, optical: Observation
+) -> tuple[DirectionalRates, DirectionalRates]:
+    """Expose per-direction bounds without asserting independent service checks passed."""
+    return (
+        DirectionalRates(
+            "forward",
+            _rate_bounds(copper, copper.forward_bits),
+            _rate_bounds(optical, optical.forward_bits),
+        ),
+        DirectionalRates(
+            "reverse",
+            _rate_bounds(copper, copper.reverse_bits),
+            _rate_bounds(optical, optical.reverse_bits),
+        ),
+    )
+
+
 def qualification(
     copper: Observation,
     optical: Observation,
@@ -80,16 +115,13 @@ def qualification(
     if not optical.service_qualified:
         reasons.append("optical_service_unqualified")
     required_ratio = Fraction(MICROS_PER_SECOND - tolerance_ppm, MICROS_PER_SECOND)
-    for direction, cu, op in (
-        ("forward", copper.forward_bits, optical.forward_bits),
-        ("reverse", copper.reverse_bits, optical.reverse_bits),
-    ):
-        cu_lo, cu_hi = _rate_bounds(copper, cu)
-        op_lo, op_hi = _rate_bounds(optical, op)
+    for rates in directional_rates(copper, optical):
+        cu_lo, cu_hi = rates.copper_bps
+        op_lo, op_hi = rates.optical_bps
         if cu_lo < minimum_bps or op_lo < minimum_bps:
-            reasons.append(f"{direction}_below_minimum_rate")
+            reasons.append(f"{rates.direction}_below_minimum_rate")
         if cu_lo < required_ratio * op_hi or op_lo < required_ratio * cu_hi:
-            reasons.append(f"{direction}_rates_not_matched")
+            reasons.append(f"{rates.direction}_rates_not_matched")
     return tuple(reasons)
 
 

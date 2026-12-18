@@ -4,7 +4,7 @@ from fractions import Fraction
 
 import pytest
 
-from oma.paired_link import IntegerBounds, Observation, compare, qualification
+from oma.paired_link import IntegerBounds, Observation, compare, directional_rates, qualification
 
 
 def make(forward, reverse, duration=1_000_000, qualified=True):
@@ -147,3 +147,16 @@ def test_exact_duration_interval_preserves_boundaries():
     exact = Observation(1_000_000, bits, bits, True)
     point = Observation(1_000_000, bits, bits, True, IntegerBounds(1_000_000, 1_000_000))
     assert qualification(exact, point, minimum_bps=1_000, tolerance_ppm=0) == ()
+
+
+def test_rate_diagnostic_is_exact_and_preserves_direction_and_medium():
+    copper = make((900, 920), (500, 500))
+    optical = make((1_800, 1_810), (0, 0), duration=2_000_000)
+    forward, reverse = directional_rates(copper, optical)
+    assert forward.direction == "forward"
+    assert forward.copper_bps == (900, 920)
+    assert forward.optical_bps == (900, 905)
+    assert forward.match_floor == Fraction(45, 46)
+    assert reverse.direction == "reverse"
+    assert reverse.match_floor is None
+    assert directional_rates(optical, copper)[0].match_floor == forward.match_floor
