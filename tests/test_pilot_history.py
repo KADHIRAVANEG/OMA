@@ -3,7 +3,7 @@
 import pytest
 
 from oma.pilot_drift import TimedWindow
-from oma.pilot_history import LinkEvent, trace_history
+from oma.pilot_history import LinkEvent, count_exposures, trace_history
 
 
 def test_event_join_preserves_switch_reset_and_unchanged_states():
@@ -52,3 +52,16 @@ def test_invalid_event_order_and_duplicate_identifiers_fail_closed():
         trace_history(windows, (LinkEvent("a", 20, 23, "copper"), LinkEvent("b", 22, 26, "fiber")))
     with pytest.raises(ValueError, match="duplicate event_id"):
         trace_history(windows, (LinkEvent("a", 20, 23, "copper"), LinkEvent("a", 23, 26, "fiber")))
+
+
+def test_exposure_is_summarized_per_medium_without_pooling_unknowns():
+    windows = (
+        TimedWindow("r0", "copper", 10, 20),
+        TimedWindow("r1", "fiber", 30, 40),
+        TimedWindow("r2", "fiber", 50, 60),
+    )
+    events = (LinkEvent("switch", 22, 25, "fiber"), LinkEvent("gap", 49, 51, None))
+    rows = trace_history(windows, events, initial="copper")
+    assert count_exposures(rows, medium="copper").initial == 1
+    fiber = count_exposures(rows, medium="fiber")
+    assert (fiber.switched, fiber.disrupted, fiber.unchanged) == (1, 1, 0)

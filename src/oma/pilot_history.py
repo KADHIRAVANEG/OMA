@@ -1,5 +1,6 @@
 """Audit physical link history without treating carryover as a correction."""
 
+from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
 
@@ -96,3 +97,30 @@ def trace_history(
         if current is not None:
             exposure = "unchanged"
     return tuple(rows)
+
+
+@dataclass(frozen=True)
+class ExposureCounts:
+    """One count per accepted window, by history label."""
+
+    initial: int
+    unchanged: int
+    switched: int
+    reset: int
+    unknown: int
+    disrupted: int
+
+
+def count_exposures(history: tuple[WindowHistory, ...], *, medium: Medium) -> ExposureCounts:
+    """Summarize coverage, not a corrected or causal power difference."""
+    if medium not in ("copper", "fiber"):
+        raise ValueError("medium must be copper or fiber")
+    counts = Counter(r.exposure for r in history if r.medium == medium)
+    return ExposureCounts(
+        initial=counts["initial"],
+        unchanged=counts["unchanged"],
+        switched=counts["switched"],
+        reset=counts["reset"],
+        unknown=counts["unknown"],
+        disrupted=counts["disrupted"],
+    )
