@@ -4,7 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from oma.capture_identity import CaptureIdentity
+from oma.capture_identity import CaptureIdentity, CaptureWindow
+from oma.meter_coverage import MeterInterval
 
 
 def identity():
@@ -17,3 +18,11 @@ def identity():
 def test_identity_needs_experiment_medium_role_and_timebase(field, value):
     with pytest.raises(ValueError, match="capture"):
         replace(identity(), **{field: value})
+
+
+def test_capture_window_requires_a_known_origin_mapping():
+    local = MeterInterval(0, 600_000_000)
+    mapped = CaptureWindow(identity(), local, 32).mapped
+    assert mapped == MeterInterval(32, 600_000_032)
+    with pytest.raises(ValueError, match="offset"):
+        CaptureWindow(identity(), local, True)
