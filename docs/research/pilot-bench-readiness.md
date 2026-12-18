@@ -28,7 +28,9 @@ separate comparison.
    Disconnect/reconnect the same medium, restabilize and repeat. Bind raw
    logs to the correct run using [capture records](pilot-capture-binding.md).
    Do not move to the comparison if meter resolution, clock alignment or
-   reconnect variation can swamp the declared useful difference.
+   reconnect variation can swamp the declared useful difference. Replay the
+   [quantitative reconnect screen](pilot-reconnect-readiness.md) against
+   the fixed plan before treating those controls as acceptable.
 3. **Capture counterbalanced blocks.** Record actual timestamps and link
    transitions, not just the order planned on paper. Check [timing
    balance](pilot-timing.md) and [settling and link state](pilot-transition-history.md).
