@@ -1,0 +1,8 @@
+event_id,start_us,end_us,after
+switch-r1,300000000,360000000,fiber
+rejected-attempt-to-copper,780000000,840000000,copper
+switch-back-before-r2,960000000,1020000000,fiber
+switch-r3,1500000000,1560000000,copper
+switch-r4,2100000000,2160000000,fiber
+switch-r5,2700000000,2760000000,copper
+switch-r7,3900000000,3960000000,fiber
