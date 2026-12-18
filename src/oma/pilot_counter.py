@@ -163,3 +163,103 @@ def trial_event_bounds(observed: int, placement: Placement) -> TrialCount:
         case "disjoint" | "uncertain_overlap":
             return TrialCount(0, None)
     raise ValueError("unknown read placement")
+
+
+@dataclass(frozen=True)
+class CounterSample:
+    identity: CounterIdentity
+    epoch: str | None
+    time: ReadTime
+    value: int | None
+
+    def __post_init__(self) -> None:
+        if self.epoch is not None and (
+            not isinstance(self.epoch, str) or not self.epoch or self.epoch.strip() != self.epoch
+        ):
+            raise ValueError("counter epoch must be a canonical nonempty string or null")
+        if self.value is not None:
+            _nonnegative(self.value, "counter value")
+
+
+@dataclass(frozen=True)
+class CounterRepresentation:
+    width_bits: int | None
+    basis: str
+    max_events: int | None = None
+    max_events_basis: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.width_bits is not None and (
+            type(self.width_bits) is not int or not 1 <= self.width_bits <= 64
+        ):
+            raise ValueError("width_bits must be an integer from 1 to 64")
+        if not isinstance(self.basis, str) or not self.basis.strip():
+            raise ValueError("counter representation evidence is required")
+        if self.max_events is None:
+            if self.max_events_basis is not None:
+                raise ValueError("event-limit evidence without a limit")
+        else:
+            _nonnegative(self.max_events, "max_events")
+            if not isinstance(self.max_events_basis, str) or not self.max_events_basis.strip():
+                raise ValueError("a maximum needs independent event-limit evidence")
+
+
+EvidenceStatus = Literal[
+    "scoped_events_observed",
+    "no_scoped_events_in_trial",
+    "scoped_activity_unresolved",
+    "unusable",
+]
+
+
+@dataclass(frozen=True)
+class CounterEvidence:
+    status: EvidenceStatus
+    reason: str
+    placement: Placement | None = None
+    sample_events: int | None = None
+    trial_events: TrialCount | None = None
+
+
+def assess_counter(
+    before: CounterSample,
+    after: CounterSample,
+    trial: TrialTime,
+    representation: CounterRepresentation,
+    *,
+    trial_run_id: str,
+) -> CounterEvidence:
+    issue = continuity_issue(
+        before.identity, after.identity, before_epoch=before.epoch, after_epoch=after.epoch
+    )
+    if issue is not None:
+        return CounterEvidence("unusable", issue)
+    if before.identity.run_id != trial_run_id:
+        return CounterEvidence("unusable", "counter_not_bound_to_trial_run")
+    if before.value is None or after.value is None:
+        return CounterEvidence("unusable", "counter_read_unavailable")
+    try:
+        placement = read_placement(before.time, after.time, trial)
+    except CounterTimeError as error:
+        return CounterEvidence("unusable", str(error))
+    if representation.width_bits is None:
+        count = difference_without_wrap(
+            before.value, after.value, known_max=representation.max_events
+        )
+    else:
+        count = difference_modulo(
+            before.value,
+            after.value,
+            width_bits=representation.width_bits,
+            known_max=representation.max_events,
+        )
+    if count.events is None:
+        return CounterEvidence("unusable", count.reason, placement)
+    bounds = trial_event_bounds(count.events, placement)
+    if bounds.lo > 0:
+        status: EvidenceStatus = "scoped_events_observed"
+    elif bounds.hi == 0:
+        status = "no_scoped_events_in_trial"
+    else:
+        status = "scoped_activity_unresolved"
+    return CounterEvidence(status, count.reason, placement, count.events, bounds)

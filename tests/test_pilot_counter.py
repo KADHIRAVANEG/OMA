@@ -110,3 +110,47 @@ def test_only_a_surrounding_zero_delta_excludes_trial_events():
     assert trial_event_bounds(3, "equal") == TrialCount(3, 3)
     assert trial_event_bounds(3, "uncertain_overlap") == TrialCount(0, None)
     assert trial_event_bounds(3, "disjoint") == TrialCount(0, None)
+
+
+def test_integrated_assessment_distinguishes_zero_missing_and_outside():
+    from dataclasses import replace
+
+    from oma.pilot_counter import (
+        CounterIdentity,
+        CounterRepresentation,
+        CounterSample,
+        ReadTime,
+        TrialCount,
+        TrialTime,
+        assess_counter,
+    )
+
+    identity = CounterIdentity("run-a", "rx", "namespace", "ns0", "proc-snmp", "RcvbufErrors")
+    before = CounterSample(identity, "epoch", ReadTime("clock-a", -1, 0), 250)
+    after = CounterSample(identity, "epoch", ReadTime("clock-a", 20, 21), 3)
+    window = TrialTime("clock-a", 0, 20)
+    model = CounterRepresentation(8, "synthetic register width", 10, "synthetic event limit")
+    bounded = assess_counter(before, after, window, model, trial_run_id="run-a")
+    assert (bounded.status, bounded.trial_events) == (
+        "scoped_activity_unresolved",
+        TrialCount(0, 9),
+    )
+    zero = assess_counter(before, replace(after, value=250), window, model, trial_run_id="run-a")
+    assert zero.status == "no_scoped_events_in_trial"
+    absent = assess_counter(before, replace(after, value=None), window, model, trial_run_id="run-a")
+    assert absent.reason == "counter_read_unavailable"
+    for run, epoch, expected in (
+        ("run-b", "epoch", "counter_not_bound_to_trial_run"),
+        ("run-a", "new-epoch", "counter_epoch_changed"),
+    ):
+        result = assess_counter(
+            before, replace(after, epoch=epoch), window, model, trial_run_id=run
+        )
+        assert result.reason == expected and result.trial_events is None
+
+
+def test_declaring_an_event_limit_requires_evidence():
+    from oma.pilot_counter import CounterRepresentation
+
+    with pytest.raises(ValueError, match="independent event-limit evidence"):
+        CounterRepresentation(8, "synthetic width", 10)
