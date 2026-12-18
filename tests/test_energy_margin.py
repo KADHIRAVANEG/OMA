@@ -9,8 +9,10 @@ from oma.energy_margin import (
     absolute_saving,
     candidate_ratio,
     practical_check,
+    practical_for_pair,
     relative_saving,
 )
+from oma.paired_link import PairedDecision
 
 
 def test_ratio_uses_opposing_corners_and_keeps_exact_fraction():
@@ -55,3 +57,14 @@ def test_two_required_thresholds_use_the_same_uncertainty_corners():
     assert practical_check(ref, candidate, minimum_ppm=30_000, minimum_pj_per_bit=3).together == (
         "established"
     )
+
+
+def test_upstream_withholding_stays_withheld_and_candidate_orientation_is_explicit():
+    absent = PairedDecision("not_comparable", ("reverse_rates_not_matched",))
+    settings = {"minimum_ppm": 50_000, "minimum_pj_per_bit": 3}
+    assert practical_for_pair(absent, candidate="optical", **settings) is None
+    observed = PairedDecision(
+        "optical_lower", (), (Fraction(100), Fraction(101)), (Fraction(80), Fraction(90))
+    )
+    assert practical_for_pair(observed, candidate="optical", **settings).together == "established"
+    assert practical_for_pair(observed, candidate="copper", **settings).together == "excluded"

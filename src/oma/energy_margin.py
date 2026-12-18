@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Literal
 
+from oma.paired_link import PairedDecision
+
 PPM = 1_000_000
 Exact = Fraction | int
 
@@ -93,4 +95,26 @@ def practical_check(
     return PracticalCheck(
         relative_saving(reference, candidate, minimum_ppm=minimum_ppm),
         absolute_saving(reference, candidate, minimum_pj_per_bit=minimum_pj_per_bit),
+    )
+
+
+def practical_for_pair(
+    decision: PairedDecision,
+    *,
+    candidate: Literal["copper", "optical"],
+    minimum_ppm: int,
+    minimum_pj_per_bit: Exact,
+) -> PracticalCheck | None:
+    """Never add a practical ranking where paired service or energy was withheld."""
+    if candidate not in ("copper", "optical"):
+        raise ValueError("candidate must be copper or optical")
+    cu, op = decision.copper_pj_per_bit, decision.optical_pj_per_bit
+    if decision.outcome == "not_comparable" or decision.reasons or cu is None or op is None:
+        return None
+    ref_pair, candidate_pair = (cu, op) if candidate == "optical" else (op, cu)
+    return practical_check(
+        EnergyBounds(*ref_pair),
+        EnergyBounds(*candidate_pair),
+        minimum_ppm=minimum_ppm,
+        minimum_pj_per_bit=minimum_pj_per_bit,
     )
