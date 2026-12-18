@@ -136,3 +136,33 @@ def as_run_power_ratio(
     match = Fraction(PPM - t, PPM)
     lo, hi = candidate_ratio(reference, candidate)
     return lo * match, hi / match
+
+
+@dataclass(frozen=True)
+class QualifiedBlock:
+    """One prespecified block at the same documented service and measurement boundary."""
+
+    block_id: str
+    reference: EnergyBounds
+    candidate: EnergyBounds
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.block_id, str) or not self.block_id.strip():
+            raise ValueError("block identifier must be nonempty")
+
+
+def _block_savings(blocks: tuple[QualifiedBlock, ...]) -> tuple[tuple[Fraction, Fraction], ...]:
+    if not blocks:
+        raise ValueError("at least one qualified block is required")
+    if len({block.block_id for block in blocks}) != len(blocks):
+        raise ValueError("block identifiers must be distinct")
+    return tuple(candidate_saving(b.reference, b.candidate) for b in blocks)
+
+
+def mean_block_savings(blocks: tuple[QualifiedBlock, ...]) -> tuple[Fraction, Fraction]:
+    """Equal-block-weight descriptive bounds, not a confidence interval or pooled energy."""
+    savings = _block_savings(blocks)
+    return (
+        sum((lo for lo, _ in savings), Fraction(0)) / len(savings),
+        sum((hi for _, hi in savings), Fraction(0)) / len(savings),
+    )

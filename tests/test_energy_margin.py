@@ -6,9 +6,11 @@ import pytest
 
 from oma.energy_margin import (
     EnergyBounds,
+    QualifiedBlock,
     absolute_saving,
     as_run_power_ratio,
     candidate_ratio,
+    mean_block_savings,
     practical_check,
     practical_for_pair,
     relative_saving,
@@ -82,3 +84,15 @@ def test_ratio_of_joules_per_bit_does_not_by_itself_identify_a_watt_difference()
     assert as_run_power_ratio(
         EnergyBounds(100, 100), EnergyBounds(98, 98), verified_rate_tolerance_ppm=10_000
     )[1] == Fraction(98, 99)
+
+
+def test_block_summary_is_equal_weighted_with_no_spurious_precision():
+    blocks = (
+        QualifiedBlock("settled", EnergyBounds(100, 102), EnergyBounds(90, 95)),
+        QualifiedBlock("repeat", EnergyBounds(100, 101), EnergyBounds(104, 104)),
+    )
+    assert mean_block_savings(blocks) == (Fraction(1, 2), Fraction(9, 2))
+    with pytest.raises(ValueError, match="distinct"):
+        mean_block_savings((blocks[0], blocks[0]))
+    with pytest.raises(ValueError, match="at least one"):
+        mean_block_savings(())
