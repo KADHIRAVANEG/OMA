@@ -40,3 +40,23 @@ def test_guard_bands_can_eliminate_even_the_optimistic_receiver_window():
     result = check_received(Rail(-10, 0), rx)
     assert result.weak_gate == result.bright_gate == "unresolved"
     assert result.overall == "outside_declared_bounds"
+
+
+def test_overload_sets_a_positive_minimum_while_sensitivity_sets_a_maximum():
+    from oma.optical_window import GuaranteedReach, Receiver, guaranteed_reach
+
+    rx = Receiver(Rail(-8, -7), Rail(-4, -3))
+    reach = guaranteed_reach(Rail(-3, -1), PassivePath(Rail(0, 1), Rail(3, 4)), rx)
+    assert reach is None  # A 1 m minimum and 0.75 m maximum cannot both hold.
+    reach = guaranteed_reach(Rail(-2, -1), PassivePath(Rail(0, 0), Rail(4, 4)), rx)
+    assert reach == GuaranteedReach(Q(3, 4), Q(5, 4))
+
+
+def test_zero_loss_slope_never_creates_reach_from_an_infeasible_launch():
+    from oma.optical_window import GuaranteedReach, Receiver, guaranteed_reach
+
+    rx = Receiver(Rail(-12, -10), Rail(-4, -3))
+    path = PassivePath(Rail(0, 0), Rail(0, 0))
+    assert guaranteed_reach(Rail(-8, -5), path, rx) == GuaranteedReach(Q(0), None)
+    assert guaranteed_reach(Rail(-8, -2), path, rx) is None
+    assert guaranteed_reach(Rail(-11, -5), path, rx) is None

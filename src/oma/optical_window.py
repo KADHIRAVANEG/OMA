@@ -117,3 +117,26 @@ def check_received(received: Rail, rx: Receiver) -> RxCheck:
     elif weak_state == bright_state == "within_declared_bounds":
         overall = "within_declared_bounds"
     return RxCheck(received, weak_margin, bright_margin, weak_state, bright_state, overall)
+
+
+@dataclass(frozen=True)
+class GuaranteedReach:
+    minimum_m: Fraction
+    maximum_m: Fraction | None
+
+
+def guaranteed_reach(
+    launch_dbm: Rail, path: PassivePath, rx: Receiver, *, pad_db: Rail = Rail(0, 0)
+) -> GuaranteedReach | None:
+    """Solve both worst-case linear inequalities over nonnegative length."""
+    fixed = path.loss_at(0, pad_db=pad_db)
+    minimum_loss = _exact(launch_dbm.hi) - rx.bright_limit.lo - fixed.lo
+    maximum_loss = _exact(launch_dbm.lo) - rx.weak_limit.hi - fixed.hi
+    slow, fast = path.loss_db_per_m.lo, path.loss_db_per_m.hi
+    if maximum_loss < 0 or (slow == 0 and minimum_loss > 0):
+        return None
+    nearest = max(Fraction(0), minimum_loss / slow) if slow > 0 else Fraction(0)
+    farthest = maximum_loss / fast if fast > 0 else None
+    if farthest is not None and farthest < nearest:
+        return None
+    return GuaranteedReach(nearest, farthest)
