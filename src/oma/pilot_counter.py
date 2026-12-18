@@ -142,3 +142,24 @@ def read_placement(before: ReadTime, after: ReadTime, trial: TrialTime) -> Place
     if after.latest_us <= trial.start_us or before.earliest_us >= trial.end_us:
         return "disjoint"
     return "uncertain_overlap"
+
+
+@dataclass(frozen=True)
+class TrialCount:
+    lo: int
+    hi: int | None
+
+
+def trial_event_bounds(observed: int, placement: Placement) -> TrialCount:
+    """Project a verified nonnegative sample delta without assuming event times."""
+    _nonnegative(observed, "observed")
+    match placement:
+        case "equal":
+            return TrialCount(observed, observed)
+        case "surrounds":
+            return TrialCount(0, observed)
+        case "inside":
+            return TrialCount(observed, None)
+        case "disjoint" | "uncertain_overlap":
+            return TrialCount(0, None)
+    raise ValueError("unknown read placement")

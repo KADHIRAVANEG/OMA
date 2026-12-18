@@ -98,3 +98,15 @@ def test_unaligned_clocks_and_overlapping_read_bounds_are_unusable():
         read_placement(ReadTime("a", 0, 0), ReadTime("b", 20, 20), trial)
     with pytest.raises(CounterTimeError, match="read_order_not_established"):
         read_placement(ReadTime("a", 0, 20), ReadTime("a", 20, 21), trial)
+
+
+def test_only_a_surrounding_zero_delta_excludes_trial_events():
+    from oma.pilot_counter import TrialCount, trial_event_bounds
+
+    assert trial_event_bounds(0, "surrounds") == TrialCount(0, 0)
+    assert trial_event_bounds(3, "surrounds") == TrialCount(0, 3)
+    assert trial_event_bounds(0, "inside") == TrialCount(0, None)
+    assert trial_event_bounds(3, "inside") == TrialCount(3, None)
+    assert trial_event_bounds(3, "equal") == TrialCount(3, 3)
+    assert trial_event_bounds(3, "uncertain_overlap") == TrialCount(0, None)
+    assert trial_event_bounds(3, "disjoint") == TrialCount(0, None)
