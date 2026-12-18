@@ -204,3 +204,60 @@ def compare_pad_options(
         )
         for c in candidates
     )
+
+
+Metric = Literal["average_power", "modulation_amplitude"]
+
+
+@dataclass(frozen=True)
+class OpticalScope:
+    """Operating envelope IDs refer to whole documented bounds, not point guesses."""
+
+    metric: Metric
+    wavelength_band: str
+    service_profile: str
+    environment_id: str
+    launch_plane: str
+    receive_plane: str
+
+    def __post_init__(self) -> None:
+        if self.metric not in ("average_power", "modulation_amplitude"):
+            raise ValueError("unknown optical power metric")
+        for value in (
+            self.wavelength_band,
+            self.service_profile,
+            self.environment_id,
+            self.launch_plane,
+            self.receive_plane,
+        ):
+            if not isinstance(value, str) or not value or value.strip() != value:
+                raise ValueError("optical scope needs canonical nonempty labels")
+
+
+@dataclass(frozen=True)
+class ScopedSource:
+    scope: OpticalScope
+    evidence_id: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.evidence_id, str) or not self.evidence_id.strip():
+            raise ValueError("declared input bounds need a source reference")
+
+
+def incompatible_scopes(
+    launch: ScopedSource, path: ScopedSource, receive: ScopedSource
+) -> tuple[str, ...]:
+    """Refuse to combine unlike power metrics, planes, conditions or profiles."""
+    issues = []
+    for label, other in (("path", path), ("receiver", receive)):
+        for key in (
+            "metric",
+            "wavelength_band",
+            "service_profile",
+            "environment_id",
+            "launch_plane",
+            "receive_plane",
+        ):
+            if getattr(launch.scope, key) != getattr(other.scope, key):
+                issues.append(f"{label}_{key}_mismatch")
+    return tuple(issues)

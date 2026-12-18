@@ -97,3 +97,23 @@ def test_named_pad_candidates_distinguish_bright_unresolved_good_and_weak():
     ]
     assert states[0].check.bright_gate == "outside_declared_bounds"
     assert states[3].check.weak_gate == "outside_declared_bounds"
+
+
+def test_numeric_dbm_labels_do_not_make_distinct_metrics_or_planes_interchangeable():
+    from dataclasses import replace
+
+    from oma.optical_window import OpticalScope, ScopedSource, incompatible_scopes
+
+    scope = OpticalScope("average_power", "band-x", "lane-rate-ber", "env", "tx-face", "rx-face")
+    launch = ScopedSource(scope, "launch-reference")
+    path = ScopedSource(replace(scope, receive_plane="before-coupler"), "path-reference")
+    receiver = ScopedSource(
+        replace(scope, metric="modulation_amplitude", service_profile="other-ber"),
+        "receiver-reference",
+    )
+    assert incompatible_scopes(launch, path, receiver) == (
+        "path_receive_plane_mismatch",
+        "receiver_metric_mismatch",
+        "receiver_service_profile_mismatch",
+    )
+    assert incompatible_scopes(launch, ScopedSource(scope, "another-source"), launch) == ()
