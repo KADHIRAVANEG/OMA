@@ -8,6 +8,7 @@ from oma.meter_counter import paired_display_resolution_w
 from oma.paired_link import IntegerBounds
 from oma.pilot_drift import Medium, TimedWindow
 from oma.pilot_energy import average_power_w
+from oma.pilot_history import LinkEvent, ObservedSpan, coverage_issues, trace_history
 
 
 @dataclass(frozen=True)
@@ -126,3 +127,37 @@ def comparability_issues(before: BenchWindow, after: BenchWindow) -> tuple[str, 
         if w.service != expected:
             issues.append(f"{label}_service_unqualified")
     return tuple(issues)
+
+
+@dataclass(frozen=True)
+class ReconnectAttempt:
+    attempt_id: str
+    before: BenchWindow
+    after: BenchWindow
+    events: tuple[LinkEvent, ...]
+    capture_span: ObservedSpan | None
+
+    def __post_init__(self) -> None:
+        _id(self.attempt_id)
+
+
+def reconnect_witness(
+    attempt: ReconnectAttempt, *, settling_min_us: int
+) -> tuple[str | None, str | None]:
+    """Locate a single declared same-medium disconnect/reconnect between the windows."""
+    if type(settling_min_us) is not int or settling_min_us < 0:
+        raise ValueError("settling minimum must be nonnegative integer microseconds")
+    a, b = attempt.before.window, attempt.after.window
+    try:
+        if coverage_issues((a, b), attempt.events, attempt.capture_span):
+            return None, "transition_history_incomplete"
+        before, after = trace_history((a, b), attempt.events, initial=a.medium)
+    except ValueError:
+        return None, "transition_history_inconsistent"
+    if before.overlapping_event_ids or after.overlapping_event_ids:
+        return None, "transition_overlaps_observation"
+    if len(after.completed_event_ids) != 1 or after.exposure != "reset":
+        return None, "single_same_medium_reconnect_not_established"
+    if after.settling_us is None or after.settling_us < settling_min_us:
+        return None, "post_reconnect_settling_below_minimum"
+    return after.event_id, None

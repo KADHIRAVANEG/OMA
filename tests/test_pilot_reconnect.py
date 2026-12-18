@@ -94,3 +94,40 @@ def test_same_medium_control_requires_coverage_boundary_clock_and_service():
     assert comparability_issues(before, replace(after, service="linked_idle")) == (
         "after_service_unqualified",
     )
+
+
+def _attempt(attempt_id="p1", start=0, *, profile="load", after_energy=None, medium="copper"):
+    from oma.pilot_history import LinkEvent, ObservedSpan
+    from oma.pilot_reconnect import ReconnectAttempt
+
+    return ReconnectAttempt(
+        attempt_id,
+        _window(f"{attempt_id}-before", start, profile=profile, medium=medium),
+        _window(
+            f"{attempt_id}-after", start + 140, profile=profile, medium=medium, energy=after_energy
+        ),
+        (LinkEvent(f"{attempt_id}-event", start + 105, start + 120, medium),),
+        ObservedSpan(start, start + 240),
+    )
+
+
+def test_witness_rejects_missing_capture_multiple_changes_and_short_settle():
+    from dataclasses import replace
+
+    from oma.pilot_history import LinkEvent
+    from oma.pilot_reconnect import reconnect_witness
+
+    known = _attempt()
+    assert reconnect_witness(known, settling_min_us=20) == ("p1-event", None)
+    assert (
+        reconnect_witness(known, settling_min_us=21)[1] == "post_reconnect_settling_below_minimum"
+    )
+    assert reconnect_witness(replace(known, capture_span=None), settling_min_us=0)[1] == (
+        "transition_history_incomplete"
+    )
+    double = replace(known, events=(*known.events, LinkEvent("again", 125, 130, "copper")))
+    assert reconnect_witness(double, settling_min_us=0)[1] == (
+        "single_same_medium_reconnect_not_established"
+    )
+    overlapping = replace(known, events=(LinkEvent("during", 90, 120, "copper"),))
+    assert reconnect_witness(overlapping, settling_min_us=0)[1] == "transition_overlaps_observation"
