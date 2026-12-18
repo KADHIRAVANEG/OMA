@@ -1,0 +1,19 @@
+import pytest
+
+from oma.pilot_deadline import SeenDelay, TimeBounds, seen_delay
+
+
+@pytest.mark.parametrize(
+    ("receive", "state", "bounds"),
+    [
+        ((995, 1000), "timely", (990, 1000)),
+        ((1005, 1010), "deadline_uncertain", (1000, 1010)),
+        ((1006, 1010), "late", (1001, 1010)),
+        ((-8, -1), "inconsistent", (-13, -1)),
+        ((-3, 0), "timely", (-8, 0)),
+    ],
+)
+def test_seen_delay_uses_clock_envelope_and_inclusive_boundary(receive, state, bounds):
+    assert seen_delay(TimeBounds(0, 5), TimeBounds(*receive), deadline_us=1000) == SeenDelay(
+        state, TimeBounds(*bounds)
+    )
