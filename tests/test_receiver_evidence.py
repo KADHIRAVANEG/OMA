@@ -8,6 +8,7 @@ from oma.receiver_evidence import (
     SequenceSpan,
     assess_delivery,
     missing_spans,
+    qualify_delivery,
 )
 
 
@@ -68,3 +69,19 @@ def test_first_observations_below_high_water_do_not_count_duplicate_reordering()
     assert evidence.first_observations_below_high_water == 2
     assert evidence.duplicate_receipts == 1
     assert evidence.missing_packets.hi == 0
+
+
+def test_equal_delivered_bits_do_not_imply_equal_sequence_continuity():
+    plan = ReceiverPlan(SequenceSpan(0, 6), 56)
+
+    def records(seqs):
+        return tuple(Receipt(seq, 56, True) for seq in seqs)
+
+    scattered = assess_delivery(plan, records((0, 2, 3, 5)), capture_complete=True)
+    clustered = assess_delivery(plan, records((0, 1, 4, 5)), capture_complete=True)
+    partial = assess_delivery(plan, records((0, 1, 4, 5)), capture_complete=False)
+    assert scattered.useful_bits == clustered.useful_bits
+    limits = {"max_missing": 2, "max_missing_run": 1}
+    assert qualify_delivery(scattered, **limits).outcome == "pass"
+    assert qualify_delivery(clustered, **limits).outcome == "fail"
+    assert qualify_delivery(partial, **limits).outcome == "unresolved"

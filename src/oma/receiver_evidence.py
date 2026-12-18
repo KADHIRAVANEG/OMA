@@ -1,6 +1,7 @@
 """Offline receiver evidence for a fixed, predeclared UDP test sequence."""
 
 from dataclasses import dataclass
+from typing import Literal
 
 from oma.paired_link import IntegerBounds
 
@@ -127,3 +128,25 @@ def assess_delivery(
         size,
         reordered,
     )
+
+
+@dataclass(frozen=True)
+class ServiceCheck:
+    outcome: Literal["pass", "fail", "unresolved"]
+    longest_missing_run: IntegerBounds
+
+
+def qualify_delivery(
+    evidence: DeliveryEvidence, *, max_missing: int, max_missing_run: int
+) -> ServiceCheck:
+    """Predeclared count and continuity requirements, with no timing or wire-BER claim."""
+    for value in (max_missing, max_missing_run):
+        if type(value) is not int or value < 0:
+            raise ValueError("missing limits must be nonnegative integers")
+    longest = max((span.count for span in evidence.unverified_spans), default=0)
+    run = IntegerBounds(longest if evidence.capture_complete else 0, longest)
+    if evidence.missing_packets.lo > max_missing or run.lo > max_missing_run:
+        return ServiceCheck("fail", run)
+    if evidence.missing_packets.hi <= max_missing and run.hi <= max_missing_run:
+        return ServiceCheck("pass", run)
+    return ServiceCheck("unresolved", run)
