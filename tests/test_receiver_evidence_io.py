@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from oma.capture_replay import receiver_summary
 from oma.receiver_evidence_io import main, read_receipts
 
 
@@ -39,3 +40,16 @@ def test_cli_unknown_capture_does_not_claim_a_burst_loss(tmp_path, capsys):
     assert report["delivery_evidence"]["useful_bits"] == {"lo": 896, "hi": 896}
     with pytest.raises(ValueError, match="must be pass or fail"):
         read_receipts(io.StringIO("seq,useful_octets,integrity\n0,56,unknown\n"))
+
+
+def test_receiver_summary_keeps_sequence_and_external_service_gate_separate(tmp_path, capsys):
+    args = fixture_args(tmp_path)
+    args[-1] = "2"
+    assert main([*args, "--receiver-summary"]) == 0
+    raw = capsys.readouterr().out.encode()
+    assert receiver_summary(raw)[1] is False
+    assert main([*args, "--receiver-summary", "--external-service-verified"]) == 0
+    assert receiver_summary(capsys.readouterr().out.encode())[1] is True
+    args[-1] = "1"
+    assert main([*args, "--receiver-summary", "--external-service-verified"]) == 0
+    assert receiver_summary(capsys.readouterr().out.encode())[1] is False

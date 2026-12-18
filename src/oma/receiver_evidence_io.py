@@ -57,7 +57,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-missing", type=int, required=True)
     parser.add_argument("--max-missing-run", type=int, required=True)
     parser.add_argument("--complete-receiver-capture", action="store_true")
+    parser.add_argument(
+        "--receiver-summary", action="store_true", help="emit normalized join input"
+    )
+    parser.add_argument("--external-service-verified", action="store_true")
     args = parser.parse_args(argv)
+    if args.external_service_verified and not args.receiver_summary:
+        parser.error("--external-service-verified is only valid with --receiver-summary")
     try:
         sender_raw = args.sender_csv.read_bytes()
         receiver_raw = args.receiver_csv.read_bytes()
@@ -73,6 +79,18 @@ def main(argv: list[str] | None = None) -> int:
         )
     except (OSError, ValueError, csv.Error) as error:
         parser.error(str(error))
+    if args.receiver_summary:
+        print(
+            json.dumps(
+                {
+                    "unique_payload_bits_lo": evidence.useful_bits.lo,
+                    "unique_payload_bits_hi": evidence.useful_bits.hi,
+                    "service_qualified": check.outcome == "pass" and args.external_service_verified,
+                },
+                sort_keys=True,
+            )
+        )
+        return 0
     print(
         json.dumps(
             {
