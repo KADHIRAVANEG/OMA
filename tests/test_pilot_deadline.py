@@ -27,3 +27,15 @@ def test_absence_requires_earliest_possible_send_and_latest_deadline_with_guard(
         assert not absence_establishes_miss(tx, interval, deadline_us=100, guard_us=1)
     assert absence_establishes_miss(tx, TimeBounds(10, 116), deadline_us=100, guard_us=1)
     assert absence_establishes_miss(tx, TimeBounds(10, 115), deadline_us=100, guard_us=0)
+
+
+def test_clock_basis_requires_reference_plane_and_independent_calibration():
+    from oma.pilot_deadline import Basis, basis_issue
+
+    assert basis_issue(Basis("ref", "host", "sender-map"), reference_id="ref", plane="host") is None
+    for basis, reason in (
+        (Basis("other", "host", "same-unit"), "inconsistent_reference"),
+        (Basis("ref", "wire", "wire-fit"), "inconsistent_plane"),
+        (Basis("ref", "host", None), "missing_calibration"),
+    ):
+        assert basis_issue(basis, reference_id="ref", plane="host") == reason

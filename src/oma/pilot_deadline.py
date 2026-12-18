@@ -56,3 +56,42 @@ def absence_establishes_miss(
     if observed is None:
         return False
     return observed.lo <= tx.lo and observed.hi >= tx.hi + deadline_us + guard_us
+
+
+def _label(value: str) -> None:
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise ValueError("expected a nonempty canonical label")
+
+
+Plane = Literal["host", "wire"]
+
+
+@dataclass(frozen=True)
+class Basis:
+    reference_id: str
+    plane: Plane
+    calibration_id: str | None
+
+    def __post_init__(self) -> None:
+        _label(self.reference_id)
+        if self.plane not in ("host", "wire"):
+            raise ValueError("timestamp plane must be host or wire")
+        if self.calibration_id is not None:
+            _label(self.calibration_id)
+
+
+@dataclass(frozen=True)
+class Stamp:
+    time_us: TimeBounds
+    basis: Basis
+
+
+def basis_issue(basis: Basis, *, reference_id: str, plane: Plane) -> str | None:
+    """Shared timestamp units do not prove synchronization or a common plane."""
+    if basis.reference_id != reference_id:
+        return "inconsistent_reference"
+    if basis.plane != plane:
+        return "inconsistent_plane"
+    if basis.calibration_id is None:
+        return "missing_calibration"
+    return None
