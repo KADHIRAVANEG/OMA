@@ -39,3 +39,31 @@ def test_increase_or_no_change_do_not_disprove_full_wrap():
 def test_width_is_checked_before_wrap_arithmetic():
     with pytest.raises(ValueError, match="does not fit"):
         difference_modulo(256, 0, width_bits=8, known_max=10)
+
+
+def test_counter_identity_and_epoch_must_both_match():
+    from dataclasses import replace
+
+    from oma.pilot_counter import CounterIdentity, continuity_issue
+
+    identity = CounterIdentity("run-a", "rx", "namespace", "ns0", "proc-snmp", "RcvbufErrors")
+    assert continuity_issue(identity, identity, before_epoch="a", after_epoch="a") is None
+    assert continuity_issue(identity, identity, before_epoch=None, after_epoch="a") == (
+        "counter_epoch_not_established"
+    )
+    assert continuity_issue(identity, identity, before_epoch="a", after_epoch="b") == (
+        "counter_epoch_changed"
+    )
+    for name, value in [
+        ("run_id", "run-b"),
+        ("host_id", "another-rx"),
+        ("scope_id", "ns1"),
+        ("source", "snmp-agent"),
+        ("counter", "InErrors"),
+    ]:
+        assert (
+            continuity_issue(
+                identity, replace(identity, **{name: value}), before_epoch="a", after_epoch="a"
+            )
+            == "counter_identity_changed"
+        )

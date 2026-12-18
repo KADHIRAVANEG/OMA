@@ -54,3 +54,37 @@ def difference_modulo(
     if residue + modulus <= known_max:
         return CounterDelta("ambiguous", None, "multiple_modular_deltas_possible")
     return CounterDelta("exact", residue, "unique_modular_difference")
+
+
+@dataclass(frozen=True)
+class CounterIdentity:
+    run_id: str
+    host_id: str
+    scope: Literal["namespace", "interface", "socket"]
+    scope_id: str
+    source: str
+    counter: str
+
+    def __post_init__(self) -> None:
+        if self.scope not in ("namespace", "interface", "socket"):
+            raise ValueError("unknown counter scope")
+        for value in (self.run_id, self.host_id, self.scope_id, self.source, self.counter):
+            if not isinstance(value, str) or not value or value.strip() != value:
+                raise ValueError("counter identity fields must be nonempty canonical strings")
+
+
+def continuity_issue(
+    before: CounterIdentity,
+    after: CounterIdentity,
+    *,
+    before_epoch: str | None,
+    after_epoch: str | None,
+) -> str | None:
+    """The epoch is external evidence, independent of the raw values."""
+    if before != after:
+        return "counter_identity_changed"
+    if not before_epoch or not after_epoch:
+        return "counter_epoch_not_established"
+    if before_epoch != after_epoch:
+        return "counter_epoch_changed"
+    return None
