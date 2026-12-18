@@ -41,3 +41,18 @@ def seen_delay(tx: TimeBounds, rx: TimeBounds, *, deadline_us: int) -> SeenDelay
     if delta.lo > deadline_us:
         return SeenDelay("late", delta)
     return SeenDelay("deadline_uncertain", delta)
+
+
+def absence_establishes_miss(
+    tx: TimeBounds,
+    observed: TimeBounds | None,
+    *,
+    deadline_us: int,
+    guard_us: int,
+) -> bool:
+    """Absence needs continuous capture through the latest possible deadline and guard."""
+    _uint(deadline_us, "deadline_us")
+    _uint(guard_us, "guard_us")
+    if observed is None:
+        return False
+    return observed.lo <= tx.lo and observed.hi >= tx.hi + deadline_us + guard_us

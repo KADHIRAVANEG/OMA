@@ -17,3 +17,13 @@ def test_seen_delay_uses_clock_envelope_and_inclusive_boundary(receive, state, b
     assert seen_delay(TimeBounds(0, 5), TimeBounds(*receive), deadline_us=1000) == SeenDelay(
         state, TimeBounds(*bounds)
     )
+
+
+def test_absence_requires_earliest_possible_send_and_latest_deadline_with_guard():
+    from oma.pilot_deadline import absence_establishes_miss
+
+    tx = TimeBounds(10, 15)
+    for interval in (None, TimeBounds(10, 114), TimeBounds(11, 115), TimeBounds(9, 115)):
+        assert not absence_establishes_miss(tx, interval, deadline_us=100, guard_us=1)
+    assert absence_establishes_miss(tx, TimeBounds(10, 116), deadline_us=100, guard_us=1)
+    assert absence_establishes_miss(tx, TimeBounds(10, 115), deadline_us=100, guard_us=0)
