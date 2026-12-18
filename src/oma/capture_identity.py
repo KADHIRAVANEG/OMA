@@ -126,3 +126,24 @@ def verify_trial(plan: TrialPlan, supplied: tuple[CapturedInput, ...]) -> dict[R
     if missing:
         raise ValueError("missing capture roles: " + ", ".join(sorted(missing)))
     return result
+
+
+@dataclass(frozen=True)
+class PairPlan:
+    """A matched pair with distinct runs and matching measurement boundary definitions."""
+
+    copper: TrialPlan
+    optical: TrialPlan
+
+    def __post_init__(self) -> None:
+        cu = self.copper.for_role("meter").identity
+        op = self.optical.for_role("meter").identity
+        if (cu.medium, op.medium) != ("copper", "fiber"):
+            raise ValueError("pair must be labeled copper then fiber")
+        if cu.session != op.session or cu.run == op.run:
+            raise ValueError("pair requires one session with distinct runs")
+        for role in ("meter", "forward_receiver", "reverse_receiver"):
+            a = self.copper.for_role(role).identity
+            b = self.optical.for_role(role).identity
+            if a.boundary != b.boundary:
+                raise ValueError(f"pair measurement boundary differs: {role}")

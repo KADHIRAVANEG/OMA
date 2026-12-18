@@ -9,6 +9,7 @@ from oma.capture_identity import (
     CapturedInput,
     CaptureIdentity,
     CaptureWindow,
+    PairPlan,
     TrialPlan,
     verify_trial,
 )
@@ -81,3 +82,30 @@ def test_complete_join_is_order_independent_and_allows_equal_bytes_across_roles(
         verify_trial(plan, captures[:-1])
     with pytest.raises(ValueError, match="duplicate capture"):
         verify_trial(plan, (*captures, captures[0]))
+
+
+def test_pair_rejects_wrong_media_shared_run_and_changed_boundary():
+    copper = trial()
+    optical = replace(
+        copper,
+        captures=tuple(
+            replace(c, identity=replace(c.identity, medium="fiber", run="optical"))
+            for c in copper.captures
+        ),
+    )
+    assert PairPlan(copper, optical).optical == optical
+    with pytest.raises(ValueError, match="copper then fiber"):
+        PairPlan(optical, copper)
+    for change, error in (
+        ({"run": "run-1"}, "distinct runs"),
+        ({"boundary": "other-boundary"}, "boundary differs"),
+        ({"session": "another-session"}, "one session"),
+    ):
+        altered = replace(
+            optical,
+            captures=tuple(
+                replace(c, identity=replace(c.identity, **change)) for c in optical.captures
+            ),
+        )
+        with pytest.raises(ValueError, match=error):
+            PairPlan(copper, altered)
