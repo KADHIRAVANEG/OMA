@@ -2,7 +2,8 @@
 
 import pytest
 
-from oma.meter_coverage import MeterInterval, find_gaps
+from oma.meter_coverage import EnergyBin, MeterInterval, assess_coverage, find_gaps
+from oma.paired_link import IntegerBounds
 
 
 def test_edge_and_interior_gaps_and_touching_bins():
@@ -25,3 +26,14 @@ def test_clip_point_overlap_and_out_of_order_are_rejected():
     ):
         with pytest.raises(ValueError, match="overlap or are out of"):
             find_gaps(MeterInterval(0, 9), bins)
+
+
+def test_empty_support_is_a_full_gap_not_a_zero_energy_observation():
+    window = MeterInterval(0, 10)
+    coverage = assess_coverage(window, ())
+    assert coverage.covered_us == 0
+    assert coverage.gaps == (window,)
+    assert coverage.missing_us == 10
+    part = assess_coverage(window, (EnergyBin(MeterInterval(1, 7), IntegerBounds(40, 50)),))
+    assert part.covered_us == 6 and part.missing_us == 4
+    assert part.covered_energy_uj == IntegerBounds(40, 50)

@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from oma.paired_link import IntegerBounds
+
 
 @dataclass(frozen=True)
 class MeterInterval:
@@ -38,3 +40,35 @@ def find_gaps(
     if cursor < window.end_us:
         gaps.append(MeterInterval(cursor, window.end_us))
     return tuple(gaps)
+
+
+@dataclass(frozen=True)
+class EnergyBin:
+    """Measured integrated microjoules, not a point power poll."""
+
+    support: MeterInterval
+    energy_uj: IntegerBounds
+
+
+@dataclass(frozen=True)
+class Coverage:
+    covered_us: int
+    gaps: tuple[MeterInterval, ...]
+    covered_energy_uj: IntegerBounds
+
+    @property
+    def missing_us(self) -> int:
+        return sum(gap.duration_us for gap in self.gaps)
+
+
+def assess_coverage(window: MeterInterval, bins: tuple[EnergyBin, ...]) -> Coverage:
+    """Keep covered totals separate from any conclusion about total window energy."""
+    gaps = find_gaps(window, tuple(item.support for item in bins))
+    return Coverage(
+        sum(item.support.duration_us for item in bins),
+        gaps,
+        IntegerBounds(
+            sum(item.energy_uj.lo for item in bins),
+            sum(item.energy_uj.hi for item in bins),
+        ),
+    )
