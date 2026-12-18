@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "link_bps": 1000000000,
+  "forward": {
+    "reserved_bps": 0,
+    "streams": [{"frame": {"udp_payload_octets": 64}, "target_useful_bps": 500000000}]
+  },
+  "reverse": {
+    "reserved_bps": 20000000,
+    "streams": [{"frame": {"udp_payload_octets": 64}, "target_useful_bps": 400000000}]
+  }
+}
