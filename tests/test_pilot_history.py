@@ -90,3 +90,24 @@ def test_settling_checks_preserve_unknowns_and_allow_exact_threshold():
     )
     with pytest.raises(ValueError, match="settling minima"):
         settling_issues(history, copper_min_us=True, fiber_min_us=5)
+
+
+def test_prior_rejected_attempt_and_round_trip_are_visible_in_the_same_row():
+    windows = (TimedWindow("a", "fiber", 0, 10), TimedWindow("b", "fiber", 40, 50))
+    events = (
+        LinkEvent("switch-at-rejected-copper-attempt", 12, 15, "copper"),
+        LinkEvent("return-to-fiber", 20, 25, "fiber"),
+    )
+    report = trace_history(windows, events, initial="fiber")
+    assert report[1].completed_event_ids == ("switch-at-rejected-copper-attempt", "return-to-fiber")
+    assert report[1].exposure == "switched"
+    assert report[1].event_predecessor == "copper"
+
+
+def test_disrupted_row_preserves_all_events_overlapping_it():
+    history = trace_history(
+        (TimedWindow("a", "copper", 0, 20),),
+        (LinkEvent("to-fiber", 2, 5, "fiber"), LinkEvent("back", 8, 12, "copper")),
+        initial="copper",
+    )
+    assert history[0].overlapping_event_ids == ("to-fiber", "back")

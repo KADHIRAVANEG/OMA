@@ -39,6 +39,8 @@ class WindowHistory:
     event_id: str | None
     settling_us: int | None
     event_predecessor: Medium | None = None
+    completed_event_ids: tuple[str, ...] = ()
+    overlapping_event_ids: tuple[str, ...] = ()
 
 
 def trace_history(
@@ -66,6 +68,7 @@ def trace_history(
     next_event = 0
     rows = []
     for window in windows:
+        cursor = next_event
         while next_event < len(events) and events[next_event].end_us <= window.start_us:
             completed = events[next_event]
             if current is None or completed.after is None:
@@ -76,10 +79,21 @@ def trace_history(
                 exposure = "switched"
             predecessor, current, previous_event = current, completed.after, completed
             next_event += 1
-        if next_event < len(events) and events[next_event].start_us < window.end_us:
+        completed_ids = tuple(event.event_id for event in events[cursor:next_event])
+        end = next_event
+        while end < len(events) and events[end].start_us < window.end_us:
+            end += 1
+        overlapping = tuple(event.event_id for event in events[next_event:end])
+        if overlapping:
             rows.append(
                 WindowHistory(
-                    window.run_id, window.medium, "disrupted", events[next_event].event_id, None
+                    window.run_id,
+                    window.medium,
+                    "disrupted",
+                    overlapping[0],
+                    None,
+                    completed_event_ids=completed_ids,
+                    overlapping_event_ids=overlapping,
                 )
             )
             continue
@@ -95,6 +109,7 @@ def trace_history(
                 if previous_event and current is not None
                 else None,
                 predecessor,
+                completed_event_ids=completed_ids,
             )
         )
         if current is not None:
