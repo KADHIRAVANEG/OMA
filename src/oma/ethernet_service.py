@@ -96,3 +96,38 @@ def stream_for_useful_rate(frame: UdpFrame, useful_bps: int) -> OfferedStream:
     if frame.useful_bits == 0:
         raise ValueError("positive useful rate requires useful bits in each datagram")
     return OfferedStream(frame, Fraction(useful_bps, frame.useful_bits))
+
+
+@dataclass(frozen=True)
+class DirectionBudget:
+    link_bps: int
+    reserved_bps: int
+    offered_wire_bps: Fraction
+    offered_useful_bps: Fraction
+
+    @property
+    def slack_bps(self) -> Fraction:
+        return self.link_bps - self.reserved_bps - self.offered_wire_bps
+
+    @property
+    def status(self) -> str:
+        if self.slack_bps < 0:
+            return "exceeds_declared_budget"
+        if self.slack_bps == 0:
+            return "no_headroom"
+        return "within_ideal_budget"
+
+
+def direction_budget(
+    streams: tuple[OfferedStream, ...], *, link_bps: int = GIGABIT, reserved_bps: int = 0
+) -> DirectionBudget:
+    """Sum streams sharing one transmission direction only."""
+    _positive_integer(link_bps, "MAC link rate")
+    if type(reserved_bps) is not int or not 0 <= reserved_bps <= link_bps:
+        raise ValueError("reserved wire rate must be between zero and the MAC rate")
+    return DirectionBudget(
+        link_bps,
+        reserved_bps,
+        sum((s.wire_bps for s in streams), start=Fraction(0)),
+        sum((s.offered_useful_bps for s in streams), start=Fraction(0)),
+    )

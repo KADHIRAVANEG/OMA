@@ -8,6 +8,7 @@ from oma.ethernet_service import (
     OfferedStream,
     UdpFrame,
     complete_frame_limit,
+    direction_budget,
     stream_for_useful_rate,
     useful_rate_ceiling,
 )
@@ -68,3 +69,14 @@ def test_offered_rate_keeps_exact_packet_rate_and_distinct_wire_demand():
         stream_for_useful_rate(UdpFrame(64, excluded_payload_octets=64), 1)
     with pytest.raises(ValueError, match="exact"):
         OfferedStream(UdpFrame(64), 0.5)
+
+
+def test_same_direction_streams_share_capacity_but_opposite_directions_do_not():
+    one = stream_for_useful_rate(UdpFrame(64), 300_000_000)
+    assert direction_budget((one,)).status == "within_ideal_budget"
+    assert direction_budget((one, one)).status == "exceeds_declared_budget"
+    bound = OfferedStream(UdpFrame(0), Fraction(1_000_000_000, 8 * 84))
+    assert direction_budget((bound,)).status == "no_headroom"
+    assert direction_budget((bound,), reserved_bps=1).status == "exceeds_declared_budget"
+    with pytest.raises(ValueError, match="reserved wire"):
+        direction_budget((), reserved_bps=-1)
