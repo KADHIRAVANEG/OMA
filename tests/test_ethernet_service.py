@@ -1,8 +1,10 @@
 """Exercise theoretical Ethernet framing; no live traffic or hardware."""
 
+from fractions import Fraction
+
 import pytest
 
-from oma.ethernet_service import UdpFrame
+from oma.ethernet_service import UdpFrame, useful_rate_ceiling
 
 
 def test_udp_payload_cost_includes_padding_crc_preamble_and_gap():
@@ -32,3 +34,11 @@ def test_application_sequence_header_occupies_wire_but_not_useful_bits():
     assert (labeled.useful_bits, plain.useful_bits) == (448, 512)
     with pytest.raises(ValueError, match="excluded payload"):
         UdpFrame(64, excluded_payload_octets=65)
+
+
+def test_gigabit_ceilings_are_exact_and_do_not_use_phy_symbol_rate():
+    assert useful_rate_ceiling(UdpFrame(64)) == Fraction(6_400_000_000, 13)
+    assert useful_rate_ceiling(UdpFrame(1472)) == Fraction(1_472_000_000_000, 1538)
+    assert useful_rate_ceiling(UdpFrame(64), link_bps=100_000_000) == Fraction(640_000_000, 13)
+    with pytest.raises(ValueError, match="MAC link rate"):
+        useful_rate_ceiling(UdpFrame(64), link_bps=0)

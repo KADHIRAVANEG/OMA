@@ -1,6 +1,7 @@
 """Ideal full-duplex Ethernet MAC service ceilings, not measurements or pacing."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 GIGABIT = 1_000_000_000
 PREAMBLE_SFD_OCTETS = 8
@@ -45,3 +46,14 @@ class UdpFrame:
     def slot_octets(self) -> int:
         """MAC occupancy including preamble and steady-stream inter-frame gap."""
         return PREAMBLE_SFD_OCTETS + self.mac_frame_octets + INTERFRAME_OCTET_TIMES
+
+
+def _positive_integer(value: int, label: str) -> None:
+    if type(value) is not int or value <= 0:
+        raise ValueError(f"{label} must be a positive integer")
+
+
+def useful_rate_ceiling(frame: UdpFrame, *, link_bps: int = GIGABIT) -> Fraction:
+    """An exact asymptotic ceiling for a continuous same-frame stream in one direction."""
+    _positive_integer(link_bps, "MAC link rate")
+    return Fraction(link_bps * frame.useful_bits, 8 * frame.slot_octets)
