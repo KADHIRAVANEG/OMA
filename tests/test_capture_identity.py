@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.capture_identity import BoundCapture, CaptureIdentity, CaptureWindow
+from oma.capture_identity import BoundCapture, CaptureIdentity, CaptureWindow, TrialPlan
 from oma.meter_coverage import MeterInterval
 
 
@@ -37,3 +37,27 @@ def test_raw_bytes_and_sidecar_must_both_match_the_expected_capture():
     wrong = replace(expected, identity=replace(expected.identity, run="wrong"))
     with pytest.raises(ValueError, match="planned role"):
         BoundCapture.from_bytes(wrong, b"same bytes").check(expected, b"same bytes")
+
+
+def trial():
+    common = MeterInterval(10, 610)
+    local = MeterInterval(0, 600)
+    return TrialPlan(
+        common,
+        tuple(
+            CaptureWindow(replace(identity(), role=role), local, 10)
+            for role in ("meter", "forward_receiver", "reverse_receiver")
+        ),
+    )
+
+
+def test_plan_rejects_role_duplicates_mixed_trials_and_wrong_clock_mapping():
+    plan = trial()
+    a, b, c = plan.captures
+    for captures, error in (
+        ((a, b, b), "one of each"),
+        ((a, b, replace(c, identity=replace(c.identity, session="other"))), "one session"),
+        ((a, b, replace(c, offset_to_trial_us=11)), "does not map"),
+    ):
+        with pytest.raises(ValueError, match=error):
+            TrialPlan(plan.common, captures)

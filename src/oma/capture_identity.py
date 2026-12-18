@@ -79,3 +79,29 @@ class BoundCapture:
             raise ValueError("capture binding differs from the planned role, trial or clock")
         if self.sha256_hex != sha256(raw).hexdigest():
             raise ValueError("capture SHA-256 does not match the raw bytes")
+
+
+@dataclass(frozen=True)
+class TrialPlan:
+    """Exactly one meter and two directional receivers for a fixed accepted window."""
+
+    common: MeterInterval
+    captures: tuple[CaptureWindow, ...]
+
+    def __post_init__(self) -> None:
+        if len(self.captures) != 3 or {c.identity.role for c in self.captures} != {
+            "meter",
+            "forward_receiver",
+            "reverse_receiver",
+        }:
+            raise ValueError("trial needs exactly one of each capture role")
+        if (
+            len({(c.identity.session, c.identity.run, c.identity.medium) for c in self.captures})
+            != 1
+        ):
+            raise ValueError("capture roles must belong to one session, run and medium")
+        if any(c.mapped != self.common for c in self.captures):
+            raise ValueError("capture window does not map to the accepted trial window")
+
+    def for_role(self, role: Role) -> CaptureWindow:
+        return next(capture for capture in self.captures if capture.identity.role == role)
