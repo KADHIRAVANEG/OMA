@@ -53,3 +53,18 @@ class Receipt:
             raise ValueError("receipt useful octets must be a nonnegative integer")
         if type(self.integrity_ok) is not bool:
             raise ValueError("receipt integrity must be explicitly boolean")
+
+
+def missing_spans(expected: SequenceSpan, verified: set[int]) -> tuple[SequenceSpan, ...]:
+    """Find edge and interior gaps without allocating every expected sequence number."""
+    gaps = []
+    cursor = expected.start
+    for sequence in sorted(verified):
+        if type(sequence) is not int or not expected.start <= sequence < expected.end:
+            raise ValueError("verified sequence outside expected range")
+        if sequence > cursor:
+            gaps.append(SequenceSpan(cursor, sequence))
+        cursor = sequence + 1
+    if cursor < expected.end:
+        gaps.append(SequenceSpan(cursor, expected.end))
+    return tuple(gaps)
