@@ -156,3 +156,47 @@ def test_gate_keeps_unresolved_apart_from_exceeding_and_does_not_infer_intervent
     result = assess_attempt(other_reset, budget, settling_min_us=0)
     assert result.issues == ("physical_reconnect_not_independently_identified",)
     assert result.change is None
+
+
+def _plan():
+    from oma.pilot_reconnect import ShakedownBudget, ShakedownPlan, Stratum
+
+    return ShakedownPlan(
+        (Stratum("copper", "linked-idle"), Stratum("copper", "load")),
+        2,
+        20,
+        ShakedownBudget(1000, 300),
+        "setup",
+        "meter-boundary",
+        "clock",
+    )
+
+
+def _all_controls():
+    return (
+        _attempt("i1", 0, profile="linked-idle"),
+        _attempt("i2", 250, profile="linked-idle"),
+        _attempt("l1", 500),
+        _attempt("l2", 750),
+    )
+
+
+def test_plan_keeps_all_strata_and_does_not_turn_missing_controls_into_pass():
+    from oma.pilot_reconnect import shakedown
+
+    plan, attempts = _plan(), _all_controls()
+    assert shakedown(plan, attempts).status == "screen_pass"
+    insufficient = shakedown(plan, attempts[:2])
+    assert insufficient.status == "insufficient_evidence"
+    assert insufficient.strata[1].total_attempts == 0
+    assert insufficient.strata[1].largest_absolute_hi_mw is None
+
+
+def test_one_known_budget_failure_is_not_averaged_away_by_clean_controls():
+    from oma.pilot_reconnect import shakedown
+
+    plan, attempts = _plan(), _all_controls()
+    failed = shakedown(plan, (*attempts, _attempt("bad", 1000, after_energy=Bounds(850, 850))))
+    assert failed.status == "rework_bench"
+    assert failed.strata[1].largest_absolute_lo_mw == 500
+    assert failed.strata[1].total_attempts == 3

@@ -202,3 +202,103 @@ def assess_attempt(
     elif change.absolute_lo_mw > limit:
         status = "exceeds_budget"
     return AttemptResult(attempt.attempt_id, before.stratum, status, change, event_id)
+
+
+@dataclass(frozen=True)
+class ShakedownPlan:
+    strata: tuple[Stratum, ...]
+    min_controls_per_stratum: int
+    settling_min_us: int
+    budget: ShakedownBudget
+    setup_id: str
+    boundary_id: str
+    clock_id: str
+
+    def __post_init__(self) -> None:
+        if not self.strata or len(set(self.strata)) != len(self.strata):
+            raise ValueError("declare unique required medium/profile strata")
+        for medium in {s.medium for s in self.strata}:
+            profiles = {s.profile for s in self.strata if s.medium == medium}
+            if "linked-idle" not in profiles or len(profiles) < 2:
+                raise ValueError("each medium needs a linked-idle and a loaded profile")
+        if type(self.min_controls_per_stratum) is not int or self.min_controls_per_stratum < 2:
+            raise ValueError("require at least two reconnect controls per stratum")
+        if type(self.settling_min_us) is not int or self.settling_min_us < 0:
+            raise ValueError("settling minimum must be nonnegative integer microseconds")
+        for value in (self.setup_id, self.boundary_id, self.clock_id):
+            _id(value)
+
+
+PlanStatus = Literal["screen_pass", "rework_bench", "insufficient_evidence"]
+
+
+@dataclass(frozen=True)
+class StratumResult:
+    stratum: Stratum
+    status: PlanStatus
+    usable_controls: int
+    total_attempts: int
+    largest_absolute_lo_mw: Fraction | None
+    largest_absolute_hi_mw: Fraction | None
+
+
+@dataclass(frozen=True)
+class ShakedownResult:
+    status: PlanStatus
+    strata: tuple[StratumResult, ...]
+    attempts: tuple[AttemptResult, ...]
+
+
+def shakedown(plan: ShakedownPlan, attempts: tuple[ReconnectAttempt, ...]) -> ShakedownResult:
+    """A descriptive screen over all declared attempts, not a generalization or a ranking."""
+    results = []
+    for attempt in attempts:
+        w = attempt.before
+        if w.stratum not in plan.strata:
+            raise ValueError("attempt outside predeclared strata")
+        if (w.setup_id, w.boundary_id, w.clock_id) != (
+            plan.setup_id,
+            plan.boundary_id,
+            plan.clock_id,
+        ):
+            results.append(
+                AttemptResult(
+                    attempt.attempt_id,
+                    w.stratum,
+                    "unusable",
+                    None,
+                    None,
+                    ("attempt_does_not_match_plan",),
+                )
+            )
+        else:
+            results.append(
+                assess_attempt(attempt, plan.budget, settling_min_us=plan.settling_min_us)
+            )
+    summary = []
+    for stratum in plan.strata:
+        rows = [r for r in results if r.stratum == stratum]
+        changes = [r.change for r in rows if r.change is not None]
+        status: PlanStatus = "insufficient_evidence"
+        if any(r.status == "exceeds_budget" for r in rows):
+            status = "rework_bench"
+        elif len(changes) >= plan.min_controls_per_stratum and all(
+            r.status == "within_budget" for r in rows
+        ):
+            status = "screen_pass"
+        summary.append(
+            StratumResult(
+                stratum,
+                status,
+                len(changes),
+                len(rows),
+                max((c.absolute_lo_mw for c in changes), default=None),
+                max((c.absolute_hi_mw for c in changes), default=None),
+            )
+        )
+    overall: PlanStatus = "insufficient_evidence"
+    if any(s.status == "rework_bench" for s in summary):
+        overall = "rework_bench"
+    elif all(s.status == "screen_pass" for s in summary):
+        overall = "screen_pass"
+    return ShakedownResult(overall, tuple(summary), tuple(results))
