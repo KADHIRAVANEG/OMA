@@ -1,11 +1,12 @@
 """Keep event records distinct from accepted traffic windows."""
 
+import json
 from io import StringIO
 
 import pytest
 
 from oma.pilot_history import LinkEvent
-from oma.pilot_history_io import read_events
+from oma.pilot_history_io import main, read_events
 
 HEADER = "event_id,start_us,end_us,after\n"
 
@@ -31,3 +32,23 @@ def test_event_log_preserves_record_order_and_unknown_state():
 def test_event_log_fails_on_incomplete_or_invalid_rows(row, message):
     with pytest.raises(ValueError, match=message):
         read_events(StringIO(HEADER + row + "\n"))
+
+
+def test_cli_replays_history_without_claiming_a_power_ranking(tmp_path, capsys):
+    windows = tmp_path / "windows.csv"
+    windows.write_text("run_id,medium,start_us,end_us\na,copper,0,2\nb,fiber,10,12\n")
+    events = tmp_path / "events.csv"
+    events.write_text(HEADER + "switch,3,7,fiber\n")
+    args = [str(windows), str(events), "--initial", "copper"]
+    assert main(args) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["counts"]["fiber"]["switched"] == 1
+    assert report["windows"][1]["settling_us"] == 3
+    assert report["settling_issues"] is None
+    assert "outcome" not in report
+    assert main([*args, "--copper-min-us", "1", "--fiber-min-us", "4"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["settling_issues"] == [
+        ["a", "unknown_settling_time"],
+        ["b", "below_settling_minimum"],
+    ]
