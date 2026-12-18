@@ -43,3 +43,19 @@ def test_duplicates_do_not_restore_missing_payload_and_unknown_coverage_widens()
     assert (exact.useful_bits.lo, exact.useful_bits.hi) == (896, 896)
     assert (partial.useful_bits.lo, partial.useful_bits.hi) == (896, 1344)
     assert (partial.missing_packets.lo, partial.missing_packets.hi) == (0, 1)
+
+
+def test_invalid_records_do_not_poison_a_later_valid_copy_or_inflate_missing_counts():
+    plan = ReceiverPlan(SequenceSpan(10, 12), 56)
+    records = (
+        Receipt(9, 56, True),
+        Receipt(10, 56, False),
+        Receipt(11, 55, True),
+        Receipt(10, 56, True),
+        Receipt(10, 56, True),
+    )
+    result = assess_delivery(plan, records, capture_complete=True)
+    assert (result.outside_range, result.invalid_integrity, result.wrong_size) == (1, 1, 1)
+    assert result.duplicate_receipts == 1
+    assert result.useful_bits.lo == 448
+    assert result.unverified_spans == (SequenceSpan(11, 12),)

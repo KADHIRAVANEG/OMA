@@ -79,6 +79,9 @@ class DeliveryEvidence:
     unverified_spans: tuple[SequenceSpan, ...]
     duplicate_receipts: int
     capture_complete: bool
+    outside_range: int
+    invalid_integrity: int
+    wrong_size: int
 
 
 def assess_delivery(
@@ -89,10 +92,16 @@ def assess_delivery(
         raise ValueError("capture completeness must be explicitly boolean")
     verified: set[int] = set()
     duplicates = 0
+    outside = bad = size = 0
     for receipt in receipts:
         if not plan.expected.start <= receipt.seq < plan.expected.end:
+            outside += 1
             continue
-        if not receipt.integrity_ok or receipt.useful_octets != plan.useful_octets_per_packet:
+        if not receipt.integrity_ok:
+            bad += 1
+            continue
+        if receipt.useful_octets != plan.useful_octets_per_packet:
+            size += 1
             continue
         if receipt.seq in verified:
             duplicates += 1
@@ -107,4 +116,7 @@ def assess_delivery(
         missing_spans(plan.expected, verified),
         duplicates,
         capture_complete,
+        outside,
+        bad,
+        size,
     )
