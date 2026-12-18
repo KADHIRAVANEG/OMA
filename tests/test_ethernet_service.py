@@ -23,3 +23,12 @@ def test_ipv4_options_and_single_vlan_change_cost_not_the_ip_mtu():
     for size, header in ((64, 19), (64, 23), (64, 64), (1472, 24)):
         with pytest.raises(ValueError):
             UdpFrame(size, header)
+
+
+def test_application_sequence_header_occupies_wire_but_not_useful_bits():
+    plain = UdpFrame(64)
+    labeled = UdpFrame(64, excluded_payload_octets=8)
+    assert labeled.slot_octets == plain.slot_octets
+    assert (labeled.useful_bits, plain.useful_bits) == (448, 512)
+    with pytest.raises(ValueError, match="excluded payload"):
+        UdpFrame(64, excluded_payload_octets=65)

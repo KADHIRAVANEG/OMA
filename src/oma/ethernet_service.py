@@ -14,6 +14,7 @@ class UdpFrame:
     udp_payload_octets: int
     ipv4_header_octets: int = 20
     vlan_tag: bool = False
+    excluded_payload_octets: int = 0
 
     def __post_init__(self) -> None:
         h = self.ipv4_header_octets
@@ -24,6 +25,15 @@ class UdpFrame:
         maximum = 1500 - h - 8
         if type(self.udp_payload_octets) is not int or not 0 <= self.udp_payload_octets <= maximum:
             raise ValueError("UDP payload must fit an unfragmented IPv4 Ethernet frame")
+
+        excluded = self.excluded_payload_octets
+        if type(excluded) is not int or not 0 <= excluded <= self.udp_payload_octets:
+            raise ValueError("excluded payload octets must fit the UDP payload")
+
+    @property
+    def useful_bits(self) -> int:
+        """Test-sequence and application metadata occupy wire time, not useful bits."""
+        return 8 * (self.udp_payload_octets - self.excluded_payload_octets)
 
     @property
     def mac_frame_octets(self) -> int:
