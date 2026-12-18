@@ -31,8 +31,12 @@ Use `Observation` with elapsed microseconds and integer bounds on delivered
 payload bits in each direction. Set `service_qualified` only after the
 independent service and window checks. Pass `IntegerBounds` on integrated
 loaded microjoules for each trial to `compare`. Treat elapsed time as the
-verified traffic-window duration; if this cannot be determined well enough to
-screen rate, do not certify service from this helper.
+verified traffic-window duration. When an independently justified elapsed-time
+interval is available, pass it as `elapsed_bounds_us`. Use the longest duration
+for the lower rate and the shortest for the upper rate. The interval must
+contain the nominal duration. If the timebase cannot be bounded, withhold service.
+Duration uncertainty is separate from meter-to-traffic alignment and does not
+change the ratio of integrated energy to delivered bits.
 
 For positive delivered-bit and loaded-energy bounds, the conservative ratio
 uses low energy over high bits and high energy over low bits. Values are

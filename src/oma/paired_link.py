@@ -32,12 +32,29 @@ class Observation:
     forward_bits: IntegerBounds
     reverse_bits: IntegerBounds
     service_qualified: bool
+    elapsed_bounds_us: IntegerBounds | None = None
 
     def __post_init__(self) -> None:
         if type(self.elapsed_us) is not int or self.elapsed_us <= 0:
             raise ValueError("elapsed_us must be a positive integer")
+        if self.elapsed_bounds_us is not None:
+            bounds = self.elapsed_bounds_us
+            if not isinstance(bounds, IntegerBounds):
+                raise ValueError("elapsed_bounds_us must be IntegerBounds")
+            if not 0 < bounds.lo <= self.elapsed_us <= bounds.hi:
+                raise ValueError("elapsed bounds must be positive and contain elapsed_us")
         if type(self.service_qualified) is not bool:
             raise ValueError("service_qualified must be boolean")
+
+
+def _rate_bounds(observation: Observation, delivered: IntegerBounds) -> tuple[Fraction, Fraction]:
+    duration = observation.elapsed_bounds_us or IntegerBounds(
+        observation.elapsed_us, observation.elapsed_us
+    )
+    return (
+        Fraction(delivered.lo * MICROS_PER_SECOND, duration.hi),
+        Fraction(delivered.hi * MICROS_PER_SECOND, duration.lo),
+    )
 
 
 def qualification(
@@ -67,10 +84,8 @@ def qualification(
         ("forward", copper.forward_bits, optical.forward_bits),
         ("reverse", copper.reverse_bits, optical.reverse_bits),
     ):
-        cu_lo = Fraction(cu.lo * MICROS_PER_SECOND, copper.elapsed_us)
-        cu_hi = Fraction(cu.hi * MICROS_PER_SECOND, copper.elapsed_us)
-        op_lo = Fraction(op.lo * MICROS_PER_SECOND, optical.elapsed_us)
-        op_hi = Fraction(op.hi * MICROS_PER_SECOND, optical.elapsed_us)
+        cu_lo, cu_hi = _rate_bounds(copper, cu)
+        op_lo, op_hi = _rate_bounds(optical, op)
         if cu_lo < minimum_bps or op_lo < minimum_bps:
             reasons.append(f"{direction}_below_minimum_rate")
         if cu_lo < required_ratio * op_hi or op_lo < required_ratio * cu_hi:
