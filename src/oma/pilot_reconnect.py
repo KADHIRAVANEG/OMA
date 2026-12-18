@@ -2,9 +2,11 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Literal
 
 from oma.meter_counter import paired_display_resolution_w
 from oma.paired_link import IntegerBounds
+from oma.pilot_drift import Medium, TimedWindow
 from oma.pilot_energy import average_power_w
 
 
@@ -58,3 +60,69 @@ def display_preflight_mw(
         copper_duration_us=before_duration_us,
         fiber_duration_us=after_duration_us,
     )
+
+
+def _id(value: str) -> None:
+    if not isinstance(value, str) or not value or value.strip() != value:
+        raise ValueError("identifiers must be nonempty canonical strings")
+
+
+@dataclass(frozen=True)
+class Stratum:
+    medium: Medium
+    profile: str
+
+    def __post_init__(self) -> None:
+        if self.medium not in ("copper", "fiber"):
+            raise ValueError("unknown medium")
+        _id(self.profile)
+
+
+Service = Literal["linked_idle", "qualified_load", "unknown"]
+
+
+@dataclass(frozen=True)
+class BenchWindow:
+    window: TimedWindow
+    profile: str
+    setup_id: str
+    boundary_id: str
+    clock_id: str
+    energy_uj: IntegerBounds | None
+    duration_us: IntegerBounds
+    service: Service
+
+    def __post_init__(self) -> None:
+        for value in (self.profile, self.setup_id, self.boundary_id, self.clock_id):
+            _id(value)
+        if self.service not in ("linked_idle", "qualified_load", "unknown"):
+            raise ValueError("unknown service evidence type")
+        nominal_us = self.window.end_us - self.window.start_us
+        if not 0 < self.duration_us.lo <= nominal_us <= self.duration_us.hi:
+            raise ValueError("positive elapsed-time bounds must include the declared window length")
+
+    @property
+    def stratum(self) -> Stratum:
+        return Stratum(self.window.medium, self.profile)
+
+
+def comparability_issues(before: BenchWindow, after: BenchWindow) -> tuple[str, ...]:
+    """Qualify the same service and meter boundary before looking at power."""
+    issues = []
+    if before.window.run_id == after.window.run_id:
+        issues.append("window_reused")
+    if before.stratum != after.stratum:
+        issues.append("medium_or_profile_changed")
+    if (before.setup_id, before.boundary_id) != (after.setup_id, after.boundary_id):
+        issues.append("setup_or_boundary_changed")
+    if before.clock_id != after.clock_id:
+        issues.append("clock_changed")
+    if before.window.end_us > after.window.start_us:
+        issues.append("windows_not_ordered")
+    if before.energy_uj is None or after.energy_uj is None:
+        issues.append("meter_coverage_unknown")
+    for label, w in (("before", before), ("after", after)):
+        expected = "linked_idle" if w.profile == "linked-idle" else "qualified_load"
+        if w.service != expected:
+            issues.append(f"{label}_service_unqualified")
+    return tuple(issues)

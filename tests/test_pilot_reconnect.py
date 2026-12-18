@@ -53,3 +53,44 @@ def test_reconnect_budget_leaves_headroom_for_other_comparison_uncertainty():
     for ceiling in (0, 100, 101, True):
         with pytest.raises(ValueError, match="below the useful effect"):
             ShakedownBudget(100, ceiling)
+
+
+def _window(run_id, start, *, profile="load", medium="copper", energy=None):
+    from oma.pilot_drift import TimedWindow
+    from oma.pilot_reconnect import BenchWindow
+
+    return BenchWindow(
+        TimedWindow(run_id, medium, start, start + 100),
+        profile,
+        "setup",
+        "meter-boundary",
+        "clock",
+        energy or Bounds(800, 800),
+        Bounds(100, 100),
+        "linked_idle" if profile == "linked-idle" else "qualified_load",
+    )
+
+
+def test_same_medium_control_requires_coverage_boundary_clock_and_service():
+    from dataclasses import replace
+
+    from oma.pilot_reconnect import comparability_issues
+
+    before, after = _window("a", 0), _window("b", 140)
+    assert comparability_issues(before, after) == ()
+    assert comparability_issues(before, replace(after, energy_uj=None)) == (
+        "meter_coverage_unknown",
+    )
+    assert comparability_issues(before, replace(after, boundary_id="different")) == (
+        "setup_or_boundary_changed",
+    )
+    assert comparability_issues(before, replace(after, clock_id="other-clock")) == (
+        "clock_changed",
+    )
+    assert comparability_issues(before, _window("b", 40, medium="fiber")) == (
+        "medium_or_profile_changed",
+        "windows_not_ordered",
+    )
+    assert comparability_issues(before, replace(after, service="linked_idle")) == (
+        "after_service_unqualified",
+    )
