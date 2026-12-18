@@ -147,3 +147,72 @@ def join_population(
     if len(sent) != expected.count:
         raise ValueError("sender roster incomplete; the deadline denominator is not established")
     return tuple((seq, sent[seq], received.get(seq)) for seq in sorted(sent))
+
+
+@dataclass(frozen=True)
+class DeadlinePlan:
+    stream: StreamKey
+    expected: SequenceSpan
+    reference_id: str
+    plane: Plane
+    deadline_us: int
+    guard_us: int
+    max_misses: int
+
+    def __post_init__(self) -> None:
+        _label(self.reference_id)
+        if self.plane not in ("host", "wire"):
+            raise ValueError("timestamp plane must be host or wire")
+        _uint(self.deadline_us, "deadline_us")
+        _uint(self.guard_us, "guard_us")
+        _uint(self.max_misses, "max_misses")
+        if self.max_misses > self.expected.count:
+            raise ValueError("miss budget cannot exceed sender population")
+
+
+PacketState = Literal[
+    "timely",
+    "late",
+    "deadline_uncertain",
+    "inconsistent",
+    "uncalibrated",
+    "absent_with_coverage",
+    "absent_unresolved",
+]
+
+
+@dataclass(frozen=True)
+class PacketDeadline:
+    sequence: int
+    state: PacketState
+    reason: str
+    delay_us: TimeBounds | None = None
+
+
+def assess_packet(
+    seq: int, tx: Stamp, rx: Stamp | None, coverage: Stamp | None, plan: DeadlinePlan
+) -> PacketDeadline:
+    """Coverage time is a guaranteed complete interval, not uncertain endpoints."""
+    for label, evidence in (
+        ("sender", tx),
+        ("receiver" if rx is not None else "receiver_coverage", rx or coverage),
+    ):
+        if evidence is not None:
+            issue = basis_issue(evidence.basis, reference_id=plan.reference_id, plane=plan.plane)
+            if issue is not None:
+                state: PacketState = (
+                    "uncalibrated" if issue == "missing_calibration" else "inconsistent"
+                )
+                return PacketDeadline(seq, state, f"{label}_{issue}")
+    if rx is not None:
+        seen = seen_delay(tx.time_us, rx.time_us, deadline_us=plan.deadline_us)
+        reason = "negative_delay_inconsistent" if seen.state == "inconsistent" else "delay_envelope"
+        return PacketDeadline(seq, seen.state, reason, seen.signed_us)
+    if absence_establishes_miss(
+        tx.time_us,
+        coverage.time_us if coverage is not None else None,
+        deadline_us=plan.deadline_us,
+        guard_us=plan.guard_us,
+    ):
+        return PacketDeadline(seq, "absent_with_coverage", "complete_receiver_horizon")
+    return PacketDeadline(seq, "absent_unresolved", "receiver_horizon_not_established")

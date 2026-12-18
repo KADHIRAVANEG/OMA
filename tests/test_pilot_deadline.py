@@ -64,3 +64,34 @@ def test_join_keeps_unreceived_sequences_and_refuses_ambiguous_identity():
         join_population(expected, tx, rx * 2)
     with pytest.raises(ValueError, match="outside declared"):
         join_population(expected, tx, (_packet(12, 10, 10),))
+
+
+def _plan(*, count=4, max_misses=1, guard=0):
+    from oma.pilot_deadline import DeadlinePlan, StreamKey
+    from oma.receiver_evidence import SequenceSpan
+
+    return DeadlinePlan(
+        StreamKey("synthetic-run", "synthetic-stream", "a_to_b"),
+        SequenceSpan(0, count),
+        "ref",
+        "host",
+        1000,
+        guard,
+        max_misses,
+    )
+
+
+def test_full_deadline_assessment_keeps_missing_calibration_and_absence_separate():
+    from oma.pilot_deadline import assess_packet
+
+    plan = _plan()
+    tx = _packet(0, 0, 10).stamp
+    calibration_missing = _packet(0, 700, 800, calibration=None).stamp
+    assert assess_packet(0, tx, calibration_missing, None, plan).state == "uncalibrated"
+    assert assess_packet(0, tx, None, None, plan).state == "absent_unresolved"
+    insufficient = _packet(0, 0, 1009).stamp
+    assert assess_packet(0, tx, None, insufficient, plan).state == "absent_unresolved"
+    sufficient = _packet(0, 0, 1010).stamp
+    assert assess_packet(0, tx, None, sufficient, plan).state == "absent_with_coverage"
+    wrong_plane = _packet(0, 700, 800, plane="wire").stamp
+    assert assess_packet(0, tx, wrong_plane, sufficient, plan).state == "inconsistent"
