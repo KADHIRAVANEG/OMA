@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from oma.paired_link import IntegerBounds
+from oma.paired_link import MICROS_PER_SECOND, IntegerBounds
 
 
 @dataclass(frozen=True)
@@ -72,3 +72,19 @@ def assess_coverage(window: MeterInterval, bins: tuple[EnergyBin, ...]) -> Cover
             sum(item.energy_uj.hi for item in bins),
         ),
     )
+
+
+def total_energy(
+    coverage: Coverage, *, missing_power_uw: IntegerBounds | None = None
+) -> IntegerBounds | None:
+    """Return conservative window energy, or unknown for a gap with no justified bound."""
+    measured = coverage.covered_energy_uj
+    missing = coverage.missing_us
+    if missing == 0:
+        return measured
+    if missing_power_uw is None:
+        return None
+    scale = MICROS_PER_SECOND
+    low = missing_power_uw.lo * missing // scale
+    high = (missing_power_uw.hi * missing + scale - 1) // scale
+    return IntegerBounds(measured.lo + low, measured.hi + high)

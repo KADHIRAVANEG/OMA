@@ -2,7 +2,7 @@
 
 import pytest
 
-from oma.meter_coverage import EnergyBin, MeterInterval, assess_coverage, find_gaps
+from oma.meter_coverage import EnergyBin, MeterInterval, assess_coverage, find_gaps, total_energy
 from oma.paired_link import IntegerBounds
 
 
@@ -37,3 +37,14 @@ def test_empty_support_is_a_full_gap_not_a_zero_energy_observation():
     part = assess_coverage(window, (EnergyBin(MeterInterval(1, 7), IntegerBounds(40, 50)),))
     assert part.covered_us == 6 and part.missing_us == 4
     assert part.covered_energy_uj == IntegerBounds(40, 50)
+
+
+def test_two_gaps_are_aggregated_before_rounding_outward():
+    window = MeterInterval(0, 9)
+    coverage = assess_coverage(window, (EnergyBin(MeterInterval(2, 6), IntegerBounds(9, 10)),))
+    assert total_energy(coverage) is None
+    assert total_energy(coverage, missing_power_uw=IntegerBounds(600_000, 1_300_000)) == (
+        IntegerBounds(12, 17)
+    )
+    full = assess_coverage(window, (EnergyBin(window, IntegerBounds(9, 10)),))
+    assert total_energy(full) == IntegerBounds(9, 10)
