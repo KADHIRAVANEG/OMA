@@ -166,3 +166,19 @@ def mean_block_savings(blocks: tuple[QualifiedBlock, ...]) -> tuple[Fraction, Fr
         sum((lo for lo, _ in savings), Fraction(0)) / len(savings),
         sum((hi for _, hi in savings), Fraction(0)) / len(savings),
     )
+
+
+def block_influence(
+    blocks: tuple[QualifiedBlock, ...],
+) -> tuple[tuple[str, Fraction, Fraction], ...]:
+    """Show every leave-one-block-out bound, without selecting a favorable subset."""
+    if len(blocks) < 2:
+        raise ValueError("at least two blocks are needed for influence analysis")
+    savings = _block_savings(blocks)
+    lo_sum = sum((lo for lo, _ in savings), Fraction(0))
+    hi_sum = sum((hi for _, hi in savings), Fraction(0))
+    n = len(blocks) - 1
+    return tuple(
+        (block.block_id, (lo_sum - lo) / n, (hi_sum - hi) / n)
+        for block, (lo, hi) in zip(blocks, savings, strict=True)
+    )

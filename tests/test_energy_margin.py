@@ -9,6 +9,7 @@ from oma.energy_margin import (
     QualifiedBlock,
     absolute_saving,
     as_run_power_ratio,
+    block_influence,
     candidate_ratio,
     mean_block_savings,
     practical_check,
@@ -96,3 +97,19 @@ def test_block_summary_is_equal_weighted_with_no_spurious_precision():
         mean_block_savings((blocks[0], blocks[0]))
     with pytest.raises(ValueError, match="at least one"):
         mean_block_savings(())
+
+
+def test_leave_one_block_out_preserves_all_trials_even_when_sign_flips():
+    blocks = (
+        QualifiedBlock("a", EnergyBounds(100, 100), EnergyBounds(90, 90)),
+        QualifiedBlock("b", EnergyBounds(100, 100), EnergyBounds(102, 103)),
+        QualifiedBlock("c", EnergyBounds(100, 100), EnergyBounds(102, 102)),
+    )
+    assert mean_block_savings(blocks) == (Fraction(5, 3), Fraction(2))
+    assert block_influence(blocks) == (
+        ("a", Fraction(-5, 2), Fraction(-2)),
+        ("b", Fraction(4), Fraction(4)),
+        ("c", Fraction(7, 2), Fraction(4)),
+    )
+    with pytest.raises(ValueError, match="at least two"):
+        block_influence(blocks[:1])
