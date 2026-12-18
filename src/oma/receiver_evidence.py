@@ -82,6 +82,7 @@ class DeliveryEvidence:
     outside_range: int
     invalid_integrity: int
     wrong_size: int
+    first_observations_below_high_water: int
 
 
 def assess_delivery(
@@ -92,7 +93,8 @@ def assess_delivery(
         raise ValueError("capture completeness must be explicitly boolean")
     verified: set[int] = set()
     duplicates = 0
-    outside = bad = size = 0
+    outside = bad = size = reordered = 0
+    highest = plan.expected.start - 1
     for receipt in receipts:
         if not plan.expected.start <= receipt.seq < plan.expected.end:
             outside += 1
@@ -105,6 +107,10 @@ def assess_delivery(
             continue
         if receipt.seq in verified:
             duplicates += 1
+            continue
+        if receipt.seq < highest:
+            reordered += 1
+        highest = max(highest, receipt.seq)
         verified.add(receipt.seq)
     known = len(verified)
     expected = plan.expected.count
@@ -119,4 +125,5 @@ def assess_delivery(
         outside,
         bad,
         size,
+        reordered,
     )

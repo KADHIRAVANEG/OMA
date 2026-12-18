@@ -59,3 +59,12 @@ def test_invalid_records_do_not_poison_a_later_valid_copy_or_inflate_missing_cou
     assert result.duplicate_receipts == 1
     assert result.useful_bits.lo == 448
     assert result.unverified_spans == (SequenceSpan(11, 12),)
+
+
+def test_first_observations_below_high_water_do_not_count_duplicate_reordering():
+    plan = ReceiverPlan(SequenceSpan(0, 4), 1)
+    records = tuple(Receipt(seq, 1, True) for seq in (0, 3, 2, 2, 1))
+    evidence = assess_delivery(plan, records, capture_complete=True)
+    assert evidence.first_observations_below_high_water == 2
+    assert evidence.duplicate_receipts == 1
+    assert evidence.missing_packets.hi == 0
