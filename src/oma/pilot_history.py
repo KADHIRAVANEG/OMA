@@ -38,6 +38,7 @@ class WindowHistory:
     exposure: Exposure
     event_id: str | None
     settling_us: int | None
+    event_predecessor: Medium | None = None
 
 
 def trace_history(
@@ -60,6 +61,7 @@ def trace_history(
 
     current = initial
     previous_event: LinkEvent | None = None
+    predecessor: Medium | None = None
     exposure: Exposure = "initial" if current is not None else "unknown"
     next_event = 0
     rows = []
@@ -72,7 +74,7 @@ def trace_history(
                 exposure = "reset"
             else:
                 exposure = "switched"
-            current, previous_event = completed.after, completed
+            predecessor, current, previous_event = current, completed.after, completed
             next_event += 1
         if next_event < len(events) and events[next_event].start_us < window.end_us:
             rows.append(
@@ -92,6 +94,7 @@ def trace_history(
                 window.start_us - previous_event.end_us
                 if previous_event and current is not None
                 else None,
+                predecessor,
             )
         )
         if current is not None:

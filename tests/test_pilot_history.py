@@ -21,6 +21,7 @@ def test_event_join_preserves_switch_reset_and_unchanged_states():
         ("unchanged", "switch", 25),
         ("reset", "reset", 2),
     ]
+    assert [r.event_predecessor for r in report] == [None, "copper", "copper", "fiber"]
 
 
 def test_unknown_recovery_and_mismatched_medium_are_not_silently_assumed():
