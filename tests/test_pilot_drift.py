@@ -4,7 +4,13 @@ from fractions import Fraction
 
 import pytest
 
-from oma.pilot_drift import US_PER_MINUTE, TimedWindow, block_timing, time_moments
+from oma.pilot_drift import (
+    US_PER_MINUTE,
+    TimedWindow,
+    block_timing,
+    counterbalanced_timing,
+    time_moments,
+)
 
 
 def test_uniform_time_moments_include_window_width():
@@ -41,3 +47,23 @@ def test_timing_block_rejects_duplicate_ids_overlap_and_missing_medium():
         block_timing((a, TimedWindow("b", "fiber", 1, 3)), origin_us=0)
     with pytest.raises(ValueError, match="both media"):
         block_timing((a,), origin_us=0)
+
+
+def make_block(final_minute=70):
+    minutes = (0, 10, 20, 30, 40, 50, 60, final_minute)
+    order = ("copper", "fiber", "fiber", "copper", "fiber", "copper", "copper", "fiber")
+    return tuple(
+        TimedWindow(str(i), medium, (mid - 1) * US_PER_MINUTE, (mid + 1) * US_PER_MINUTE)
+        for i, (mid, medium) in enumerate(zip(minutes, order, strict=True))
+    )
+
+
+def test_declared_sequence_rejects_missing_or_unexpected_runs():
+    windows = make_block()
+    result = counterbalanced_timing(windows, origin_us=0, first="copper")
+    assert (result.copper_runs, result.fiber_runs) == (4, 4)
+    assert (result.delta_minutes, result.delta_minutes_squared) == (0, 0)
+    with pytest.raises(ValueError, match="complete"):
+        counterbalanced_timing(windows[1:], origin_us=0, first="copper")
+    with pytest.raises(ValueError, match="declared order"):
+        counterbalanced_timing(windows, origin_us=0, first="fiber")

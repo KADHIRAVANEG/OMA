@@ -65,3 +65,16 @@ def block_timing(windows: tuple[TimedWindow, ...], *, origin_us: int) -> BlockTi
         return fiber_mean - copper_mean
 
     return BlockTiming(len(copper), len(fiber), delta(0), delta(1))
+
+
+def counterbalanced_timing(
+    windows: tuple[TimedWindow, ...], *, origin_us: int, first: Medium
+) -> BlockTiming:
+    """Screen a predeclared ABBA/BAAB block; a missing run invalidates the block."""
+    if first not in ("copper", "fiber"):
+        raise ValueError("first must be copper or fiber")
+    other: Medium = "fiber" if first == "copper" else "copper"
+    expected = (first, other, other, first, other, first, first, other)
+    if tuple(w.medium for w in windows) != expected:
+        raise ValueError("expected a complete alternating ABBA/BAAB block in declared order")
+    return block_timing(windows, origin_us=origin_us)
