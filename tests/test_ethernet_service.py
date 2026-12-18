@@ -9,6 +9,7 @@ from oma.ethernet_service import (
     UdpFrame,
     complete_frame_limit,
     direction_budget,
+    mixed_burst_minimum_us,
     stream_for_useful_rate,
     useful_rate_ceiling,
 )
@@ -80,3 +81,12 @@ def test_same_direction_streams_share_capacity_but_opposite_directions_do_not():
     assert direction_budget((bound,), reserved_bps=1).status == "exceeds_declared_budget"
     with pytest.raises(ValueError, match="reserved wire"):
         direction_budget((), reserved_bps=-1)
+
+
+def test_short_burst_can_fail_its_deadline_despite_low_average_rate():
+    frame, large = UdpFrame(64), UdpFrame(1472)
+    assert mixed_burst_minimum_us(((frame, 1), (large, 1)), link_bps=8_000_000) == 1656
+    assert mixed_burst_minimum_us(((frame, 0),)) == 0
+    assert mixed_burst_minimum_us(((frame, 2),), link_bps=8_000_000) == 248
+    with pytest.raises(ValueError, match="count"):
+        mixed_burst_minimum_us(((frame, True),))

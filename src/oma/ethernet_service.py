@@ -131,3 +131,18 @@ def direction_budget(
         sum((s.wire_bps for s in streams), start=Fraction(0)),
         sum((s.offered_useful_bps for s in streams), start=Fraction(0)),
     )
+
+
+def mixed_burst_minimum_us(
+    counts: tuple[tuple[UdpFrame, int], ...], *, link_bps: int = GIGABIT
+) -> Fraction:
+    """Lower bound on time for a finite burst serialized without idle or other traffic."""
+    _positive_integer(link_bps, "MAC link rate")
+    slots = 0
+    for frame, count in counts:
+        if type(count) is not int or count < 0:
+            raise ValueError("datagram count must be a nonnegative integer")
+        slots += frame.slot_octets * count
+    if not slots:
+        return Fraction(0)
+    return Fraction(8 * (slots - INTERFRAME_OCTET_TIMES) * 1_000_000, link_bps)
