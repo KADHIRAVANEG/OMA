@@ -13,8 +13,9 @@ from oma.capture_identity import (
     PairPlan,
     TrialPlan,
 )
-from oma.capture_replay import compare_captures, receiver_summary
+from oma.capture_replay import build_leg, compare_captures, receiver_summary
 from oma.capture_replay_io import main
+from oma.meter_comparison import compare_metered
 from oma.meter_coverage import MeterInterval
 from oma.paired_link import IntegerBounds
 
@@ -105,3 +106,24 @@ def test_replay_cli_uses_predeclared_plan_and_rejects_unknown_manifest_version(t
     with pytest.raises(SystemExit, match="2"):
         main(args)
     assert "schema version 1" in capsys.readouterr().err
+
+
+def test_unbound_arithmetic_can_reverse_while_direction_and_clock_bindings_fail():
+    pair, copper, optical = synthetic_pair()
+    cu = build_leg(pair.copper, copper)
+    op = build_leg(pair.optical, optical)
+    # Keep otherwise valid trial-local support and exchange only the energy interval.
+    swapped_cu = replace(cu, bins=(replace(cu.bins[0], energy_uj=op.bins[0].energy_uj),))
+    swapped_op = replace(op, bins=(replace(op.bins[0], energy_uj=cu.bins[0].energy_uj),))
+    assert (
+        compare_metered(swapped_cu, swapped_op, minimum_bps=800_000_000, tolerance_ppm=0).outcome
+        == "copper_lower"
+    )
+    wrong_receiver = replace(
+        copper[1].binding.window, identity=replace(copper[1].binding.window.identity, epoch="other")
+    )
+    alien = CapturedInput(BoundCapture.from_bytes(wrong_receiver, copper[1].raw), copper[1].raw)
+    with pytest.raises(ValueError, match="planned role, trial or clock"):
+        build_leg(pair.copper, (copper[0], alien, copper[2]))
+    with pytest.raises(ValueError, match="duplicate capture role"):
+        build_leg(pair.copper, (copper[0], copper[1], copper[1]))
