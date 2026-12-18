@@ -56,3 +56,24 @@ def rounded_wh_bounds(displayed_wh: Fraction, *, increment_wh: Fraction) -> Inte
     lo = max(Fraction(0), displayed_wh - half) * MICROJOULES_PER_WATT_HOUR
     hi = (displayed_wh + half) * MICROJOULES_PER_WATT_HOUR
     return IntegerBounds(lo.numerator // lo.denominator, -(-hi.numerator // hi.denominator))
+
+
+def paired_display_resolution_w(
+    copper_increment_wh: Fraction,
+    fiber_increment_wh: Fraction,
+    *,
+    copper_duration_us: int,
+    fiber_duration_us: int,
+) -> Fraction:
+    """Worst-case paired average-watt error from four nearest-rounded readings alone."""
+    error = Fraction(0)
+    for step, duration in (
+        (copper_increment_wh, copper_duration_us),
+        (fiber_increment_wh, fiber_duration_us),
+    ):
+        if not isinstance(step, Fraction) or step <= 0:
+            raise ValueError("counter increment must be a positive exact Wh value")
+        if type(duration) is not int or duration <= 0:
+            raise ValueError("window duration must be positive integer microseconds")
+        error += step * MICROJOULES_PER_WATT_HOUR / duration
+    return error

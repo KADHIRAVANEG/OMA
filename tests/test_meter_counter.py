@@ -5,7 +5,12 @@ from fractions import Fraction
 
 import pytest
 
-from oma.meter_counter import CounterReading, counter_energy, rounded_wh_bounds
+from oma.meter_counter import (
+    CounterReading,
+    counter_energy,
+    paired_display_resolution_w,
+    rounded_wh_bounds,
+)
 from oma.meter_coverage import MeterInterval
 from oma.paired_link import IntegerBounds
 
@@ -35,3 +40,20 @@ def test_rounding_envelope_is_half_an_increment_per_counter_reading():
     )
     with pytest.raises(ValueError, match="increment grid"):
         rounded_wh_bounds(Fraction(1, 1000), increment_wh=resolution)
+
+
+def test_resolution_alone_can_exceed_a_preregistered_tenth_watt_difference():
+    result = paired_display_resolution_w(
+        Fraction(1, 100),
+        Fraction(1, 100),
+        copper_duration_us=600_000_000,
+        fiber_duration_us=600_000_000,
+    )
+    assert result == Fraction(3, 25) > Fraction(1, 10)
+    unequal = paired_display_resolution_w(
+        Fraction(1, 100),
+        Fraction(1, 50),
+        copper_duration_us=600_000_000,
+        fiber_duration_us=1_200_000_000,
+    )
+    assert unequal == result
