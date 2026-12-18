@@ -3,11 +3,14 @@
 import hashlib
 import json
 from io import StringIO
+from pathlib import Path
 
 import pytest
 
-from oma.pilot_history import LinkEvent
+from oma.pilot_drift import counterbalanced_timing
+from oma.pilot_history import LinkEvent, count_exposures, trace_history
 from oma.pilot_history_io import main, read_events
+from oma.pilot_timing import read_windows
 
 HEADER = "event_id,start_us,end_us,after\n"
 
@@ -73,3 +76,27 @@ def test_cli_does_not_infer_observation_outside_declared_span(tmp_path, capsys):
     with pytest.raises(SystemExit, match="2"):
         main([*args, "--observed-start-us", "4", "--observed-end-us", "12"])
     assert "outside the observed span" in capsys.readouterr().err
+
+
+def test_timing_balance_does_not_hide_rejected_attempt_transition(capsys):
+    root = Path(__file__).resolve().parents[1] / "docs" / "research" / "fixtures"
+    timing_path = root / "pilot-history-windows-synthetic.csv"
+    with timing_path.open(newline="") as timing_stream:
+        windows = read_windows(timing_stream)
+    timing = counterbalanced_timing(windows, origin_us=0, first="copper")
+    assert timing.delta_minutes == timing.delta_minutes_squared == 0
+    events_path = root / "pilot-history-events-synthetic.csv"
+    assert main([str(timing_path), str(events_path), "--initial", "copper"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    counts = report["counts"]
+    assert (counts["copper"]["switched"], counts["fiber"]["switched"]) == (2, 4)
+    assert 160 * (counts["fiber"]["switched"] - counts["copper"]["switched"]) // 4 == 80
+    with events_path.open(newline="") as event_stream:
+        events = read_events(event_stream)
+    no_rejected_attempt = tuple(
+        event
+        for event in events
+        if event.event_id not in {"rejected-attempt-to-copper", "switch-back-before-r2"}
+    )
+    baseline = trace_history(windows, no_rejected_attempt, initial="copper")
+    assert count_exposures(baseline, medium="fiber").switched == 3
