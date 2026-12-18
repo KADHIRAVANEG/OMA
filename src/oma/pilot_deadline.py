@@ -174,6 +174,7 @@ PacketState = Literal[
     "timely",
     "late",
     "deadline_uncertain",
+    "late_receipt_unresolved",
     "inconsistent",
     "uncalibrated",
     "absent_with_coverage",
@@ -207,6 +208,26 @@ def assess_packet(
     if rx is not None:
         seen = seen_delay(tx.time_us, rx.time_us, deadline_us=plan.deadline_us)
         reason = "negative_delay_inconsistent" if seen.state == "inconsistent" else "delay_envelope"
+        if seen.state == "late":
+            # The retained receipt may be a later copy. Exclude an unseen timely
+            # copy only when its entire arrival opportunity was covered.
+            issue = (
+                basis_issue(coverage.basis, reference_id=plan.reference_id, plane=plan.plane)
+                if coverage is not None
+                else "coverage_missing"
+            )
+            if issue is not None or not absence_establishes_miss(
+                tx.time_us,
+                coverage.time_us if coverage is not None else None,
+                deadline_us=plan.deadline_us,
+                guard_us=plan.guard_us,
+            ):
+                return PacketDeadline(
+                    seq,
+                    "late_receipt_unresolved",
+                    issue or "earlier_receipt_not_excluded",
+                    seen.signed_us,
+                )
         return PacketDeadline(seq, seen.state, reason, seen.signed_us)
     if absence_establishes_miss(
         tx.time_us,

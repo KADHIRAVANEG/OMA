@@ -112,7 +112,9 @@ def test_aggregate_distinguishes_possible_from_definite_misses():
     )
 
     def call(p, rows):
-        return qualify_deadline(p, stream=p.stream, tx=tx, rx=rows, coverage=None)
+        return qualify_deadline(
+            p, stream=p.stream, tx=tx, rx=rows, coverage=_packet(0, 0, 7100).stamp
+        )
 
     report = call(plan, rx)
     assert (report.verdict, report.definite_misses, report.possible_misses) == ("unresolved", 0, 2)
@@ -131,3 +133,18 @@ def test_observations_from_another_stream_are_not_joined_by_sequence_alone():
         qualify_deadline(
             plan, stream=replace(plan.stream, direction="b_to_a"), tx=(), rx=(), coverage=None
         )
+
+
+def test_a_late_retained_copy_cannot_exclude_an_unobserved_earlier_copy():
+    from oma.pilot_deadline import assess_packet
+
+    plan = _plan()
+    tx = _packet(0, 0, 5).stamp
+    late = _packet(0, 1010, 1010).stamp
+    assert assess_packet(0, tx, late, None, plan).state == "late_receipt_unresolved"
+    assert assess_packet(0, tx, late, _packet(0, 1, 1030).stamp, plan).state == (
+        "late_receipt_unresolved"
+    )
+    assert assess_packet(0, tx, late, _packet(0, 0, 1005).stamp, plan).state == "late"
+    timely = _packet(0, 800, 870).stamp
+    assert assess_packet(0, tx, timely, None, plan).state == "timely"
