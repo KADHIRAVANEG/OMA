@@ -148,3 +148,36 @@ def test_a_late_retained_copy_cannot_exclude_an_unobserved_earlier_copy():
     assert assess_packet(0, tx, late, _packet(0, 0, 1005).stamp, plan).state == "late"
     timely = _packet(0, 800, 870).stamp
     assert assess_packet(0, tx, timely, None, plan).state == "timely"
+
+
+def test_thousand_eventually_received_packets_can_still_have_unresolved_deadline_service():
+    from oma.pilot_deadline import qualify_deadline
+
+    plan = _plan(count=1000, max_misses=1)
+    tx = tuple(_packet(i, i * 2000, i * 2000) for i in range(1000))
+    rx = tuple(
+        _packet(i, i * 2000 + 900, i * 2000 + (950 if i < 998 else 1100)) for i in range(1000)
+    )
+    result = qualify_deadline(plan, stream=plan.stream, tx=tx, rx=rx, coverage=None)
+    assert (result.intended_packets, result.timely) == (1000, 998)
+    assert (result.definite_misses, result.possible_misses, result.verdict) == (0, 2, "unresolved")
+
+
+def test_exact_classifications_match_small_exhaustive_causal_time_choices():
+    from itertools import combinations_with_replacement, product
+
+    intervals = list(combinations_with_replacement(range(-2, 4), 2))
+    for (a, b), (c, d), deadline in product(intervals, intervals, range(4)):
+        vals = [r - s for r in range(c, d + 1) for s in range(a, b + 1) if r >= s]
+        expected = "inconsistent"
+        if vals:
+            expected = (
+                "timely"
+                if max(vals) <= deadline
+                else "late"
+                if min(vals) > deadline
+                else "deadline_uncertain"
+            )
+        assert (
+            seen_delay(TimeBounds(a, b), TimeBounds(c, d), deadline_us=deadline).state == expected
+        )

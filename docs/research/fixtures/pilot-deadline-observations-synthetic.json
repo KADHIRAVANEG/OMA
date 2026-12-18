@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "stream": {"run_id": "invented-run", "stream_id": "invented-stream", "direction": "a_to_b"},
+  "sender": [
+    {"sequence": 0, "stamp": {"time_us": [0, 0], "reference_id": "synthetic-ref", "plane": "host", "calibration_id": "synthetic-tx-mapping"}},
+    {"sequence": 1, "stamp": {"time_us": [2000, 2000], "reference_id": "synthetic-ref", "plane": "host", "calibration_id": "synthetic-tx-mapping"}},
+    {"sequence": 2, "stamp": {"time_us": [4000, 4000], "reference_id": "synthetic-ref", "plane": "host", "calibration_id": "synthetic-tx-mapping"}},
+    {"sequence": 3, "stamp": {"time_us": [6000, 6000], "reference_id": "synthetic-ref", "plane": "host", "calibration_id": "synthetic-tx-mapping"}}
+  ],
+  "receiver": [
+    {"sequence": 0, "stamp": {"time_us": [900, 950], "reference_id": "synthetic-ref", "plane": "host", "calibration_id": "synthetic-rx-mapping"}},
+    {"sequence": 1, "stamp": {"time_us": [2900, 2950], "reference_id": "synthetic-ref", "plane": "host", "calibration_id": "synthetic-rx-mapping"}},
+    {"sequence": 2, "stamp": {"time_us": [4900, 5100], "reference_id": "synthetic-ref", "plane": "host", "calibration_id": "synthetic-rx-mapping"}},
+    {"sequence": 3, "stamp": {"time_us": [6900, 7100], "reference_id": "synthetic-ref", "plane": "host", "calibration_id": "synthetic-rx-mapping"}}
+  ],
+  "complete_receiver_span": {"time_us": [0, 7200], "reference_id": "synthetic-ref", "plane": "host", "calibration_id": "synthetic-rx-mapping"}
+}
