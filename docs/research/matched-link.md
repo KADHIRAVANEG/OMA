@@ -120,3 +120,6 @@ optical implementation, establish equivalent measurement boundaries, and
 document comparable power states, goodput, error criteria, length, and
 uncertainty. If data do not support a boundary or a comparison, report that
 gap instead of assigning unqualified hardware numbers.
+
+The optional [two-sided receiver-window study](optical-receiver-window.md)
+explores both sensitivity and overload without changing this benchmark.
