@@ -1,6 +1,7 @@
 """Separate path for a verified internally integrated meter counter."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 from oma.meter_coverage import MeterInterval
 from oma.paired_link import IntegerBounds
@@ -37,3 +38,21 @@ def counter_energy(
     return IntegerBounds(
         max(0, after.total_uj.lo - before.total_uj.hi), after.total_uj.hi - before.total_uj.lo
     )
+
+
+MICROJOULES_PER_WATT_HOUR = 3_600_000_000
+
+
+def rounded_wh_bounds(displayed_wh: Fraction, *, increment_wh: Fraction) -> IntegerBounds:
+    """Convert a nearest-rounded Wh reading outward; resolution is not accuracy."""
+    for value in (displayed_wh, increment_wh):
+        if not isinstance(value, Fraction):
+            raise ValueError("exact rational Wh values are required")
+    if displayed_wh < 0 or increment_wh <= 0:
+        raise ValueError("Wh reading must be nonnegative and increment positive")
+    if (displayed_wh / increment_wh).denominator != 1:
+        raise ValueError("displayed reading is not on the specified increment grid")
+    half = increment_wh / 2
+    lo = max(Fraction(0), displayed_wh - half) * MICROJOULES_PER_WATT_HOUR
+    hi = (displayed_wh + half) * MICROJOULES_PER_WATT_HOUR
+    return IntegerBounds(lo.numerator // lo.denominator, -(-hi.numerator // hi.denominator))
