@@ -64,3 +64,33 @@ def absolute_saving(
     if high < threshold:
         return "excluded"
     return "unresolved"
+
+
+@dataclass(frozen=True)
+class PracticalCheck:
+    relative: MarginVerdict
+    absolute: MarginVerdict
+
+    @property
+    def together(self) -> MarginVerdict:
+        """Both screens are monotone in the same two energy corners."""
+        statuses = (self.relative, self.absolute)
+        if "excluded" in statuses:
+            return "excluded"
+        if statuses == ("established", "established"):
+            return "established"
+        return "unresolved"
+
+
+def practical_check(
+    reference: EnergyBounds,
+    candidate: EnergyBounds,
+    *,
+    minimum_ppm: int,
+    minimum_pj_per_bit: Exact,
+) -> PracticalCheck:
+    """Keep the stated multiplicative and additive floors independently visible."""
+    return PracticalCheck(
+        relative_saving(reference, candidate, minimum_ppm=minimum_ppm),
+        absolute_saving(reference, candidate, minimum_pj_per_bit=minimum_pj_per_bit),
+    )

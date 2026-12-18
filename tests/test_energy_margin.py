@@ -4,7 +4,13 @@ from fractions import Fraction
 
 import pytest
 
-from oma.energy_margin import EnergyBounds, absolute_saving, candidate_ratio, relative_saving
+from oma.energy_margin import (
+    EnergyBounds,
+    absolute_saving,
+    candidate_ratio,
+    practical_check,
+    relative_saving,
+)
 
 
 def test_ratio_uses_opposing_corners_and_keeps_exact_fraction():
@@ -33,3 +39,19 @@ def test_absolute_target_is_distinct_and_tolerates_exact_boundary():
     assert absolute_saving(reference, candidate, minimum_pj_per_bit=4) == "unresolved"
     assert absolute_saving(reference, candidate, minimum_pj_per_bit=10) == "excluded"
     assert relative_saving(reference, candidate, minimum_ppm=50_000) == "unresolved"
+
+
+def test_two_required_thresholds_use_the_same_uncertainty_corners():
+    ref, candidate = EnergyBounds(100, 102), EnergyBounds(93, 97)
+    check = practical_check(ref, candidate, minimum_ppm=50_000, minimum_pj_per_bit=3)
+    assert (check.relative, check.absolute, check.together) == (
+        "unresolved",
+        "established",
+        "unresolved",
+    )
+    assert practical_check(ref, candidate, minimum_ppm=50_000, minimum_pj_per_bit=10).together == (
+        "excluded"
+    )
+    assert practical_check(ref, candidate, minimum_ppm=30_000, minimum_pj_per_bit=3).together == (
+        "established"
+    )
