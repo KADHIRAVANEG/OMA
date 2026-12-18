@@ -4,7 +4,7 @@ from fractions import Fraction
 
 import pytest
 
-from oma.paired_link import IntegerBounds, Observation, compare, qualification
+from oma.paired_link import IntegerBounds, Observation, compare, directional_rates, qualification
 
 
 def make(forward, reverse, duration=1_000_000, qualified=True):
@@ -101,3 +101,62 @@ def test_no_ratio_is_emitted_for_unqualified_zero_payload():
     assert result.outcome == "not_comparable"
     assert "nonpositive_energy_lower_bound" in result.reasons
     assert result.copper_pj_per_bit is result.optical_pj_per_bit is None
+
+
+@pytest.mark.parametrize("lo,hi", [(0, 601), (599, 599), (601, 602)])
+def test_elapsed_range_requires_positive_bounds_containing_nominal(lo, hi):
+    bits = IntegerBounds(1, 1)
+    with pytest.raises(ValueError, match="positive and contain elapsed_us"):
+        Observation(600, bits, bits, True, IntegerBounds(lo, hi))
+
+
+def test_elapsed_uncertainty_withholds_energy_at_nearly_matched_rates():
+    duration = 600_000_000
+    copper_bits = IntegerBounds(900_000_000 * 600, 900_000_000 * 600)
+    optical_bits = IntegerBounds(909_000_000 * 600, 909_000_000 * 600)
+    time = IntegerBounds(duration - 250_000, duration + 250_000)
+    rate_gate = {"minimum_bps": 800_000_000, "tolerance_ppm": 10_000}
+    copper_exact = Observation(duration, copper_bits, copper_bits, True)
+    optical_exact = Observation(duration, optical_bits, optical_bits, True)
+    assert qualification(copper_exact, optical_exact, **rate_gate) == ()
+    copper = Observation(duration, copper_bits, copper_bits, True, time)
+    optical = Observation(duration, optical_bits, optical_bits, True, time)
+    result = compare(
+        copper,
+        optical,
+        copper_energy_uj=IntegerBounds(4_800_000_000, 4_800_000_000),
+        optical_energy_uj=IntegerBounds(4_700_000_000, 4_700_000_000),
+        **rate_gate,
+    )
+    assert result.outcome == "not_comparable"
+    assert result.reasons == ("forward_rates_not_matched", "reverse_rates_not_matched")
+    assert result.copper_pj_per_bit is result.optical_pj_per_bit is None
+
+
+def test_duration_upper_bound_can_fail_the_absolute_floor():
+    bits = IntegerBounds(1_000, 1_000)
+    observed = Observation(1_000_000, bits, bits, True, IntegerBounds(999_900, 1_000_100))
+    assert qualification(observed, observed, minimum_bps=1_000, tolerance_ppm=1_000) == (
+        "forward_below_minimum_rate",
+        "reverse_below_minimum_rate",
+    )
+
+
+def test_exact_duration_interval_preserves_boundaries():
+    bits = IntegerBounds(1_000, 1_000)
+    exact = Observation(1_000_000, bits, bits, True)
+    point = Observation(1_000_000, bits, bits, True, IntegerBounds(1_000_000, 1_000_000))
+    assert qualification(exact, point, minimum_bps=1_000, tolerance_ppm=0) == ()
+
+
+def test_rate_diagnostic_is_exact_and_preserves_direction_and_medium():
+    copper = make((900, 920), (500, 500))
+    optical = make((1_800, 1_810), (0, 0), duration=2_000_000)
+    forward, reverse = directional_rates(copper, optical)
+    assert forward.direction == "forward"
+    assert forward.copper_bps == (900, 920)
+    assert forward.optical_bps == (900, 905)
+    assert forward.match_floor == Fraction(45, 46)
+    assert reverse.direction == "reverse"
+    assert reverse.match_floor is None
+    assert directional_rates(optical, copper)[0].match_floor == forward.match_floor
