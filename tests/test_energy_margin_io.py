@@ -1,6 +1,7 @@
 """Offline sensitivity, with no service or provenance inferred from energy bounds."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -24,3 +25,13 @@ def test_cli_preserves_exact_bounds_with_clear_evidence_scope(tmp_path, capsys):
     data["minimum_pj_per_bit"] = "1/0"
     with pytest.raises(ValueError, match="exact rational input"):
         analyze(json.dumps(data).encode())
+
+
+def test_documented_fixture_has_a_strict_but_not_practically_resolved_win():
+    path = Path(__file__).resolve().parents[1] / "docs/research/fixtures"
+    result = analyze((path / "pilot-practical-savings-synthetic.json").read_bytes())
+    a, b = result["blocks"]
+    assert a["absolute"] == "established" and a["relative"] == "unresolved"
+    assert b["both"] == "excluded"
+    assert result["descriptive_mean_savings_pj_per_bit"] == ["1/2", "4"]
+    assert result["leave_one_out_savings_pj_per_bit"][0]["savings"] == ["-2", "-1"]
