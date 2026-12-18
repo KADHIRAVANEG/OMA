@@ -136,9 +136,12 @@ class ReconnectAttempt:
     after: BenchWindow
     events: tuple[LinkEvent, ...]
     capture_span: ObservedSpan | None
+    physical_reconnect_id: str | None = None
 
     def __post_init__(self) -> None:
         _id(self.attempt_id)
+        if self.physical_reconnect_id is not None:
+            _id(self.physical_reconnect_id)
 
 
 def reconnect_witness(
@@ -158,6 +161,44 @@ def reconnect_witness(
         return None, "transition_overlaps_observation"
     if len(after.completed_event_ids) != 1 or after.exposure != "reset":
         return None, "single_same_medium_reconnect_not_established"
+    if after.event_id is None or after.event_id != attempt.physical_reconnect_id:
+        return None, "physical_reconnect_not_independently_identified"
     if after.settling_us is None or after.settling_us < settling_min_us:
         return None, "post_reconnect_settling_below_minimum"
     return after.event_id, None
+
+
+AttemptStatus = Literal["within_budget", "exceeds_budget", "unresolved", "unusable"]
+
+
+@dataclass(frozen=True)
+class AttemptResult:
+    attempt_id: str
+    stratum: Stratum
+    status: AttemptStatus
+    change: PowerChange | None
+    event_id: str | None
+    issues: tuple[str, ...] = ()
+
+
+def assess_attempt(
+    attempt: ReconnectAttempt, budget: ShakedownBudget, *, settling_min_us: int
+) -> AttemptResult:
+    before, after = attempt.before, attempt.after
+    issue = comparability_issues(before, after)
+    if issue:
+        return AttemptResult(attempt.attempt_id, before.stratum, "unusable", None, None, issue)
+    event_id, reason = reconnect_witness(attempt, settling_min_us=settling_min_us)
+    if reason is not None:
+        return AttemptResult(attempt.attempt_id, before.stratum, "unusable", None, None, (reason,))
+    assert before.energy_uj is not None and after.energy_uj is not None
+    change = reconnect_power_change(
+        before.energy_uj, before.duration_us, after.energy_uj, after.duration_us
+    )
+    limit = budget.acceptable_reconnect_mw
+    status: AttemptStatus = "unresolved"
+    if change.absolute_hi_mw <= limit:
+        status = "within_budget"
+    elif change.absolute_lo_mw > limit:
+        status = "exceeds_budget"
+    return AttemptResult(attempt.attempt_id, before.stratum, status, change, event_id)

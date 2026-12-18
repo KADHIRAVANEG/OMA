@@ -108,6 +108,7 @@ def _attempt(attempt_id="p1", start=0, *, profile="load", after_energy=None, med
         ),
         (LinkEvent(f"{attempt_id}-event", start + 105, start + 120, medium),),
         ObservedSpan(start, start + 240),
+        f"{attempt_id}-event",
     )
 
 
@@ -131,3 +132,27 @@ def test_witness_rejects_missing_capture_multiple_changes_and_short_settle():
     )
     overlapping = replace(known, events=(LinkEvent("during", 90, 120, "copper"),))
     assert reconnect_witness(overlapping, settling_min_us=0)[1] == "transition_overlaps_observation"
+
+
+def test_gate_keeps_unresolved_apart_from_exceeding_and_does_not_infer_intervention():
+    from dataclasses import replace
+
+    from oma.pilot_reconnect import ShakedownBudget, assess_attempt
+
+    budget = ShakedownBudget(1000, 300)
+    assert (
+        assess_attempt(_attempt(after_energy=Bounds(780, 830)), budget, settling_min_us=0).status
+        == "within_budget"
+    )
+    assert (
+        assess_attempt(_attempt(after_energy=Bounds(830, 850)), budget, settling_min_us=0).status
+        == "unresolved"
+    )
+    assert (
+        assess_attempt(_attempt(after_energy=Bounds(831, 850)), budget, settling_min_us=0).status
+        == "exceeds_budget"
+    )
+    other_reset = replace(_attempt(), physical_reconnect_id=None)
+    result = assess_attempt(other_reset, budget, settling_min_us=0)
+    assert result.issues == ("physical_reconnect_not_independently_identified",)
+    assert result.change is None
