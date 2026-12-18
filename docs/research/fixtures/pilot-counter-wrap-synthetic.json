@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "trial": {"run_id": "synthetic-run", "clock_id": "fixture-clock", "start_us": 0, "end_us": 100},
+  "representation": {
+    "width_bits": 8,
+    "basis": "Invented eight-bit counter for replay; not a Linux counter width",
+    "max_events": 9,
+    "max_events_basis": "Independent simulated event-count ceiling between the two retained reads"
+  },
+  "before": {
+    "identity": {
+      "run_id": "synthetic-run", "host_id": "synthetic-receiver", "scope": "interface",
+      "scope_id": "fixture-port", "source": "synthetic-generator", "counter": "fixture-drops"
+    },
+    "epoch": "synthetic-continuity",
+    "clock": {"id": "fixture-clock", "earliest_us": -5, "latest_us": 0},
+    "value": 250
+  },
+  "after": {
+    "identity": {
+      "run_id": "synthetic-run", "host_id": "synthetic-receiver", "scope": "interface",
+      "scope_id": "fixture-port", "source": "synthetic-generator", "counter": "fixture-drops"
+    },
+    "epoch": "synthetic-continuity",
+    "clock": {"id": "fixture-clock", "earliest_us": 100, "latest_us": 110},
+    "value": 3
+  }
+}

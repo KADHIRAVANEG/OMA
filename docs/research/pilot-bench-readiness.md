@@ -36,6 +36,8 @@ separate comparison.
 4. **Qualify before estimating savings.** Reconcile [sender and receiver
    evidence](pilot-receiver-evidence.md) in each direction and
    [bound meter coverage](pilot-meter-coverage.md) over the same window.
+   Use [scoped counter diagnostics](pilot-counter-evidence.md) to troubleshoot,
+   not to adjust the receiver count or qualify the link.
    Use [the paired comparison rules](paired-link-measurements.md) and
    [the practical savings threshold](pilot-practical-savings.md).
    Report separately a service failure, missing/invalid evidence, an
