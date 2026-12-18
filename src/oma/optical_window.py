@@ -1,0 +1,56 @@
+"""Exact two-sided passive optical screening, separate from the matched benchmark."""
+
+from dataclasses import dataclass
+from fractions import Fraction
+from typing import Literal
+
+Exact = Fraction | int
+
+
+def _exact(value: Exact) -> Fraction:
+    if not (type(value) is int or isinstance(value, Fraction)):
+        raise ValueError("require exact finite rational quantities")
+    return Fraction(value)
+
+
+def _nonnegative(value: Exact) -> Fraction:
+    number = _exact(value)
+    if number < 0:
+        raise ValueError("require a nonnegative quantity")
+    return number
+
+
+@dataclass(frozen=True)
+class Rail:
+    """An ordered numeric interval; callers distinguish dB and dBm."""
+
+    lo: Exact
+    hi: Exact
+
+    def __post_init__(self) -> None:
+        if _exact(self.lo) > _exact(self.hi):
+            raise ValueError("optical interval endpoints are reversed")
+
+
+@dataclass(frozen=True)
+class PassivePath:
+    fixed_loss_db: Rail
+    loss_db_per_m: Rail
+
+    def __post_init__(self) -> None:
+        _nonnegative(self.fixed_loss_db.lo)
+        _nonnegative(self.loss_db_per_m.lo)
+
+    def loss_at(self, distance_m: Exact, *, pad_db: Rail = Rail(0, 0)) -> Rail:
+        distance = _nonnegative(distance_m)
+        _nonnegative(pad_db.lo)
+        return Rail(
+            self.fixed_loss_db.lo + self.loss_db_per_m.lo * distance + pad_db.lo,
+            self.fixed_loss_db.hi + self.loss_db_per_m.hi * distance + pad_db.hi,
+        )
+
+
+def received_dbm(launch_dbm: Rail, loss_db: Rail) -> Rail:
+    """Worst weak corner uses lowest TX and highest loss; bright corner reverses both."""
+    _nonnegative(loss_db.lo)
+    return Rail(launch_dbm.lo - loss_db.hi, launch_dbm.hi - loss_db.lo)
