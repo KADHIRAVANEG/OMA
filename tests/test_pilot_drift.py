@@ -7,6 +7,7 @@ import pytest
 from oma.pilot_drift import (
     US_PER_MINUTE,
     TimedWindow,
+    additive_drift_bound_mw,
     block_timing,
     counterbalanced_timing,
     time_moments,
@@ -67,3 +68,25 @@ def test_declared_sequence_rejects_missing_or_unexpected_runs():
         counterbalanced_timing(windows[1:], origin_us=0, first="copper")
     with pytest.raises(ValueError, match="declared order"):
         counterbalanced_timing(windows, origin_us=0, first="fiber")
+
+
+def test_late_accepted_window_can_flip_the_injected_power_difference():
+    timing = counterbalanced_timing(make_block(final_minute=77), origin_us=0, first="copper")
+    assert (timing.delta_minutes, timing.delta_minutes_squared) == (
+        Fraction(7, 4),
+        Fraction(1029, 4),
+    )
+    bound = additive_drift_bound_mw(
+        timing, max_linear_mw_per_minute=12, max_quadratic_mw_per_minute_squared=Fraction(1, 10)
+    )
+    assert bound == Fraction(1869, 40)
+    assert -40 + bound == Fraction(269, 40)
+
+
+@pytest.mark.parametrize("linear", [-1, True, 0.1])
+def test_drift_bound_rejects_invalid_coefficients(linear):
+    timing = block_timing(make_block(), origin_us=0)
+    with pytest.raises(ValueError, match="nonnegative exact"):
+        additive_drift_bound_mw(
+            timing, max_linear_mw_per_minute=linear, max_quadratic_mw_per_minute_squared=0
+        )

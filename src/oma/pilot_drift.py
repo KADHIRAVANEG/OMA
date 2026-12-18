@@ -78,3 +78,26 @@ def counterbalanced_timing(
     if tuple(w.medium for w in windows) != expected:
         raise ValueError("expected a complete alternating ABBA/BAAB block in declared order")
     return block_timing(windows, origin_us=origin_us)
+
+
+def additive_drift_bound_mw(
+    imbalance: BlockTiming,
+    *,
+    max_linear_mw_per_minute: Fraction | int,
+    max_quadratic_mw_per_minute_squared: Fraction | int,
+) -> Fraction:
+    """Bound bias only under shared additive drift with supplied coefficient limits.
+
+    Both limits must be justified about the same origin used for the timing
+    moments. This excludes carryover, media-dependent drift and meter error.
+    """
+    limits = (max_linear_mw_per_minute, max_quadratic_mw_per_minute_squared)
+    if any(
+        (type(limit) is not int and not isinstance(limit, Fraction)) or limit < 0
+        for limit in limits
+    ):
+        raise ValueError("drift limits must be nonnegative exact numbers")
+    return (
+        abs(imbalance.delta_minutes) * max_linear_mw_per_minute
+        + abs(imbalance.delta_minutes_squared) * max_quadratic_mw_per_minute_squared
+    )
