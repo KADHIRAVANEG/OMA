@@ -1,5 +1,6 @@
 """Keep event records distinct from accepted traffic windows."""
 
+import hashlib
 import json
 from io import StringIO
 
@@ -43,6 +44,8 @@ def test_cli_replays_history_without_claiming_a_power_ranking(tmp_path, capsys):
     assert main(args) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["counts"]["fiber"]["switched"] == 1
+    assert report["timing_csv_sha256"] == hashlib.sha256(windows.read_bytes()).hexdigest()
+    assert report["events_csv_sha256"] == hashlib.sha256(events.read_bytes()).hexdigest()
     assert report["windows"][1]["settling_us"] == 3
     assert report["settling_issues"] is None
     assert "outcome" not in report

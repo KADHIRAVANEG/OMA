@@ -2,6 +2,8 @@
 
 import argparse
 import csv
+import hashlib
+import io
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -59,10 +61,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if (args.copper_min_us is None) != (args.fiber_min_us is None):
             raise ValueError("provide both settling minima or neither")
-        with args.windows_csv.open(encoding="utf-8", newline="") as window_stream:
-            windows = read_windows(window_stream)
-        with args.events_csv.open(encoding="utf-8", newline="") as event_stream:
-            events = read_events(event_stream)
+        window_bytes = args.windows_csv.read_bytes()
+        event_bytes = args.events_csv.read_bytes()
+        windows = read_windows(io.StringIO(window_bytes.decode("utf-8"), newline=""))
+        events = read_events(io.StringIO(event_bytes.decode("utf-8"), newline=""))
         history = trace_history(windows, events, initial=_declared_medium(args.initial))
         issues = None
         if args.copper_min_us is not None:
@@ -75,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(
             {
                 "initial_medium": args.initial,
+                "timing_csv_sha256": hashlib.sha256(window_bytes).hexdigest(),
+                "events_csv_sha256": hashlib.sha256(event_bytes).hexdigest(),
                 "windows": [asdict(row) for row in history],
                 "counts": {
                     "copper": asdict(count_exposures(history, medium="copper")),
