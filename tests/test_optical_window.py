@@ -19,3 +19,24 @@ def test_nonphysical_loss_values_and_floats_are_rejected():
         received_dbm(Rail(0, 1), Rail(-1, 0))
     with pytest.raises(ValueError, match="exact"):
         Rail(-1.0, 0)
+
+
+def test_a_strong_sensitivity_margin_cannot_waive_receiver_overload():
+    from oma.optical_window import Receiver, check_received
+
+    rx = Receiver(Rail(-8, -7), Rail(-4, -3))
+    assert check_received(Rail(-2, -1), rx).weak_gate == "within_declared_bounds"
+    assert check_received(Rail(-2, -1), rx).bright_gate == "outside_declared_bounds"
+    assert check_received(Rail(-6, -3), rx).overall == "unresolved"
+    result = check_received(Rail(-7, -4), rx)
+    assert result.weak_margin_db.lo == result.bright_margin_db.lo == 0
+    assert result.overall == "within_declared_bounds"
+
+
+def test_guard_bands_can_eliminate_even_the_optimistic_receiver_window():
+    from oma.optical_window import Receiver, check_received
+
+    rx = Receiver(Rail(-8, -7), Rail(-4, -3), weak_reserve_db=3, bright_reserve_db=3)
+    result = check_received(Rail(-10, 0), rx)
+    assert result.weak_gate == result.bright_gate == "unresolved"
+    assert result.overall == "outside_declared_bounds"

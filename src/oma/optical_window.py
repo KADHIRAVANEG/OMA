@@ -54,3 +54,66 @@ def received_dbm(launch_dbm: Rail, loss_db: Rail) -> Rail:
     """Worst weak corner uses lowest TX and highest loss; bright corner reverses both."""
     _nonnegative(loss_db.lo)
     return Rail(launch_dbm.lo - loss_db.hi, launch_dbm.hi - loss_db.lo)
+
+
+@dataclass(frozen=True)
+class Receiver:
+    sensitivity_dbm: Rail
+    overload_limit_dbm: Rail
+    weak_reserve_db: Exact = 0
+    bright_reserve_db: Exact = 0
+
+    def __post_init__(self) -> None:
+        if self.sensitivity_dbm.hi > self.overload_limit_dbm.lo:
+            raise ValueError("declared receiver thresholds must be consistently ordered")
+        _nonnegative(self.weak_reserve_db)
+        _nonnegative(self.bright_reserve_db)
+
+    @property
+    def weak_limit(self) -> Rail:
+        return Rail(
+            self.sensitivity_dbm.lo + self.weak_reserve_db,
+            self.sensitivity_dbm.hi + self.weak_reserve_db,
+        )
+
+    @property
+    def bright_limit(self) -> Rail:
+        return Rail(
+            self.overload_limit_dbm.lo - self.bright_reserve_db,
+            self.overload_limit_dbm.hi - self.bright_reserve_db,
+        )
+
+
+Gate = Literal["within_declared_bounds", "outside_declared_bounds", "unresolved"]
+
+
+@dataclass(frozen=True)
+class RxCheck:
+    received_dbm: Rail
+    weak_margin_db: Rail
+    bright_margin_db: Rail
+    weak_gate: Gate
+    bright_gate: Gate
+    overall: Gate
+
+
+def _gate(margin: Rail) -> Gate:
+    if margin.lo >= 0:
+        return "within_declared_bounds"
+    if margin.hi < 0:
+        return "outside_declared_bounds"
+    return "unresolved"
+
+
+def check_received(received: Rail, rx: Receiver) -> RxCheck:
+    """Independently check weak and bright limits, not an error-rate prediction."""
+    weak, bright = rx.weak_limit, rx.bright_limit
+    weak_margin = Rail(received.lo - weak.hi, received.hi - weak.lo)
+    bright_margin = Rail(bright.lo - received.hi, bright.hi - received.lo)
+    weak_state, bright_state = _gate(weak_margin), _gate(bright_margin)
+    overall: Gate = "unresolved"
+    if "outside_declared_bounds" in (weak_state, bright_state) or weak.lo > bright.hi:
+        overall = "outside_declared_bounds"
+    elif weak_state == bright_state == "within_declared_bounds":
+        overall = "within_declared_bounds"
+    return RxCheck(received, weak_margin, bright_margin, weak_state, bright_state, overall)
