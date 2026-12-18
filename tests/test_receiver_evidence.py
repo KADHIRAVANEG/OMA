@@ -2,7 +2,13 @@
 
 import pytest
 
-from oma.receiver_evidence import Receipt, ReceiverPlan, SequenceSpan, missing_spans
+from oma.receiver_evidence import (
+    Receipt,
+    ReceiverPlan,
+    SequenceSpan,
+    assess_delivery,
+    missing_spans,
+)
 
 
 def test_plan_fixes_sequence_domain_and_unique_useful_payload_size():
@@ -26,3 +32,14 @@ def test_gaps_include_edges_and_scale_with_observations_not_expected_count():
     assert missing_spans(huge, set()) == (huge,)
     with pytest.raises(ValueError, match="outside expected"):
         missing_spans(huge, {10**12})
+
+
+def test_duplicates_do_not_restore_missing_payload_and_unknown_coverage_widens():
+    plan = ReceiverPlan(SequenceSpan(0, 3), 56)
+    records = (Receipt(0, 56, True), Receipt(0, 56, True), Receipt(2, 56, True))
+    exact = assess_delivery(plan, records, capture_complete=True)
+    partial = assess_delivery(plan, records, capture_complete=False)
+    assert exact.duplicate_receipts == partial.duplicate_receipts == 1
+    assert (exact.useful_bits.lo, exact.useful_bits.hi) == (896, 896)
+    assert (partial.useful_bits.lo, partial.useful_bits.hi) == (896, 1344)
+    assert (partial.missing_packets.lo, partial.missing_packets.hi) == (0, 1)

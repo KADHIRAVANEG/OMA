@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from oma.paired_link import IntegerBounds
+
 
 @dataclass(frozen=True)
 class SequenceSpan:
@@ -68,3 +70,41 @@ def missing_spans(expected: SequenceSpan, verified: set[int]) -> tuple[SequenceS
     if cursor < expected.end:
         gaps.append(SequenceSpan(cursor, expected.end))
     return tuple(gaps)
+
+
+@dataclass(frozen=True)
+class DeliveryEvidence:
+    useful_bits: IntegerBounds
+    missing_packets: IntegerBounds
+    unverified_spans: tuple[SequenceSpan, ...]
+    duplicate_receipts: int
+    capture_complete: bool
+
+
+def assess_delivery(
+    plan: ReceiverPlan, receipts: tuple[Receipt, ...], *, capture_complete: bool
+) -> DeliveryEvidence:
+    """Only count unique verified records; incomplete capture yields bounds, not proven loss."""
+    if type(capture_complete) is not bool:
+        raise ValueError("capture completeness must be explicitly boolean")
+    verified: set[int] = set()
+    duplicates = 0
+    for receipt in receipts:
+        if not plan.expected.start <= receipt.seq < plan.expected.end:
+            continue
+        if not receipt.integrity_ok or receipt.useful_octets != plan.useful_octets_per_packet:
+            continue
+        if receipt.seq in verified:
+            duplicates += 1
+        verified.add(receipt.seq)
+    known = len(verified)
+    expected = plan.expected.count
+    uncertain = 0 if capture_complete else expected - known
+    bits = plan.useful_bits_per_packet
+    return DeliveryEvidence(
+        IntegerBounds(known * bits, (known + uncertain) * bits),
+        IntegerBounds(expected - known - uncertain, expected - known),
+        missing_spans(plan.expected, verified),
+        duplicates,
+        capture_complete,
+    )
