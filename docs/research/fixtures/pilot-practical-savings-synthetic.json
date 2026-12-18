@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "minimum_ppm": 50000,
+  "minimum_pj_per_bit": "3",
+  "blocks": [
+    {"id": "a", "reference": [100, 102], "candidate": [93, 97]},
+    {"id": "b", "reference": [100, 100], "candidate": [101, 102]}
+  ]
+}
