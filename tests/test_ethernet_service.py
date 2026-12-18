@@ -4,7 +4,13 @@ from fractions import Fraction
 
 import pytest
 
-from oma.ethernet_service import UdpFrame, complete_frame_limit, useful_rate_ceiling
+from oma.ethernet_service import (
+    OfferedStream,
+    UdpFrame,
+    complete_frame_limit,
+    stream_for_useful_rate,
+    useful_rate_ceiling,
+)
 
 
 def test_udp_payload_cost_includes_padding_crc_preamble_and_gap():
@@ -51,3 +57,14 @@ def test_finite_window_does_not_charge_a_trailing_gap():
     assert complete_frame_limit(frame, elapsed_us=72, link_bps=8_000_000) == 1
     assert complete_frame_limit(frame, elapsed_us=155, link_bps=8_000_000) == 1
     assert complete_frame_limit(frame, elapsed_us=156, link_bps=8_000_000) == 2
+
+
+def test_offered_rate_keeps_exact_packet_rate_and_distinct_wire_demand():
+    target = stream_for_useful_rate(UdpFrame(64), 500_000_000)
+    assert target.datagrams_per_second == Fraction(1_953_125, 2)
+    assert target.offered_useful_bps == 500_000_000
+    assert target.wire_bps == 1_015_625_000
+    with pytest.raises(ValueError, match="useful bits"):
+        stream_for_useful_rate(UdpFrame(64, excluded_payload_octets=64), 1)
+    with pytest.raises(ValueError, match="exact"):
+        OfferedStream(UdpFrame(64), 0.5)

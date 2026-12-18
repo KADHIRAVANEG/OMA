@@ -67,3 +67,32 @@ def complete_frame_limit(frame: UdpFrame, *, elapsed_us: int, link_bps: int = GI
     # N whole frames require N full slots minus the unneeded trailing gap.
     capacity_bits = Fraction(elapsed_us * link_bps, 1_000_000)
     return (capacity_bits + 8 * INTERFRAME_OCTET_TIMES) // (8 * frame.slot_octets)
+
+
+@dataclass(frozen=True)
+class OfferedStream:
+    """Programmed datagram rate; not the rate of successfully delivered datagrams."""
+
+    frame: UdpFrame
+    datagrams_per_second: Fraction | int
+
+    def __post_init__(self) -> None:
+        rate = self.datagrams_per_second
+        if not (type(rate) is int or isinstance(rate, Fraction)) or rate < 0:
+            raise ValueError("datagram rate must be nonnegative and exact")
+
+    @property
+    def wire_bps(self) -> Fraction:
+        return Fraction(self.datagrams_per_second) * 8 * self.frame.slot_octets
+
+    @property
+    def offered_useful_bps(self) -> Fraction:
+        return Fraction(self.datagrams_per_second) * self.frame.useful_bits
+
+
+def stream_for_useful_rate(frame: UdpFrame, useful_bps: int) -> OfferedStream:
+    """Invert the chosen useful-bit denominator without silently rounding packet rates."""
+    _positive_integer(useful_bps, "offered useful rate")
+    if frame.useful_bits == 0:
+        raise ValueError("positive useful rate requires useful bits in each datagram")
+    return OfferedStream(frame, Fraction(useful_bps, frame.useful_bits))
