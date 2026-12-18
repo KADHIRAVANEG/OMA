@@ -140,3 +140,19 @@ def guaranteed_reach(
     if farthest is not None and farthest < nearest:
         return None
     return GuaranteedReach(nearest, farthest)
+
+
+def guaranteed_nominal_pad(
+    launch_dbm: Rail,
+    path: PassivePath,
+    rx: Receiver,
+    *,
+    distance_m: Exact,
+    symmetric_tolerance_db: Exact,
+) -> Rail | None:
+    """Solve nominal loss choices including both tolerance extremes."""
+    tolerance = _nonnegative(symmetric_tolerance_db)
+    unpadded = received_dbm(launch_dbm, path.loss_at(distance_m))
+    need_low = max(tolerance, unpadded.hi - rx.bright_limit.lo + tolerance)
+    allow_high = unpadded.lo - rx.weak_limit.hi - tolerance
+    return Rail(need_low, allow_high) if need_low <= allow_high else None

@@ -60,3 +60,17 @@ def test_zero_loss_slope_never_creates_reach_from_an_infeasible_launch():
     assert guaranteed_reach(Rail(-8, -5), path, rx) == GuaranteedReach(Q(0), None)
     assert guaranteed_reach(Rail(-8, -2), path, rx) is None
     assert guaranteed_reach(Rail(-11, -5), path, rx) is None
+
+
+def test_toleranced_extra_loss_can_fix_a_bright_end_but_spend_weak_margin():
+    from oma.optical_window import Receiver, guaranteed_nominal_pad
+
+    rx = Receiver(Rail(-8, -7), Rail(-4, -3))
+    path = PassivePath(Rail(0, 0), Rail(4, 4))
+    data = Rail(-2, -1), path, rx
+    result = guaranteed_nominal_pad(*data, distance_m=0, symmetric_tolerance_db=Q(1, 4))
+    assert result == Rail(Q(13, 4), Q(19, 4))
+    assert guaranteed_nominal_pad(*data, distance_m=0, symmetric_tolerance_db=2) is None
+    assert guaranteed_nominal_pad(*data, distance_m=Q(5, 4), symmetric_tolerance_db=0) == (
+        Rail(0, 0)
+    )
