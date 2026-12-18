@@ -12,15 +12,24 @@ class UdpFrame:
     """One unfragmented UDP datagram per Ethernet II frame."""
 
     udp_payload_octets: int
+    ipv4_header_octets: int = 20
+    vlan_tag: bool = False
 
     def __post_init__(self) -> None:
-        if type(self.udp_payload_octets) is not int or not 0 <= self.udp_payload_octets <= 1472:
+        h = self.ipv4_header_octets
+        if type(h) is not int or not 20 <= h <= 60 or h % 4:
+            raise ValueError("IPv4 header must be 20 through 60 octets in four-octet steps")
+        if type(self.vlan_tag) is not bool:
+            raise ValueError("vlan_tag must be boolean")
+        maximum = 1500 - h - 8
+        if type(self.udp_payload_octets) is not int or not 0 <= self.udp_payload_octets <= maximum:
             raise ValueError("UDP payload must fit an unfragmented IPv4 Ethernet frame")
 
     @property
     def mac_frame_octets(self) -> int:
         """Destination address through FCS, including minimum-frame padding."""
-        return max(64, 14 + 20 + 8 + self.udp_payload_octets + 4)
+        tag = 4 if self.vlan_tag else 0
+        return max(64, 14 + tag + self.ipv4_header_octets + 8 + self.udp_payload_octets + 4)
 
     @property
     def slot_octets(self) -> int:

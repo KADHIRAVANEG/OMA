@@ -14,3 +14,12 @@ def test_udp_payload_cost_includes_padding_crc_preamble_and_gap():
     for value in (True, -1, 1473, 64.5):
         with pytest.raises(ValueError, match="unfragmented"):
             UdpFrame(value)
+
+
+def test_ipv4_options_and_single_vlan_change_cost_not_the_ip_mtu():
+    assert UdpFrame(64, 24, True).slot_octets == 138
+    assert UdpFrame(1472, vlan_tag=True).mac_frame_octets == 1522
+    assert UdpFrame(0, vlan_tag=True).mac_frame_octets == 64
+    for size, header in ((64, 19), (64, 23), (64, 64), (1472, 24)):
+        with pytest.raises(ValueError):
+            UdpFrame(size, header)
