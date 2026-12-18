@@ -88,3 +88,20 @@ def total_energy(
     low = missing_power_uw.lo * missing // scale
     high = (missing_power_uw.hi * missing + scale - 1) // scale
     return IntegerBounds(measured.lo + low, measured.hi + high)
+
+
+def total_energy_by_gap(
+    coverage: Coverage, *, power_by_gap_uw: dict[MeterInterval, IntegerBounds]
+) -> IntegerBounds | None:
+    """Use independently justified gap-specific limits; absent evidence leaves totals unknown."""
+    expected = set(coverage.gaps)
+    actual = set(power_by_gap_uw)
+    if actual - expected:
+        raise ValueError("gap-specific bounds refer to a non-gap interval")
+    if expected - actual:
+        return None
+    lower = sum(gap.duration_us * power_by_gap_uw[gap].lo for gap in coverage.gaps)
+    upper = sum(gap.duration_us * power_by_gap_uw[gap].hi for gap in coverage.gaps)
+    scale = MICROS_PER_SECOND
+    known = coverage.covered_energy_uj
+    return IntegerBounds(known.lo + lower // scale, known.hi + (upper + scale - 1) // scale)

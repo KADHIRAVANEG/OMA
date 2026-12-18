@@ -2,7 +2,14 @@
 
 import pytest
 
-from oma.meter_coverage import EnergyBin, MeterInterval, assess_coverage, find_gaps, total_energy
+from oma.meter_coverage import (
+    EnergyBin,
+    MeterInterval,
+    assess_coverage,
+    find_gaps,
+    total_energy,
+    total_energy_by_gap,
+)
 from oma.paired_link import IntegerBounds
 
 
@@ -48,3 +55,16 @@ def test_two_gaps_are_aggregated_before_rounding_outward():
     )
     full = assess_coverage(window, (EnergyBin(window, IntegerBounds(9, 10)),))
     assert total_energy(full) == IntegerBounds(9, 10)
+
+
+def test_gap_specific_bounds_do_not_transplant_evidence_to_another_interval():
+    window = MeterInterval(0, 10)
+    coverage = assess_coverage(window, (EnergyBin(MeterInterval(3, 7), IntegerBounds(9, 10)),))
+    left, right = coverage.gaps
+    side = IntegerBounds(2_000_000, 3_000_000)
+    assert total_energy_by_gap(coverage, power_by_gap_uw={left: side}) is None
+    assert total_energy_by_gap(
+        coverage, power_by_gap_uw={left: side, right: IntegerBounds(4_000_000, 5_000_000)}
+    ) == IntegerBounds(27, 34)
+    with pytest.raises(ValueError, match="non-gap interval"):
+        total_energy_by_gap(coverage, power_by_gap_uw={window: side})
