@@ -33,3 +33,29 @@ def test_parse_rejects_duplicate_keys_and_boolean_thresholds():
         replay(PLAN, b'{"schema":1,"attempts": [], "attempts": []}')
     with pytest.raises(ValueError, match="expected integer"):
         replay(PLAN.replace(b"40", b"true"), b'{"schema": 1, "attempts": []}')
+
+
+def test_replay_archived_control_can_abstain_fail_and_pass(tmp_path, capsys):
+    from pathlib import Path
+
+    fixtures = Path(__file__).resolve().parents[1] / "docs" / "research" / "fixtures"
+    plan = fixtures / "pilot-reconnect-plan-synthetic.json"
+    observations = fixtures / "pilot-reconnect-observations-synthetic.json"
+    assert main([str(plan), str(observations)]) == 0
+    report = json.loads(capsys.readouterr().out)["result"]
+    assert report["status"] == "insufficient_evidence"
+    last = report["attempts"][-1]
+    assert last["status"] == "unresolved"
+    assert last["change"]["absolute_lo_mw"] == "20"
+    assert last["change"]["absolute_hi_mw"] == "50"
+
+    data = json.loads(observations.read_text())
+    adjusted = tmp_path / "adjusted.json"
+    for energy, expected in (
+        ([806_000_000, 807_000_000], "rework_bench"),
+        ([802_000_000, 804_000_000], "screen_pass"),
+    ):
+        data["attempts"][-1]["after"]["energy_bounds_uj"] = energy
+        adjusted.write_text(json.dumps(data))
+        assert main([str(plan), str(adjusted)]) == 0
+        assert json.loads(capsys.readouterr().out)["result"]["status"] == expected
