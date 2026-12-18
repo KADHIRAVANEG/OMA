@@ -44,3 +44,23 @@ def relative_saving(
     if low > limit:
         return "excluded"
     return "unresolved"
+
+
+def candidate_saving(reference: EnergyBounds, candidate: EnergyBounds) -> tuple[Fraction, Fraction]:
+    """Absolute saved picojoules per useful bit, positive when the candidate uses less."""
+    return Fraction(reference.lo) - candidate.hi, Fraction(reference.hi) - candidate.lo
+
+
+def absolute_saving(
+    reference: EnergyBounds, candidate: EnergyBounds, *, minimum_pj_per_bit: Exact
+) -> MarginVerdict:
+    """Resolve a positive additive savings requirement independently of the relative one."""
+    threshold = minimum_pj_per_bit
+    if not (type(threshold) is int or isinstance(threshold, Fraction)) or threshold <= 0:
+        raise ValueError("additive savings target must be positive and exact")
+    low, high = candidate_saving(reference, candidate)
+    if low >= threshold:
+        return "established"
+    if high < threshold:
+        return "excluded"
+    return "unresolved"
