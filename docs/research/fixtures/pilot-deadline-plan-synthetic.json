@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "stream": {
+    "run_id": "invented-run",
+    "stream_id": "invented-stream",
+    "direction": "a_to_b"
+  },
+  "expected": [
+    0,
+    4
+  ],
+  "reference_id": "synthetic-ref",
+  "plane": "host",
+  "deadline_us": 1000,
+  "guard_us": 25,
+  "max_misses": 1
+}
