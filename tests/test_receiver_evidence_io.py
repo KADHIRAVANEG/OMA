@@ -2,6 +2,7 @@
 
 import io
 import json
+from pathlib import Path
 
 import pytest
 
@@ -53,3 +54,31 @@ def test_receiver_summary_keeps_sequence_and_external_service_gate_separate(tmp_
     args[-1] = "1"
     assert main([*args, "--receiver-summary", "--external-service-verified"]) == 0
     assert receiver_summary(capsys.readouterr().out.encode())[1] is False
+
+
+def test_documented_paired_fixtures_have_equal_bits_but_different_service(capsys):
+    base = Path(__file__).resolve().parents[1] / "docs/research/fixtures"
+    for pattern, outcome in (("scattered", "pass"), ("clustered", "fail")):
+        assert (
+            main(
+                [
+                    str(base / "pilot-receiver-sender-synthetic.csv"),
+                    str(base / f"pilot-receiver-{pattern}-synthetic.csv"),
+                    "--start-sequence",
+                    "100",
+                    "--end-sequence",
+                    "106",
+                    "--useful-octets",
+                    "56",
+                    "--max-missing",
+                    "2",
+                    "--max-missing-run",
+                    "1",
+                    "--complete-receiver-capture",
+                ]
+            )
+            == 0
+        )
+        report = json.loads(capsys.readouterr().out)
+        assert report["delivery_evidence"]["useful_bits"] == {"lo": 1792, "hi": 1792}
+        assert report["sequence_service"]["outcome"] == outcome
