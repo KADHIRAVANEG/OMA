@@ -200,3 +200,49 @@ def test_one_known_budget_failure_is_not_averaged_away_by_clean_controls():
     assert failed.status == "rework_bench"
     assert failed.strata[1].largest_absolute_lo_mw == 500
     assert failed.strata[1].total_attempts == 3
+
+
+def test_distinct_labels_do_not_turn_one_reconnect_or_window_into_replication():
+    from dataclasses import replace
+
+    import pytest
+
+    from oma.pilot_history import LinkEvent
+    from oma.pilot_reconnect import check_control_reuse
+
+    a = _attempt()
+    b = _attempt("p2")
+    renamed_event = LinkEvent("new-name", 105, 120, "copper")
+    with pytest.raises(ValueError, match="physical reconnect reused"):
+        check_control_reuse(
+            (a, replace(b, events=(renamed_event,), physical_reconnect_id="new-name"))
+        )
+    with pytest.raises(ValueError, match="observation time reused"):
+        check_control_reuse((a, replace(b, events=(), physical_reconnect_id=None)))
+    with pytest.raises(ValueError, match="window identifier reused"):
+        check_control_reuse((a, replace(b, before=a.before)))
+
+
+def test_same_reconnect_may_witness_distinct_profiles_without_overlapping_reads():
+    from dataclasses import replace
+
+    from oma.pilot_history import LinkEvent, ObservedSpan
+    from oma.pilot_reconnect import check_control_reuse
+
+    event = LinkEvent("physical-event", 205, 215, "copper")
+    span = ObservedSpan(0, 440)
+    a = replace(
+        _attempt("a", profile="linked-idle"),
+        after=_window("a-after", 240, profile="linked-idle"),
+        events=(event,),
+        physical_reconnect_id=event.event_id,
+        capture_span=span,
+    )
+    b = replace(
+        _attempt("b", 100),
+        after=_window("b-after", 340),
+        events=(event,),
+        physical_reconnect_id=event.event_id,
+        capture_span=span,
+    )
+    check_control_reuse((a, b))

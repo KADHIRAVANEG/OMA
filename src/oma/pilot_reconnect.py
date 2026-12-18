@@ -249,8 +249,47 @@ class ShakedownResult:
     attempts: tuple[AttemptResult, ...]
 
 
+def check_control_reuse(attempts: tuple[ReconnectAttempt, ...]) -> None:
+    """Do not count the same observation or physical event twice within a stratum."""
+    if len({a.attempt_id for a in attempts}) != len(attempts):
+        raise ValueError("duplicate attempt identifier")
+    window_ids: set[str] = set()
+    intervals: dict[tuple[str, str], list[tuple[int, int, str]]] = {}
+    event_ids: dict[str, tuple[str, str, int, int, Medium | None]] = {}
+    events_used: set[tuple[Stratum, str, str, int, int, Medium | None]] = set()
+    for attempt in attempts:
+        for observation in (attempt.before, attempt.after):
+            w = observation.window
+            if w.run_id in window_ids:
+                raise ValueError("observation window identifier reused")
+            window_ids.add(w.run_id)
+            intervals.setdefault((observation.setup_id, observation.clock_id), []).append(
+                (w.start_us, w.end_us, attempt.attempt_id)
+            )
+        anchor = attempt.before
+        for event in attempt.events:
+            if event.event_id != attempt.physical_reconnect_id:
+                continue
+            identity = (anchor.setup_id, anchor.clock_id, event.start_us, event.end_us, event.after)
+            if event_ids.setdefault(event.event_id, identity) != identity:
+                raise ValueError("one physical reconnect identifier has conflicting evidence")
+            stratum_identity = (anchor.stratum, *identity)
+            if stratum_identity in events_used:
+                raise ValueError("physical reconnect reused within a stratum")
+            events_used.add(stratum_identity)
+    for windows in intervals.values():
+        # Compare all active intervals, not just adjacent starts, to handle nested windows.
+        active: list[tuple[int, str]] = []
+        for start, end, attempt_id in sorted(windows):
+            active = [(t, a) for t, a in active if t > start]
+            if any(a != attempt_id for _, a in active):
+                raise ValueError("observation time reused across attempts")
+            active.append((end, attempt_id))
+
+
 def shakedown(plan: ShakedownPlan, attempts: tuple[ReconnectAttempt, ...]) -> ShakedownResult:
     """A descriptive screen over all declared attempts, not a generalization or a ranking."""
+    check_control_reuse(attempts)
     results = []
     for attempt in attempts:
         w = attempt.before
