@@ -118,3 +118,21 @@ def practical_for_pair(
         minimum_ppm=minimum_ppm,
         minimum_pj_per_bit=minimum_pj_per_bit,
     )
+
+
+def as_run_power_ratio(
+    reference: EnergyBounds,
+    candidate: EnergyBounds,
+    *,
+    verified_rate_tolerance_ppm: int,
+) -> tuple[Fraction, Fraction]:
+    """Bound as-run watts when an independent gate proves both directional rate ratios.
+
+    The bound is not a prediction at a common offered load or a counterfactual power curve.
+    """
+    t = verified_rate_tolerance_ppm
+    if type(t) is not int or not 0 <= t < PPM:
+        raise ValueError("verified rate tolerance must be 0 through 999999 ppm")
+    match = Fraction(PPM - t, PPM)
+    lo, hi = candidate_ratio(reference, candidate)
+    return lo * match, hi / match

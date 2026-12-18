@@ -7,6 +7,7 @@ import pytest
 from oma.energy_margin import (
     EnergyBounds,
     absolute_saving,
+    as_run_power_ratio,
     candidate_ratio,
     practical_check,
     practical_for_pair,
@@ -68,3 +69,16 @@ def test_upstream_withholding_stays_withheld_and_candidate_orientation_is_explic
     )
     assert practical_for_pair(observed, candidate="optical", **settings).together == "established"
     assert practical_for_pair(observed, candidate="copper", **settings).together == "excluded"
+
+
+def test_ratio_of_joules_per_bit_does_not_by_itself_identify_a_watt_difference():
+    ref, candidate = EnergyBounds(101, 101), EnergyBounds(100, 100)
+    loose = as_run_power_ratio(ref, candidate, verified_rate_tolerance_ppm=10_000)
+    assert loose[0] < 1 < loose[1]
+    assert as_run_power_ratio(ref, candidate, verified_rate_tolerance_ppm=0) == (
+        Fraction(100, 101),
+        Fraction(100, 101),
+    )
+    assert as_run_power_ratio(
+        EnergyBounds(100, 100), EnergyBounds(98, 98), verified_rate_tolerance_ppm=10_000
+    )[1] == Fraction(98, 99)
