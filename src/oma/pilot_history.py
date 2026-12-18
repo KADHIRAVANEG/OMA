@@ -166,3 +166,37 @@ def settling_issues(
         elif row.settling_us < minimum:
             issues.append((row.run_id, "below_settling_minimum"))
     return tuple(issues)
+
+
+@dataclass(frozen=True)
+class ObservedSpan:
+    """Operator-declared continuous observation interval on the shared clock."""
+
+    start_us: int
+    end_us: int
+
+    def __post_init__(self) -> None:
+        if type(self.start_us) is not int or type(self.end_us) is not int:
+            raise ValueError("observation span requires integer microseconds")
+        if self.start_us >= self.end_us:
+            raise ValueError("observation start must precede its end")
+
+    def covers(self, *, start_us: int, end_us: int) -> bool:
+        return self.start_us <= start_us < end_us <= self.end_us
+
+
+def coverage_issues(
+    windows: tuple[TimedWindow, ...],
+    events: tuple[LinkEvent, ...],
+    span: ObservedSpan | None,
+) -> tuple[tuple[str, str], ...]:
+    """Report missing span coverage; a declaration is not proof the log is complete."""
+    if span is None:
+        return tuple((window.run_id, "unknown_capture_span") for window in windows)
+    if any(not span.covers(start_us=event.start_us, end_us=event.end_us) for event in events):
+        raise ValueError("logged event lies outside the observed span")
+    return tuple(
+        (window.run_id, "window_outside_capture_span")
+        for window in windows
+        if not span.covers(start_us=window.start_us, end_us=window.end_us)
+    )

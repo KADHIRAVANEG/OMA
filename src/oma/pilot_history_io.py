@@ -10,7 +10,14 @@ from pathlib import Path
 from typing import TextIO
 
 from oma.pilot_drift import Medium
-from oma.pilot_history import LinkEvent, count_exposures, settling_issues, trace_history
+from oma.pilot_history import (
+    LinkEvent,
+    ObservedSpan,
+    count_exposures,
+    coverage_issues,
+    settling_issues,
+    trace_history,
+)
 from oma.pilot_timing import read_windows
 
 _FIELDS = ["event_id", "start_us", "end_us", "after"]
@@ -55,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("windows_csv", type=Path)
     parser.add_argument("events_csv", type=Path)
     parser.add_argument("--initial", choices=("copper", "fiber", "unknown"), default="unknown")
+    parser.add_argument("--observed-start-us", type=int)
+    parser.add_argument("--observed-end-us", type=int)
     parser.add_argument("--copper-min-us", type=int)
     parser.add_argument("--fiber-min-us", type=int)
     args = parser.parse_args(argv)
@@ -65,6 +74,14 @@ def main(argv: list[str] | None = None) -> int:
         event_bytes = args.events_csv.read_bytes()
         windows = read_windows(io.StringIO(window_bytes.decode("utf-8"), newline=""))
         events = read_events(io.StringIO(event_bytes.decode("utf-8"), newline=""))
+        if (args.observed_start_us is None) != (args.observed_end_us is None):
+            raise ValueError("provide both observation span boundaries or neither")
+        span = (
+            None
+            if args.observed_start_us is None
+            else ObservedSpan(args.observed_start_us, args.observed_end_us)
+        )
+        capture = coverage_issues(windows, events, span)
         history = trace_history(windows, events, initial=_declared_medium(args.initial))
         issues = None
         if args.copper_min_us is not None:
@@ -85,6 +102,8 @@ def main(argv: list[str] | None = None) -> int:
                     "fiber": asdict(count_exposures(history, medium="fiber")),
                 },
                 "settling_issues": issues,
+                "declared_observed_span": asdict(span) if span else None,
+                "capture_issues": capture,
             },
             sort_keys=True,
         )

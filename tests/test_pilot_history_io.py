@@ -48,6 +48,10 @@ def test_cli_replays_history_without_claiming_a_power_ranking(tmp_path, capsys):
     assert report["events_csv_sha256"] == hashlib.sha256(events.read_bytes()).hexdigest()
     assert report["windows"][1]["settling_us"] == 3
     assert report["settling_issues"] is None
+    assert report["capture_issues"] == [
+        ["a", "unknown_capture_span"],
+        ["b", "unknown_capture_span"],
+    ]
     assert "outcome" not in report
     assert main([*args, "--copper-min-us", "1", "--fiber-min-us", "4"]) == 0
     report = json.loads(capsys.readouterr().out)
@@ -55,3 +59,17 @@ def test_cli_replays_history_without_claiming_a_power_ranking(tmp_path, capsys):
         ["a", "unknown_settling_time"],
         ["b", "below_settling_minimum"],
     ]
+
+
+def test_cli_does_not_infer_observation_outside_declared_span(tmp_path, capsys):
+    windows = tmp_path / "windows.csv"
+    windows.write_text("run_id,medium,start_us,end_us\na,copper,-1,2\nb,fiber,10,12\n")
+    events = tmp_path / "events.csv"
+    events.write_text(HEADER + "switch,3,7,fiber\n")
+    args = [str(windows), str(events), "--initial", "copper"]
+    assert main([*args, "--observed-start-us", "0", "--observed-end-us", "12"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["capture_issues"] == [["a", "window_outside_capture_span"]]
+    with pytest.raises(SystemExit, match="2"):
+        main([*args, "--observed-start-us", "4", "--observed-end-us", "12"])
+    assert "outside the observed span" in capsys.readouterr().err
