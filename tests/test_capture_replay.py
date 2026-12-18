@@ -1,6 +1,7 @@
 """Use only synthetic fixture bytes to verify the acquisition replay."""
 
-from dataclasses import replace
+import json
+from dataclasses import asdict, replace
 
 import pytest
 
@@ -13,6 +14,7 @@ from oma.capture_identity import (
     TrialPlan,
 )
 from oma.capture_replay import compare_captures, receiver_summary
+from oma.capture_replay_io import main
 from oma.meter_coverage import MeterInterval
 from oma.paired_link import IntegerBounds
 
@@ -81,3 +83,25 @@ def synthetic_pair():
             )
         )
     return PairPlan(*result), *captures
+
+
+def test_replay_cli_uses_predeclared_plan_and_rejects_unknown_manifest_version(tmp_path, capsys):
+    pair, copper, optical = synthetic_pair()
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"schema": 1, **asdict(pair)}))
+    args = [str(plan), "--minimum-bps", "800000000", "--tolerance-ppm", "0"]
+    for flag, leg in (("--copper", copper), ("--optical", optical)):
+        for item in leg:
+            side = tmp_path / (
+                item.binding.window.identity.run + "-" + item.binding.window.identity.role
+            )
+            raw = side.with_suffix(".raw")
+            side.write_text(json.dumps({"schema": 1, **asdict(item.binding)}))
+            raw.write_bytes(item.raw)
+            args += [flag, str(side), str(raw)]
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out)["outcome"] == "optical_lower"
+    plan.write_text(json.dumps({"schema": 2, **asdict(pair)}))
+    with pytest.raises(SystemExit, match="2"):
+        main(args)
+    assert "schema version 1" in capsys.readouterr().err
