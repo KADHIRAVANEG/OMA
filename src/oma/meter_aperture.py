@@ -62,3 +62,44 @@ class Aperture:
         return kept, allocate_energy(
             self.energy_pj, self.span.duration_us, kept.duration_us, self.power_uw
         )
+
+
+@dataclass(frozen=True)
+class Coverage:
+    """Disjoint contributing apertures plus an explicit uncovered time roster."""
+
+    accepted: Span
+    observed_pj: Bounds
+    uncovered: tuple[Span, ...]
+
+
+def coverage(accepted: Span, scope: str, rows: tuple[Aperture, ...]) -> Coverage:
+    """Reject mixed scopes, duplicates and overlapping source evidence."""
+    if not scope.strip():
+        raise ValueError("accepted evidence scope is required")
+    seen: set[str] = set()
+    gaps: list[Span] = []
+    previous_end: int | None = None
+    cursor = accepted.start_us
+    lower = upper = 0
+    for row in sorted(rows, key=lambda item: item.span.start_us):
+        if row.scope != scope:
+            raise ValueError("aperture does not match accepted evidence scope")
+        if row.token in seen:
+            raise ValueError("duplicate aperture identity")
+        if previous_end is not None and row.span.start_us < previous_end:
+            raise ValueError("overlapping source apertures")
+        seen.add(row.token)
+        previous_end = row.span.end_us
+        projected = row.within(accepted)
+        if projected is None:
+            continue
+        span, part = projected
+        if cursor < span.start_us:
+            gaps.append(Span(cursor, span.start_us))
+        cursor = span.end_us
+        lower += part.lower
+        upper += part.upper
+    if cursor < accepted.end_us:
+        gaps.append(Span(cursor, accepted.end_us))
+    return Coverage(accepted, Bounds(lower, upper), tuple(gaps))

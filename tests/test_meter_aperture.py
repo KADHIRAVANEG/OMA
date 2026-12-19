@@ -1,6 +1,6 @@
 import pytest
 
-from oma.meter_aperture import Aperture, Bounds, Span, allocate_energy, intersection
+from oma.meter_aperture import Aperture, Bounds, Span, allocate_energy, coverage, intersection
 
 
 def test_half_open_geometry_retains_signed_clock_coordinates():
@@ -30,3 +30,22 @@ def test_aperture_witness_does_not_extend_to_polling_tails():
     assert row.within(Span(100, 120)) is None
     with pytest.raises(ValueError, match="required"):
         Aperture(" ", row.scope, row.span, row.energy_pj, row.power_uw)
+
+
+def test_coverage_keeps_omitted_tails_and_interior_gaps():
+    first = Aperture("a", "run", Span(1, 3), Bounds(8, 10), Bounds(0, 10))
+    second = Aperture("b", "run", Span(5, 6), Bounds(5, 7), Bounds(0, 10))
+    result = coverage(Span(0, 7), "run", (second, first))
+    assert result.observed_pj == Bounds(13, 17)
+    assert result.uncovered == (Span(0, 1), Span(3, 5), Span(6, 7))
+
+
+def test_coverage_rejects_duplicate_overlap_and_foreign_scope():
+    row = Aperture("a", "run", Span(1, 4), Bounds(0, 10), Bounds(0, 10))
+    overlap = Aperture("b", "run", Span(3, 5), Bounds(0, 10), Bounds(0, 10))
+    with pytest.raises(ValueError, match="duplicate"):
+        coverage(Span(0, 6), "run", (row, row))
+    with pytest.raises(ValueError, match="overlapping"):
+        coverage(Span(0, 6), "run", (row, overlap))
+    with pytest.raises(ValueError, match="scope"):
+        coverage(Span(0, 6), "other", (row,))
