@@ -23,3 +23,12 @@ class Stamp:
     @property
     def hi(self) -> int:
         return self.time_us + self.uncertainty_us
+
+
+def offset_bounds(a: Stamp, b: Stamp, c: Stamp, d: Stamp) -> tuple[int, int] | None:
+    """Existence of a <= b+s <= c+s <= d in the four declared timestamp intervals."""
+    if a.lo > d.hi or b.lo > c.hi:
+        return None
+    lo = a.lo - min(b.hi, c.hi)
+    hi = d.hi - max(c.lo, b.lo)
+    return (lo, hi) if lo <= hi else None
