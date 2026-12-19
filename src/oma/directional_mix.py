@@ -54,3 +54,53 @@ class Medium:
             _scale(self.ab_increment_w, workload.ab),
             _scale(self.ba_increment_w, workload.ba),
         )
+
+
+@dataclass(frozen=True)
+class Qualification:
+    """External per-direction qualification of the same provisioned service."""
+
+    ab: bool | None
+    ba: bool | None
+
+    @property
+    def passes(self) -> bool:
+        return self.ab is True and self.ba is True
+
+
+@dataclass(frozen=True)
+class Point:
+    delta_w: Bounds
+    delta_j_per_bit: Bounds | None
+    ranking: str
+
+
+def _difference(copper: Bounds, optical: Bounds) -> Bounds:
+    return optical[0] - copper[1], optical[1] - copper[0]
+
+
+def _ranking(delta: Bounds) -> str:
+    if delta[1] < 0:
+        return "optical_lower"
+    if delta[0] > 0:
+        return "copper_lower"
+    return "unresolved"
+
+
+def compare(
+    workload: Workload,
+    copper: Medium,
+    optical: Medium,
+    copper_service: Qualification,
+    optical_service: Qualification,
+) -> Point:
+    delta = _difference(copper.power(workload), optical.power(workload))
+    if not (copper_service.passes and optical_service.passes):
+        return Point(delta, None, "unqualified")
+    if not workload.useful_rate_bps:
+        return Point(delta, None, "idle_no_useful_bits")
+    return Point(
+        delta,
+        _scale(delta, 1 / workload.useful_rate_bps),
+        _ranking(delta),
+    )
