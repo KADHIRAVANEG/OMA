@@ -6,7 +6,9 @@ import pytest
 from oma.optical_channel import (
     Allowance,
     ChannelScope,
+    Direction,
     Route,
+    assess_duplex,
     check_channel,
 )
 from oma.optical_window import Rail, Receiver
@@ -56,3 +58,26 @@ def test_each_scope_key_matters(field, new):
 
 def test_missing_row_is_unresolved_not_pass():
     assert check_channel(ROUTE, None).reason == "no_allowance"
+
+
+def test_power_pass_cannot_hide_excess_channel_loss():
+    result = Direction(LAUNCH, RX, ROUTE, LIMIT).evaluate()
+    assert result.receiver.received_dbm == Rail(F(-31, 2), -9)
+    assert result.receiver.overall == "within_declared_bounds"
+    assert result.channel.margin_db == Rail(-1, -1)
+    assert result.overall == "outside_declared_bounds"
+
+
+def test_channel_pass_cannot_hide_overload():
+    result = Direction(Rail(3, 3), RX, replace(ROUTE, loss_db=Rail(2, 2)), LIMIT).evaluate()
+    assert result.channel.state == "within_declared_bounds"
+    assert result.receiver.received_dbm == Rail(1, 1)
+    assert result.overall == "outside_declared_bounds"
+
+
+def test_passing_strand_cannot_average_away_failing_strand():
+    ab = Direction(LAUNCH, RX, replace(ROUTE, loss_db=Rail(4, 4)), LIMIT)
+    ba = Direction(LAUNCH, RX, ROUTE, LIMIT)
+    pair = assess_duplex(ab, ba)
+    assert pair.ab.overall == "within_declared_bounds"
+    assert pair.ba.overall == pair.overall == "outside_declared_bounds"
