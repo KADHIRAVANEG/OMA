@@ -103,3 +103,26 @@ class Sample:
             Fraction(self.ab_bits * 1_000_000, self.duration_us),
             Fraction(self.ba_bits * 1_000_000, self.duration_us),
         )
+
+
+def qualify(plan: CalibrationPlan, samples: tuple[Sample, ...]) -> tuple[str, ...]:
+    """Report exclusions before reading an interaction from the sample powers."""
+    reasons: list[str] = []
+    roles = tuple(row.role for row in samples)
+    if len(samples) != 4 or set(roles) != {"idle", "ab", "ba", "duplex"}:
+        reasons.append("calibration_roster_mismatch")
+    if len({row.capture for row in samples}) != len(samples):
+        reasons.append("duplicate_capture")
+    ordered = sorted(samples, key=lambda row: row.start_us)
+    if any(a.stop_us > b.start_us for a, b in zip(ordered, ordered[1:], strict=False)):
+        reasons.append("overlapping_windows")
+    for row in sorted(samples, key=lambda r: (r.role, r.capture, r.start_us)):
+        if (row.setup, row.scope, row.profile) != (plan.setup, plan.scope, plan.profile):
+            reasons.append(f"{row.role}:scope_or_profile_mismatch")
+        if row.complete is not True:
+            reasons.append(f"{row.role}:incomplete_or_unknown_evidence")
+        if row.duration_us != plan.duration_us:
+            reasons.append(f"{row.role}:duration_mismatch")
+        if row.role in {"idle", "ab", "ba", "duplex"} and row.rates_bps != plan.rates(row.role):
+            reasons.append(f"{row.role}:directional_service_mismatch")
+    return tuple(reasons)

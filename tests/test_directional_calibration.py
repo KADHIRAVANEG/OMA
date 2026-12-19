@@ -1,9 +1,10 @@
+from dataclasses import replace
 from fractions import Fraction as F
 from itertools import product
 
 import pytest
 
-from oma.directional_calibration import CalibrationPlan, Sample, interaction_w
+from oma.directional_calibration import CalibrationPlan, Sample, interaction_w, qualify
 
 
 def test_interaction_bounds_match_all_corners():
@@ -38,3 +39,36 @@ def test_sample_derives_exact_directional_rates_from_unique_useful_bits():
     assert row.rates_bps == (F(1_000_000, 3), F(0))
     with pytest.raises(ValueError, match="time and delivered"):
         sample("ab", 0, True, 0, (F(4), F(4)))
+
+
+def roster():
+    return (
+        CalibrationPlan("pair", "pair-ac", "udp", 300, 200, 1_000_000, F(1, 20)),
+        (
+            sample("idle", 0, 0, 0, (F(4), F(4))),
+            sample("ab", 1_000_000, 300, 0, (F(5), F(5))),
+            sample("ba", 2_000_000, 0, 200, (F(6), F(6))),
+            sample("duplex", 3_000_000, 300, 200, (F(7), F(7))),
+        ),
+    )
+
+
+def test_gate_rejects_equal_aggregate_but_different_directional_service():
+    plan, rows = roster()
+    assert not qualify(plan, rows[::-1])
+    changed = replace(rows[-1], ab_bits=299, ba_bits=201)
+    assert qualify(plan, (*rows[:-1], changed)) == ("duplex:directional_service_mismatch",)
+
+
+def test_gate_rejects_scope_unknown_duplicate_and_overlap():
+    plan, rows = roster()
+    changed = replace(
+        rows[-1], capture="idle", scope="one-box", complete=None, start_us=1, stop_us=1_000_001
+    )
+    assert qualify(plan, (*rows[:-1], changed)) == (
+        "duplicate_capture",
+        "overlapping_windows",
+        "duplex:scope_or_profile_mismatch",
+        "duplex:incomplete_or_unknown_evidence",
+    )
+    assert qualify(plan, rows[:-1]) == ("calibration_roster_mismatch",)
