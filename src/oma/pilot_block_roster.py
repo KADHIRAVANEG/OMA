@@ -1,6 +1,7 @@
 """Fixed-roster sensitivity for otherwise qualified pilot block contrasts."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Literal
 
 from oma.meter_aperture import Bounds
@@ -85,3 +86,57 @@ def bind_records(
             used.update(record.capture_ids)
         indexed[record.block_id] = record
     return tuple(indexed.get(b.block_id) for b in roster.blocks)
+
+
+RatioRange = tuple[Fraction, Fraction]
+
+
+def _mean(values: tuple[Bounds, ...]) -> RatioRange | None:
+    if not values:
+        return None
+    n = len(values)
+    return Fraction(sum(v.lower for v in values), n), Fraction(sum(v.upper for v in values), n)
+
+
+@dataclass(frozen=True)
+class Audit:
+    measured_blocks: tuple[str, ...]
+    missing_meter: tuple[str, ...]
+    failed_service: tuple[str, ...]
+    unknown_service: tuple[str, ...]
+    absent_blocks: tuple[str, ...]
+    observed_mean_uw: RatioRange | None
+    roster_mean_uw: RatioRange | None
+
+
+def audit(roster: Roster, records: tuple[BlockRecord, ...]) -> Audit:
+    """Show the complete-case mean separately from the complete-roster mean."""
+    measured: list[str] = []
+    meter: list[str] = []
+    failed: list[str] = []
+    unknown: list[str] = []
+    absent: list[str] = []
+    values: list[Bounds] = []
+    for block, record in zip(roster.blocks, bind_records(roster, records), strict=True):
+        key = block.block_id
+        if record is None:
+            absent.append(key)
+        elif record.service == "failed":
+            failed.append(key)
+        elif record.service == "unknown":
+            unknown.append(key)
+        elif record.delta_uw is None:
+            meter.append(key)
+        else:
+            measured.append(key)
+            values.append(record.delta_uw)
+    mean = _mean(tuple(values))
+    return Audit(
+        tuple(measured),
+        tuple(meter),
+        tuple(failed),
+        tuple(unknown),
+        tuple(absent),
+        mean,
+        mean if len(measured) == len(roster.blocks) else None,
+    )

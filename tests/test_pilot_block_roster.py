@@ -39,3 +39,25 @@ def test_binding_preserves_missing_and_rejects_capture_reuse():
         mod.bind_records(roster, (second, second))
     with pytest.raises(ValueError, match="outside"):
         mod.bind_records(roster, (mod.BlockRecord("b", "elsewhere", "unknown", None, None),))
+
+
+def test_audit_keeps_service_failures_and_unknowns_outside_measured_mean():
+    roster = mod.Roster("bench", tuple(block(k, i, i + 1) for i, k in enumerate("abcde")))
+    records = (
+        mod.BlockRecord("a", "bench", "met", ("a1", "a2"), Bounds(-5, -3)),
+        mod.BlockRecord("b", "bench", "met", ("b1", "b2"), None),
+        mod.BlockRecord("c", "bench", "failed", None, None),
+        mod.BlockRecord("d", "bench", "unknown", None, None),
+    )
+    result = mod.audit(roster, records)
+    assert result.measured_blocks == ("a",)
+    assert result.missing_meter == ("b",)
+    assert result.failed_service == ("c",)
+    assert result.unknown_service == ("d",)
+    assert result.absent_blocks == ("e",)
+    assert result.observed_mean_uw == (-5, -3)
+    assert result.roster_mean_uw is None
+    assert mod.audit(mod.Roster("bench", (roster.blocks[0],)), records[:1]).roster_mean_uw == (
+        -5,
+        -3,
+    )
