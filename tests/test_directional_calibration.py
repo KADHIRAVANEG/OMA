@@ -4,7 +4,7 @@ from itertools import product
 
 import pytest
 
-from oma.directional_calibration import CalibrationPlan, Sample, interaction_w, qualify
+from oma.directional_calibration import CalibrationPlan, Sample, assess, interaction_w, qualify
 
 
 def test_interaction_bounds_match_all_corners():
@@ -72,3 +72,27 @@ def test_gate_rejects_scope_unknown_duplicate_and_overlap():
         "duplex:incomplete_or_unknown_evidence",
     )
     assert qualify(plan, rows[:-1]) == ("calibration_roster_mismatch",)
+
+
+@pytest.mark.parametrize(
+    ("duplex", "expected"),
+    [
+        ((F("7.03"), F("7.05")), "within_margin"),
+        ((F("7.05"), F("7.06")), "inconclusive"),
+        ((F("7.06"), F("7.10")), "outside_margin"),
+        ((F("6.86"), F("6.94")), "outside_margin"),
+        ((F("6.8"), F("7.2")), "inconclusive"),
+    ],
+)
+def test_bound_must_be_entirely_inside_to_call_tolerance_met(duplex, expected):
+    plan, rows = roster()
+    decision = assess(plan, (*rows[:-1], replace(rows[-1], power_w=duplex)))
+    assert decision.status == expected
+    assert decision.residual_w == (duplex[0] - 7, duplex[1] - 7)
+
+
+def test_assess_withholds_residual_on_missing_state():
+    plan, rows = roster()
+    decision = assess(plan, rows[:3])
+    assert decision.status == "unqualified"
+    assert decision.residual_w is None

@@ -126,3 +126,31 @@ def qualify(plan: CalibrationPlan, samples: tuple[Sample, ...]) -> tuple[str, ..
         if row.role in {"idle", "ab", "ba", "duplex"} and row.rates_bps != plan.rates(row.role):
             reasons.append(f"{row.role}:directional_service_mismatch")
     return tuple(reasons)
+
+
+def residual_status(residual: Bounds, margin_w: Fraction) -> str:
+    """A box inside the declared tolerance is stronger evidence than overlap."""
+    lo, hi = residual
+    if not all(isinstance(x, Fraction) for x in (*residual, margin_w)) or lo > hi or margin_w < 0:
+        raise ValueError("residual and margin must be ordered rational watts")
+    if lo > margin_w or hi < -margin_w:
+        return "outside_margin"
+    if -margin_w <= lo <= hi <= margin_w:
+        return "within_margin"
+    return "inconclusive"
+
+
+@dataclass(frozen=True)
+class Decision:
+    status: str
+    reasons: tuple[str, ...]
+    residual_w: Bounds | None = None
+
+
+def assess(plan: CalibrationPlan, samples: tuple[Sample, ...]) -> Decision:
+    reasons = qualify(plan, samples)
+    if reasons:
+        return Decision("unqualified", reasons)
+    rows = {row.role: row for row in samples}
+    residual = interaction_w(*(rows[role].power_w for role in ("idle", "ab", "ba", "duplex")))
+    return Decision(residual_status(residual, plan.margin_w), (), residual)
