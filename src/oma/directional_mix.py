@@ -104,3 +104,23 @@ def compare(
         _scale(delta, 1 / workload.useful_rate_bps),
         _ranking(delta),
     )
+
+
+def feasible_ab_share(total_load: Fraction) -> Bounds:
+    """A→B utilization range at fixed sum of directional utilizations."""
+    if not isinstance(total_load, Fraction) or not 0 <= total_load <= 2:
+        raise ValueError("total utilization must be an exact fraction in [0, 2]")
+    return max(Fraction(0), total_load - 1), min(Fraction(1), total_load)
+
+
+def fixed_total_envelope(total_load: Fraction, copper: Medium, optical: Medium) -> Bounds:
+    """Attainable extrema over all splits and independent coefficient bounds."""
+    a_min, a_max = feasible_ab_share(total_load)
+    left, right = (
+        _difference(
+            copper.power(Workload(a, total_load - a, 1)),
+            optical.power(Workload(a, total_load - a, 1)),
+        )
+        for a in (a_min, a_max)
+    )
+    return min(left[0], right[0]), max(left[1], right[1])
