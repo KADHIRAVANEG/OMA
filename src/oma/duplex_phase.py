@@ -1,0 +1,29 @@
+"""Exact synthetic joint traffic peaks under one shared integer clock offset."""
+
+from dataclasses import dataclass
+
+from oma.sender_burst import max_weighted_overlap
+
+
+@dataclass(frozen=True)
+class Event:
+    key: str
+    time_us: int
+    useful_bytes: int
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.key, str) or not self.key.strip():
+            raise ValueError("event key must be declared")
+        if type(self.time_us) is not int or type(self.useful_bytes) is not int:
+            raise ValueError("event requires integer time and bytes")
+        if self.useful_bytes <= 0:
+            raise ValueError("event useful bytes must be positive")
+
+
+def peak_at_offset(a: tuple[Event, ...], b: tuple[Event, ...], width_us: int, shift: int) -> int:
+    """Weighted peak; simultaneous opposite-direction events are distinct."""
+    if type(width_us) is not int or width_us <= 0 or type(shift) is not int:
+        raise ValueError("positive width and integer offset required")
+    times = [(e.time_us, e.useful_bytes) for e in a]
+    times.extend((e.time_us + shift, e.useful_bytes) for e in b)
+    return max_weighted_overlap((time - width_us + 1, time, size) for time, size in times)
