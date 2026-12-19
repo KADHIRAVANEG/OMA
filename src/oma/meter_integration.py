@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
+from oma.meter_counter import CounterReading, counter_energy
 from oma.meter_coverage import MeterInterval
 
 type Bounds = tuple[Fraction, Fraction]
@@ -94,3 +95,28 @@ class RangeEvidence:
         if self.substitution_state == "unknown":
             reasons.append("internal_substitution_not_bounded")
         return tuple(reasons)
+
+
+def bound_reported(
+    accepted: MeterInterval,
+    start: CounterReading,
+    stop: CounterReading,
+    range_evidence: RangeEvidence,
+    *,
+    continuous: bool,
+) -> tuple[Bounds | None, tuple[str, ...]]:
+    """Bind range evidence to the same integration channel, epoch and accepted window."""
+    reasons = list(range_evidence.exclusions())
+    if range_evidence.window != accepted or (range_evidence.channel, range_evidence.epoch) != (
+        start.channel,
+        start.epoch,
+    ):
+        reasons.append("range_evidence_window_or_channel_mismatch")
+    try:
+        raw = counter_energy(accepted, start, stop, continuous=continuous)
+    except ValueError:
+        reasons.append("counter_endpoints_not_qualified")
+        return None, tuple(reasons)
+    if reasons:
+        return None, tuple(reasons)
+    return (Fraction(raw.lo), Fraction(raw.hi)), ()

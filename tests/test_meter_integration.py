@@ -1,8 +1,10 @@
 from dataclasses import replace
 from fractions import Fraction as F
 
+from oma.meter_counter import CounterReading
 from oma.meter_coverage import MeterInterval
-from oma.meter_integration import RangeEvidence, Substitution, correction_set
+from oma.meter_integration import RangeEvidence, Substitution, bound_reported, correction_set
+from oma.paired_link import IntegerBounds
 
 
 def test_substitution_replaces_and_does_not_double_count_inserted_energy():
@@ -49,4 +51,24 @@ def test_fixed_ranges_do_not_absolve_clipping_or_floor_risks():
         "clipping_not_excluded",
         "current_floor_not_excluded",
         "internal_substitution_not_bounded",
+    )
+
+
+def endpoints(total=4_800_000_000):
+    return (
+        CounterReading(0, "E1", "epoch-a", IntegerBounds(0, 0)),
+        CounterReading(600_000_000, "E1", "epoch-a", IntegerBounds(total, total)),
+    )
+
+
+def test_monotonic_counter_does_not_validate_wrong_epoch_range_witness():
+    e = evidence()
+    assert bound_reported(e.window, *endpoints(), e, continuous=True)[0] == (
+        F(4_800_000_000),
+        F(4_800_000_000),
+    )
+    wrong = replace(e, epoch="different-epoch")
+    assert bound_reported(e.window, *endpoints(), wrong, continuous=True) == (
+        None,
+        ("range_evidence_window_or_channel_mismatch",),
     )
