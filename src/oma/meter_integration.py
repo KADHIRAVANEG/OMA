@@ -59,3 +59,38 @@ def correction_set(
         sum((lo for lo, _ in pairs), Fraction(0)),
         sum((hi for _, hi in pairs), Fraction(0)),
     ), ()
+
+
+@dataclass(frozen=True)
+class RangeEvidence:
+    channel: str
+    epoch: str
+    scope: str
+    source: str
+    window: MeterInterval
+    substitution_state: str
+    full_range_record: bool | None
+    clipping_excluded: bool | None
+    floor_excluded: bool | None
+
+    def __post_init__(self) -> None:
+        fields = self.channel, self.epoch, self.scope, self.source
+        if any(not isinstance(x, str) or not x.strip() for x in fields):
+            raise ValueError("integration scope, channel, epoch and provenance are required")
+        if self.substitution_state not in {"none", "bounded", "unknown"}:
+            raise ValueError("substitution state must be none, bounded or unknown")
+        flags = self.full_range_record, self.clipping_excluded, self.floor_excluded
+        if any(type(v) is not bool and v is not None for v in flags):
+            raise ValueError("evidence flags must be boolean or unknown")
+
+    def exclusions(self) -> tuple[str, ...]:
+        reasons = []
+        if self.full_range_record is not True:
+            reasons.append("range_record_incomplete_or_unknown")
+        if self.clipping_excluded is not True:
+            reasons.append("clipping_not_excluded")
+        if self.floor_excluded is not True:
+            reasons.append("current_floor_not_excluded")
+        if self.substitution_state == "unknown":
+            reasons.append("internal_substitution_not_bounded")
+        return tuple(reasons)
