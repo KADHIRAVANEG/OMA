@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from oma.duplex_phase import Alignment
+
 
 @dataclass(frozen=True)
 class Stamp:
@@ -140,3 +142,13 @@ def qualify(plan: EpochPlan, exchanges: tuple[Exchange, ...]) -> BoundResult:
     if not (prior and later):
         reasons.append("no_close_verified_bracket")
     return BoundResult(None, tuple(reasons)) if reasons else proof
+
+
+def phase_alignment(plan: EpochPlan, exchanges: tuple[Exchange, ...]) -> Alignment | None:
+    """Pass only a qualified epoch and fixed offset through to the phase diagnostic."""
+    result = qualify(plan, exchanges)
+    if result.interval_us is None:
+        return None
+    lo, hi = result.interval_us
+    witness = "causal-markers:" + ",".join(sorted(row.key for row in exchanges))
+    return Alignment(plan.start_a_us, plan.stop_a_us, lo, hi, witness)

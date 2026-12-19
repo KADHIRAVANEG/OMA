@@ -3,6 +3,7 @@ from itertools import product
 
 import pytest
 
+from oma.duplex_phase import Event, Trace, assess
 from oma.marker_clock import (
     ClockIdentity,
     EpochPlan,
@@ -10,6 +11,7 @@ from oma.marker_clock import (
     Stamp,
     intersect,
     offset_bounds,
+    phase_alignment,
     qualify,
 )
 
@@ -90,3 +92,16 @@ def test_bracketing_is_required_but_does_not_prove_fixed_translation():
         "no_close_verified_bracket",
     )
     assert qualify(replace(plan, stop_a_us=2001), (p, q)).interval_us is None
+
+
+def test_causal_marker_bounds_change_strict_edge_decision():
+    p = exchange("p", (1000, 1008, 1012, 1019))
+    q = exchange("q", (2000, 2011, 2020, 2023))
+    plan = EpochPlan(p.clock_a, p.clock_b, 1100, 1900, 100, True)
+    alignment = phase_alignment(plan, (p, q))
+    assert alignment is not None
+    left = Trace("L", "t", "ab", "synthetic", "udp", 1000, 2000, True, (Event("1", 1500, 256),))
+    right = Trace("R", "t", "ba", "synthetic", "udp", 1000, 2000, True, (Event("1", 1597, 256),))
+    assert assess(left, right, alignment, 100, 256).status == "inconclusive"
+    fake = replace(alignment, offset_lo_us=-2, offset_hi_us=2)
+    assert assess(left, right, fake, 100, 256).status == "above_cap"
