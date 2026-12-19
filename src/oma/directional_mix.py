@@ -1,0 +1,35 @@
+"""Exact sensitivity to traffic direction in a provisioned bidirectional pair."""
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+type Bounds = tuple[Fraction, Fraction]
+
+
+def _add(*terms: Bounds) -> Bounds:
+    return sum((x[0] for x in terms), Fraction(0)), sum((x[1] for x in terms), Fraction(0))
+
+
+def _scale(term: Bounds, factor: Fraction) -> Bounds:
+    return term[0] * factor, term[1] * factor
+
+
+@dataclass(frozen=True)
+class Workload:
+    """Equal per-direction useful ceilings; offered fractions of those ceilings."""
+
+    ab: Fraction
+    ba: Fraction
+    useful_ceiling_per_direction_bps: int
+
+    def __post_init__(self) -> None:
+        if type(self.useful_ceiling_per_direction_bps) is not int:
+            raise ValueError("useful ceiling must be an integer bit rate")
+        if self.useful_ceiling_per_direction_bps <= 0:
+            raise ValueError("useful ceiling must be positive")
+        if not all(isinstance(v, Fraction) and 0 <= v <= 1 for v in (self.ab, self.ba)):
+            raise ValueError("directional loads must be exact fractions in [0, 1]")
+
+    @property
+    def useful_rate_bps(self) -> Fraction:
+        return self.useful_ceiling_per_direction_bps * (self.ab + self.ba)
