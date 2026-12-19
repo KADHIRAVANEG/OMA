@@ -1,4 +1,5 @@
 from fractions import Fraction
+from itertools import product
 
 import pytest
 
@@ -78,3 +79,17 @@ def test_window_mean_is_exact_and_uses_the_full_accepted_window():
     result = coverage(Span(0, 3), "run", (row,))
     assert full_window_mean_uw(result) is None
     assert full_window_mean_uw(result, Bounds(1, 3)) == (Fraction(3), Fraction(13, 3))
+
+
+def test_integer_oracle_exhausts_signed_profiles_and_all_overlap_lengths():
+    # Enumerate tiny piecewise-constant waveforms, not the analytical formula.
+    for count in range(1, 6):
+        profiles = list(product((-2, -1, 0, 1, 2), repeat=count))
+        for kept in range(count + 1):
+            samples = [(sum(profile), sum(profile[:kept])) for profile in profiles]
+            for total_low in range(-2 * count, 2 * count + 1):
+                for total_high in range(total_low, min(total_low + 2, 2 * count) + 1):
+                    values = [inner for total, inner in samples if total_low <= total <= total_high]
+                    assert allocate_energy(
+                        Bounds(total_low, total_high), count, kept, Bounds(-2, 2)
+                    ) == Bounds(min(values), max(values))
