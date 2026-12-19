@@ -2,7 +2,15 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_eee import PortState, Run, Segment, operational_pair, screen, validate_roster
+from oma.pilot_eee import (
+    PortState,
+    Run,
+    Segment,
+    compare,
+    operational_pair,
+    screen,
+    validate_roster,
+)
 
 
 def test_configured_and_operating_are_independent_observations():
@@ -69,3 +77,13 @@ def test_not_applicable_requires_an_explicit_documented_scope():
     assert screen(r, 1).reasons == ("trunk:applicability_not_established",)
     declared = replace(r.segments[0], applicability_source="synthetic-specific-device-record")
     assert screen(replace(r, segments=(declared,)), 1).states == (("trunk", "not_applicable"),)
+
+
+def test_same_admin_does_not_prove_matched_operating_profile():
+    a, b = run(), run("r2", "on")
+    mismatch = compare(a, b, max_bracket_us=1)
+    assert mismatch.status == "implementation_bundle_only"
+    assert mismatch.mismatched_roles == ("trunk",)
+    assert compare(a, run("r2"), max_bracket_us=1).status == "same_observed_operational_profile"
+    assert compare(a, a, max_bracket_us=1).reasons == ("capture_reused",)
+    assert compare(a, run("r2", "unknown"), max_bracket_us=1).status == "insufficient_evidence"

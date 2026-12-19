@@ -143,3 +143,31 @@ def screen(run: Run, max_bracket_us: int) -> RunScreen:
             continue
         states.append((s.role, status))
     return RunScreen(tuple(states), tuple(reasons))
+
+
+@dataclass(frozen=True)
+class PairScreen:
+    status: str
+    left: RunScreen
+    right: RunScreen
+    mismatched_roles: tuple[str, ...] = ()
+    reasons: tuple[str, ...] = ()
+
+
+def compare(left: Run, right: Run, *, max_bracket_us: int) -> PairScreen:
+    """Compare effective EEE by role; a mismatch leaves only a bundle comparison."""
+    a, b = screen(left, max_bracket_us), screen(right, max_bracket_us)
+    reasons = []
+    if left.capture == right.capture:
+        reasons.append("capture_reused")
+    if left.meter_scope != right.meter_scope:
+        reasons.append("meter_scope_mismatch")
+    if {s.role for s in left.segments} != {s.role for s in right.segments}:
+        reasons.append("port_roles_mismatch")
+    if reasons or a.reasons or b.reasons:
+        return PairScreen("insufficient_evidence", a, b, reasons=tuple(reasons))
+    resolved = dict(b.states)
+    changes = tuple(role for role, status in a.states if resolved[role] != status)
+    if changes:
+        return PairScreen("implementation_bundle_only", a, b, changes)
+    return PairScreen("same_observed_operational_profile", a, b)
