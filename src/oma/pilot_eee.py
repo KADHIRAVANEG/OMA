@@ -110,3 +110,30 @@ class Run:
             if names != required or len(rows) != len(names):
                 reasons.append(f"{label}:port_roster_mismatch")
         return tuple(reasons)
+
+
+@dataclass(frozen=True)
+class RunScreen:
+    states: tuple[tuple[str, str], ...] = ()
+    reasons: tuple[str, ...] = ()
+
+
+def screen(run: Run, max_bracket_us: int) -> RunScreen:
+    """Certify only the recorded link profile, not link activity."""
+    reasons = list(run.exclusions(max_bracket_us))
+    if reasons:
+        return RunScreen(reasons=tuple(reasons))
+    before = {row.endpoint: row for row in run.before}
+    after = {row.endpoint: row for row in run.after}
+    states = []
+    for s in sorted(run.segments, key=lambda row: row.role):
+        a, b = before[s.endpoint_a], before[s.endpoint_b]
+        if a.state != after[a.endpoint].state or b.state != after[b.endpoint].state:
+            reasons.append(f"{s.role}:state_changed_between_snapshots")
+            continue
+        status = operational_pair(a, b)
+        if status in {"unknown", "conflicting"}:
+            reasons.append(f"{s.role}:{status}")
+            continue
+        states.append((s.role, status))
+    return RunScreen(tuple(states), tuple(reasons))

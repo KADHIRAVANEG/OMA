@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_eee import PortState, Run, Segment, operational_pair, validate_roster
+from oma.pilot_eee import PortState, Run, Segment, operational_pair, screen, validate_roster
 
 
 def test_configured_and_operating_are_independent_observations():
@@ -52,3 +52,11 @@ def test_run_binds_both_snapshots_to_the_required_roster_and_meter_window():
         "after:port_roster_mismatch",
     )
     assert good.exclusions(0) == ("snapshots_do_not_tightly_bracket_window",)
+
+
+def test_readings_that_change_within_bracket_are_not_a_fixed_profile():
+    before = run()
+    changed = replace(before.after[0], administrative="off")
+    result = screen(replace(before, after=(changed, before.after[1])), 1)
+    assert result.reasons == ("trunk:state_changed_between_snapshots",)
+    assert not result.states
