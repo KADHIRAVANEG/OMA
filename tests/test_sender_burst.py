@@ -1,6 +1,15 @@
+from dataclasses import replace
 from itertools import product
 
-from oma.sender_burst import Cap, Capture, Departure, assess, max_weighted_overlap, peak_bytes
+from oma.sender_burst import (
+    Cap,
+    Capture,
+    Departure,
+    assess,
+    assess_pair,
+    max_weighted_overlap,
+    peak_bytes,
+)
 
 
 def test_weighted_overlap_at_shared_boundaries():
@@ -71,3 +80,23 @@ def test_cap_decision_uses_both_inclusive_uncertainty_bounds():
     assert assess(c, Cap(1000, 30)).status == "inconclusive"
     assert assess(c, Cap(1000, 40)).status == "within_cap"
     assert assess(c, Cap(2001, 1000)).peak is None
+
+
+def test_same_mean_does_not_clear_a_cap_or_substitute_for_scope():
+    a = Capture(
+        "a",
+        "synthetic",
+        "ab",
+        "udp",
+        0,
+        1000,
+        True,
+        (Departure("1", 100, 100, 20), Departure("2", 600, 600, 20)),
+    )
+    b = replace(
+        a, capture_id="b", events=(Departure("1", 100, 100, 20), Departure("2", 200, 200, 20))
+    )
+    assert assess_pair(a, b, Cap(500, 20)).status == "cap_violated"
+    assert assess_pair(a, b, Cap(500, 40)).status == "both_within_cap"
+    assert assess_pair(a, replace(b, boundary="tx-sched"), Cap(500, 20)).status == "unqualified"
+    assert assess_pair(a, a, Cap(500, 20)).reasons == ("capture_reused",)

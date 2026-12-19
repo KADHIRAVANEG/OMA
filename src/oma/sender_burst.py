@@ -156,3 +156,28 @@ def assess(capture: Capture, cap: Cap) -> Result:
     if peak[0] > cap.useful_bytes:
         return Result("above_cap", peak)
     return Result("inconclusive", peak)
+
+
+def assess_pair(left: Capture, right: Capture, cap: Cap) -> Result:
+    """Screen a common offered-load cap, not equality of delivered traffic shapes."""
+    reasons = []
+    if left.capture_id == right.capture_id:
+        reasons.append("capture_reused")
+    if (left.boundary, left.direction, left.profile) != (
+        right.boundary,
+        right.direction,
+        right.profile,
+    ):
+        reasons.append("direction_boundary_or_profile_mismatch")
+    if left.duration_us != right.duration_us or left.total_bytes != right.total_bytes:
+        reasons.append("duration_or_offered_bytes_mismatch")
+    results = assess(left, cap), assess(right, cap)
+    for label, result in zip(("left", "right"), results, strict=True):
+        reasons.extend(f"{label}:{reason}" for reason in result.reasons)
+    if reasons:
+        return Result("unqualified", reasons=tuple(reasons))
+    if any(r.status == "above_cap" for r in results):
+        return Result("cap_violated")
+    if all(r.status == "within_cap" for r in results):
+        return Result("both_within_cap")
+    return Result("inconclusive")
