@@ -40,3 +40,6 @@ Widening with the illustrative envelope gives 4784–4816 J and
 4772.04–4804.04 J, respectively. They overlap, so equal delivered bits do not
 support a ranking. Without the optional cap the CLI reports unknown total
 energy. These are synthetic software fixtures, not hardware measurements.
+
+Even a meter-owned counter needs a separately qualified
+[integration provenance record](pilot-meter-integration-provenance.md).
