@@ -1,6 +1,14 @@
 import pytest
 
-from oma.meter_aperture import Aperture, Bounds, Span, allocate_energy, coverage, intersection
+from oma.meter_aperture import (
+    Aperture,
+    Bounds,
+    Span,
+    allocate_energy,
+    coverage,
+    full_window_energy,
+    intersection,
+)
 
 
 def test_half_open_geometry_retains_signed_clock_coordinates():
@@ -49,3 +57,14 @@ def test_coverage_rejects_duplicate_overlap_and_foreign_scope():
         coverage(Span(0, 6), "run", (row, overlap))
     with pytest.raises(ValueError, match="scope"):
         coverage(Span(0, 6), "other", (row,))
+
+
+def test_unknown_gaps_withhold_total_and_signed_gap_envelope_is_separate():
+    row = Aperture("a", "run", Span(1, 3), Bounds(8, 10), Bounds(0, 10))
+    result = coverage(Span(0, 4), "run", (row,))
+    assert full_window_energy(result) is None
+    assert full_window_energy(result, Bounds(-2, 11)) == Bounds(4, 32)
+    assert full_window_energy(coverage(row.span, "run", (row,))) == Bounds(8, 10)
+    empty = coverage(Span(0, 4), "run", ())
+    assert full_window_energy(empty) is None
+    assert full_window_energy(empty, Bounds(0, 3)) == Bounds(0, 12)

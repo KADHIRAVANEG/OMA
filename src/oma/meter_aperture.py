@@ -103,3 +103,16 @@ def coverage(accepted: Span, scope: str, rows: tuple[Aperture, ...]) -> Coverage
     if cursor < accepted.end_us:
         gaps.append(Span(cursor, accepted.end_us))
     return Coverage(accepted, Bounds(lower, upper), tuple(gaps))
+
+
+def full_window_energy(result: Coverage, uncovered_power_uw: Bounds | None = None) -> Bounds | None:
+    """No full-window estimate without a separately supported gap envelope."""
+    gap_us = sum(span.duration_us for span in result.uncovered)
+    if not gap_us:
+        return result.observed_pj
+    if uncovered_power_uw is None:
+        return None
+    return Bounds(
+        result.observed_pj.lower + gap_us * uncovered_power_uw.lower,
+        result.observed_pj.upper + gap_us * uncovered_power_uw.upper,
+    )
