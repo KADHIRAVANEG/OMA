@@ -36,3 +36,26 @@ class Substitution:
             (self.actual_w[0] - self.inserted_w[1]) * scale,
             (self.actual_w[1] - self.inserted_w[0]) * scale,
         )
+
+
+def correction_set(
+    accepted: MeterInterval, rows: tuple[Substitution, ...]
+) -> tuple[Bounds | None, tuple[str, ...]]:
+    """Sum distinct, fully contained replacement intervals only."""
+    reasons = []
+    if len({row.event for row in rows}) != len(rows):
+        reasons.append("duplicate_substitution_identity")
+    if any(
+        e.window.start_us < accepted.start_us or e.window.end_us > accepted.end_us for e in rows
+    ):
+        reasons.append("substitution_crosses_accepted_window")
+    windows = sorted((e.window for e in rows), key=lambda w: w.start_us)
+    if any(a.end_us > b.start_us for a, b in zip(windows, windows[1:], strict=False)):
+        reasons.append("overlapping_substitutions")
+    if reasons:
+        return None, tuple(reasons)
+    pairs = [row.correction_uj for row in rows]
+    return (
+        sum((lo for lo, _ in pairs), Fraction(0)),
+        sum((hi for _, hi in pairs), Fraction(0)),
+    ), ()
