@@ -38,3 +38,27 @@ def allocate_energy(total_pj: Bounds, full_us: int, kept_us: int, power_uw: Boun
     if lower > upper:
         raise ValueError("aperture energy conflicts with the power envelope")
     return Bounds(lower, upper)
+
+
+@dataclass(frozen=True)
+class Aperture:
+    """One identified full measurement aperture, not a host poll interval."""
+
+    token: str
+    scope: str
+    span: Span
+    energy_pj: Bounds
+    power_uw: Bounds
+
+    def __post_init__(self) -> None:
+        if not self.token.strip() or not self.scope.strip():
+            raise ValueError("aperture identity and evidence scope are required")
+        allocate_energy(self.energy_pj, self.span.duration_us, self.span.duration_us, self.power_uw)
+
+    def within(self, accepted: Span) -> tuple[Span, Bounds] | None:
+        kept = intersection(self.span, accepted)
+        if kept is None:
+            return None
+        return kept, allocate_energy(
+            self.energy_pj, self.span.duration_us, kept.duration_us, self.power_uw
+        )

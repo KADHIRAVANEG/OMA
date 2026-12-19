@@ -1,6 +1,6 @@
 import pytest
 
-from oma.meter_aperture import Bounds, Span, allocate_energy, intersection
+from oma.meter_aperture import Aperture, Bounds, Span, allocate_energy, intersection
 
 
 def test_half_open_geometry_retains_signed_clock_coordinates():
@@ -21,3 +21,12 @@ def test_signed_envelope_and_infeasible_observation():
         allocate_energy(Bounds(101, 101), 10, 4, Bounds(0, 10))
     with pytest.raises(ValueError, match="durations"):
         allocate_energy(Bounds(0, 0), 10, 11, Bounds(0, 10))
+
+
+def test_aperture_witness_does_not_extend_to_polling_tails():
+    row = Aperture("row-1", "meter/ch1/run1/clock1", Span(20, 100), Bounds(480, 480), Bounds(0, 10))
+    assert row.within(Span(0, 120)) == (Span(20, 100), Bounds(480, 480))
+    assert row.within(Span(40, 110)) == (Span(40, 100), Bounds(280, 480))
+    assert row.within(Span(100, 120)) is None
+    with pytest.raises(ValueError, match="required"):
+        Aperture(" ", row.scope, row.span, row.energy_pj, row.power_uw)
