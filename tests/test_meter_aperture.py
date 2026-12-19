@@ -1,6 +1,6 @@
 import pytest
 
-from oma.meter_aperture import Span, intersection
+from oma.meter_aperture import Bounds, Span, allocate_energy, intersection
 
 
 def test_half_open_geometry_retains_signed_clock_coordinates():
@@ -11,3 +11,13 @@ def test_half_open_geometry_retains_signed_clock_coordinates():
         Span(5, 5)
     with pytest.raises(ValueError, match="timestamps must be integer"):
         Span(False, 1)
+
+
+def test_signed_envelope_and_infeasible_observation():
+    assert allocate_energy(Bounds(60, 60), 10, 4, Bounds(0, 10)) == Bounds(0, 40)
+    assert allocate_energy(Bounds(60, 60), 10, 8, Bounds(0, 10)) == Bounds(40, 60)
+    assert allocate_energy(Bounds(-10, -10), 10, 5, Bounds(-3, 2)) == Bounds(-15, 5)
+    with pytest.raises(ValueError, match="conflicts"):
+        allocate_energy(Bounds(101, 101), 10, 4, Bounds(0, 10))
+    with pytest.raises(ValueError, match="durations"):
+        allocate_energy(Bounds(0, 0), 10, 11, Bounds(0, 10))
