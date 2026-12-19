@@ -134,3 +134,40 @@ class Alignment:
         ):
             reasons.append("offset_can_change_analyzed_event_membership")
         return tuple(reasons)
+
+
+@dataclass(frozen=True)
+class Report:
+    status: str
+    reasons: tuple[str, ...]
+    marginal_peaks: tuple[int, int] | None = None
+    joint_peak_bounds: tuple[int, int] | None = None
+
+
+def assess(a: Trace, b: Trace, alignment: Alignment, width_us: int, cap_bytes: int) -> Report:
+    if type(width_us) is not int or type(cap_bytes) is not int or width_us <= 0 or cap_bytes < 0:
+        raise ValueError("positive integer window width and nonnegative integer cap required")
+    reasons = list(alignment.exclusions(a, b))
+    reasons.extend(
+        f"{label}:{why}" for label, trace in (("a", a), ("b", b)) for why in trace.exclusions()
+    )
+    if (
+        a.key == b.key
+        or a.run != b.run
+        or (a.direction, b.direction) != ("ab", "ba")
+        or a.boundary != b.boundary
+        or a.boundary
+        not in {"synthetic", "application-send", "tx-sched", "tx-software", "tx-hardware"}
+        or a.profile != b.profile
+    ):
+        reasons.append("direction_run_boundary_or_profile_mismatch")
+    if width_us > alignment.stop_us - alignment.start_us:
+        reasons.append("window_exceeds_common_coverage")
+    if reasons:
+        return Report("unqualified", tuple(reasons))
+    marginal = peak_at_offset(a.events, (), width_us, 0), peak_at_offset(b.events, (), width_us, 0)
+    lo, hi = peak_bounds(
+        a.events, b.events, width_us, alignment.offset_lo_us, alignment.offset_hi_us
+    )
+    status = "within_cap" if hi <= cap_bytes else "above_cap" if lo > cap_bytes else "inconclusive"
+    return Report(status, (), marginal, (lo, hi))

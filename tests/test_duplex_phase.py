@@ -1,6 +1,15 @@
+from dataclasses import replace
 from itertools import product
 
-from oma.duplex_phase import Alignment, Event, Trace, offset_candidates, peak_at_offset, peak_bounds
+from oma.duplex_phase import (
+    Alignment,
+    Event,
+    Trace,
+    assess,
+    offset_candidates,
+    peak_at_offset,
+    peak_bounds,
+)
 
 
 def test_opposite_direction_events_can_coincide():
@@ -80,3 +89,17 @@ def test_offset_must_preserve_both_coverage_and_event_membership():
     assert "coverage_incomplete_for_some_offsets" in Alignment(
         0, 2000, -101, 101, "synthetic"
     ).exclusions(a, b)
+
+
+def test_qualification_distinguishes_ambiguous_phase_from_a_cap_pass():
+    a, b = trace("a", "ab", [100, 110]), trace("b", "ba", [100, 110])
+    result = assess(a, b, Alignment(0, 2000, -90, 90, "synthetic"), 100, 768)
+    assert result.status == "inconclusive"
+    assert result.marginal_peaks == (512, 512)
+    assert result.joint_peak_bounds == (768, 1024)
+    assert (
+        assess(
+            a, replace(b, run="other"), Alignment(0, 2000, 0, 0, "same"), 100, 768
+        ).joint_peak_bounds
+        is None
+    )
