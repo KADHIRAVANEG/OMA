@@ -32,3 +32,37 @@ def offset_bounds(a: Stamp, b: Stamp, c: Stamp, d: Stamp) -> tuple[int, int] | N
     lo = a.lo - min(b.hi, c.hi)
     hi = d.hi - max(c.lo, b.lo)
     return (lo, hi) if lo <= hi else None
+
+
+@dataclass(frozen=True)
+class ClockIdentity:
+    origin: str
+    epoch: str
+    source: str
+
+    def __post_init__(self) -> None:
+        if any(
+            not isinstance(x, str) or not x.strip() for x in (self.origin, self.epoch, self.source)
+        ):
+            raise ValueError("clock origin, epoch and timestamp source are required")
+
+
+@dataclass(frozen=True)
+class Exchange:
+    key: str
+    clock_a: ClockIdentity
+    clock_b: ClockIdentity
+    ordered_boundary_verified: bool | None
+    a: Stamp
+    b: Stamp
+    c: Stamp
+    d: Stamp
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.key, str) or not self.key.strip():
+            raise ValueError("exchange must have a unique marker key")
+        if (
+            type(self.ordered_boundary_verified) is not bool
+            and self.ordered_boundary_verified is not None
+        ):
+            raise ValueError("causal boundary evidence must be boolean or unknown")

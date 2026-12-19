@@ -2,7 +2,7 @@ from itertools import product
 
 import pytest
 
-from oma.marker_clock import Stamp, offset_bounds
+from oma.marker_clock import ClockIdentity, Exchange, Stamp, offset_bounds
 
 
 def test_stamp_bounds_can_cross_clock_origin():
@@ -32,3 +32,19 @@ def test_bound_matches_feasible_integer_timestamp_assignments():
                     observed.add(shift)
         got = offset_bounds(a, b, c, d)
         assert observed == (set(range(got[0], got[1] + 1)) if got is not None else set())
+
+
+def exchange(key, stamps):
+    return Exchange(
+        key,
+        ClockIdentity("A", "epoch", "tx/rx-normalized"),
+        ClockIdentity("B", "epoch", "tx/rx-normalized"),
+        True,
+        *map(Stamp, stamps),
+    )
+
+
+def test_marker_clock_metadata_and_verification_are_explicit():
+    with pytest.raises(ValueError, match="origin"):
+        ClockIdentity("A", "", "rx")
+    assert exchange("m", (1, 2, 2, 3)).ordered_boundary_verified is True
