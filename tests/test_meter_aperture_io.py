@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 
@@ -24,3 +25,21 @@ def test_cli_rejects_duplicate_fields(tmp_path):
     assert result.returncode == 2
     assert "duplicate JSON key: scope" in result.stderr
     assert not result.stdout
+
+
+def test_fixture_shows_apparent_6000_mw_can_straddle_6200_mw():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "oma.meter_aperture_io",
+            "docs/research/fixtures/meter-aperture-synthetic.json",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    payload = json.loads(result.stdout)
+    assert payload["uncovered_us"] == [[1000, 20000], [100000, 101000]]
+    assert payload["full_window_pj"] == [480000000000, 680000000000]
+    assert payload["full_window_mean_uw"] == [[4800000, 1], [6800000, 1]]
