@@ -39,3 +39,29 @@ def operational_pair(a: PortState, b: PortState) -> str:
     if a.operational == "on" and {"off", "not_applicable"} & {a.administrative, b.administrative}:
         return "conflicting"
     return a.operational
+
+
+@dataclass(frozen=True)
+class Segment:
+    role: str
+    endpoint_a: str
+    endpoint_b: str
+    applicability_source: str | None = None
+
+    def __post_init__(self) -> None:
+        labels = (self.role, self.endpoint_a, self.endpoint_b)
+        if any(not isinstance(v, str) or not v.strip() for v in labels):
+            raise ValueError("segment role and endpoints must be declared")
+        if self.endpoint_a == self.endpoint_b:
+            raise ValueError("segment endpoints must differ")
+        if self.applicability_source is not None and (
+            not isinstance(self.applicability_source, str) or not self.applicability_source.strip()
+        ):
+            raise ValueError("applicability evidence must name a source")
+
+
+def validate_roster(segments: tuple[Segment, ...]) -> None:
+    roles = {s.role for s in segments}
+    ports = [p for s in segments for p in (s.endpoint_a, s.endpoint_b)]
+    if not segments or len(roles) != len(segments) or len(set(ports)) != len(ports):
+        raise ValueError("roster requires unique roles and endpoint assignments")
