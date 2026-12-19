@@ -1,3 +1,5 @@
+from itertools import product
+
 from oma.sender_burst import Departure, max_weighted_overlap, peak_bytes
 
 
@@ -29,3 +31,23 @@ def test_endpoint_uncertainty_can_change_peak_without_changing_total():
         stop_us=2000,
         width_us=1000,
     ) == (30, 40)
+
+
+def test_sweep_matches_direct_membership_and_bounds_all_realizations():
+    intervals = [(lo, hi) for lo in range(5) for hi in range(lo, 5)]
+    for a, b in product(intervals, repeat=2):
+        events = Departure("a", *a, 7), Departure("b", *b, 11)
+        for width in range(1, 6):
+            starts = range(6 - width)
+            expected = tuple(
+                max(sum(e.useful_bytes for e in events if member(e, s, s + width)) for s in starts)
+                for member in (
+                    lambda e, s, t: s <= e.earliest_us and e.latest_us < t,
+                    lambda e, s, t: s <= e.latest_us and e.earliest_us < t,
+                )
+            )
+            actual = peak_bytes(events, start_us=0, stop_us=5, width_us=width)
+            assert actual == expected
+            for x, y in product(range(a[0], a[1] + 1), range(b[0], b[1] + 1)):
+                realized = max(7 * (s <= x < s + width) + 11 * (s <= y < s + width) for s in starts)
+                assert actual[0] <= realized <= actual[1]
