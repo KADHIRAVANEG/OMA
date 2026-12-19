@@ -1,0 +1,76 @@
+{
+  "evidence": "synthetic",
+  "width_us": 100,
+  "cap_bytes": 768,
+  "alignment": {
+    "start_us": 0,
+    "stop_us": 2000,
+    "offset_lo_us": -2,
+    "offset_hi_us": 2,
+    "clock_evidence": "invented-fixed-relative-offset-bound"
+  },
+  "trace_a": {
+    "key": "forward",
+    "run": "same-invented-trial",
+    "direction": "ab",
+    "boundary": "synthetic",
+    "profile": "four-datagrams-per-direction",
+    "start_us": -100,
+    "stop_us": 2100,
+    "complete": true,
+    "events": [
+      {
+        "key": "0",
+        "time_us": 100,
+        "useful_bytes": 256
+      },
+      {
+        "key": "1",
+        "time_us": 110,
+        "useful_bytes": 256
+      },
+      {
+        "key": "2",
+        "time_us": 1100,
+        "useful_bytes": 256
+      },
+      {
+        "key": "3",
+        "time_us": 1110,
+        "useful_bytes": 256
+      }
+    ]
+  },
+  "trace_b": {
+    "key": "reverse",
+    "run": "same-invented-trial",
+    "direction": "ba",
+    "boundary": "synthetic",
+    "profile": "four-datagrams-per-direction",
+    "start_us": -100,
+    "stop_us": 2100,
+    "complete": true,
+    "events": [
+      {
+        "key": "0",
+        "time_us": 600,
+        "useful_bytes": 256
+      },
+      {
+        "key": "1",
+        "time_us": 610,
+        "useful_bytes": 256
+      },
+      {
+        "key": "2",
+        "time_us": 1600,
+        "useful_bytes": 256
+      },
+      {
+        "key": "3",
+        "time_us": 1610,
+        "useful_bytes": 256
+      }
+    ]
+  }
+}
