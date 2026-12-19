@@ -1,0 +1,232 @@
+{
+  "evidence": "synthetic",
+  "max_bracket_us": 500,
+  "left": {
+    "capture": "case-a",
+    "meter_scope": "invented:both-switches-ac",
+    "segments": [
+      {
+        "role": "left_edge",
+        "endpoint_a": "H1:e",
+        "endpoint_b": "S1:1"
+      },
+      {
+        "role": "uplink",
+        "endpoint_a": "S1:2",
+        "endpoint_b": "S2:2"
+      },
+      {
+        "role": "right_edge",
+        "endpoint_a": "S2:1",
+        "endpoint_b": "H2:e"
+      }
+    ],
+    "start_us": 1000,
+    "stop_us": 11000,
+    "before_us": 500,
+    "after_us": 11500,
+    "witness_complete": true,
+    "before": [
+      {
+        "endpoint": "H1:e",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "S1:1",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "S1:2",
+        "administrative": "on",
+        "operational": "on",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "S2:2",
+        "administrative": "on",
+        "operational": "on",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "S2:1",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "H2:e",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      }
+    ],
+    "after": [
+      {
+        "endpoint": "H1:e",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "S1:1",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "S1:2",
+        "administrative": "on",
+        "operational": "on",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "S2:2",
+        "administrative": "on",
+        "operational": "on",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "S2:1",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      },
+      {
+        "endpoint": "H2:e",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-a-snapshot"
+      }
+    ]
+  },
+  "right": {
+    "capture": "case-b",
+    "meter_scope": "invented:both-switches-ac",
+    "segments": [
+      {
+        "role": "left_edge",
+        "endpoint_a": "H1:e",
+        "endpoint_b": "S1:1"
+      },
+      {
+        "role": "uplink",
+        "endpoint_a": "S1:2",
+        "endpoint_b": "S2:2"
+      },
+      {
+        "role": "right_edge",
+        "endpoint_a": "S2:1",
+        "endpoint_b": "H2:e"
+      }
+    ],
+    "start_us": 21000,
+    "stop_us": 31000,
+    "before_us": 20500,
+    "after_us": 31500,
+    "witness_complete": true,
+    "before": [
+      {
+        "endpoint": "H1:e",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "S1:1",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "S1:2",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "S2:2",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "S2:1",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "H2:e",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      }
+    ],
+    "after": [
+      {
+        "endpoint": "H1:e",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "S1:1",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "S1:2",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "S2:2",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "S2:1",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      },
+      {
+        "endpoint": "H2:e",
+        "administrative": "on",
+        "operational": "off",
+        "link_up": true,
+        "source": "invented-case-b-snapshot"
+      }
+    ]
+  }
+}
