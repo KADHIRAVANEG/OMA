@@ -33,3 +33,24 @@ class Workload:
     @property
     def useful_rate_bps(self) -> Fraction:
         return self.useful_ceiling_per_direction_bps * (self.ab + self.ba)
+
+
+@dataclass(frozen=True)
+class Medium:
+    """Total fixed watts for the pair, plus each direction’s full-load increment."""
+
+    fixed_w: Bounds
+    ab_increment_w: Bounds
+    ba_increment_w: Bounds
+
+    def __post_init__(self) -> None:
+        for lo, hi in (self.fixed_w, self.ab_increment_w, self.ba_increment_w):
+            if not isinstance(lo, Fraction) or not isinstance(hi, Fraction) or not 0 <= lo <= hi:
+                raise ValueError("power intervals must be exact, nonnegative and ordered")
+
+    def power(self, workload: Workload) -> Bounds:
+        return _add(
+            self.fixed_w,
+            _scale(self.ab_increment_w, workload.ab),
+            _scale(self.ba_increment_w, workload.ba),
+        )
