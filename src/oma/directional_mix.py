@@ -124,3 +124,96 @@ def fixed_total_envelope(total_load: Fraction, copper: Medium, optical: Medium) 
         for a in (a_min, a_max)
     )
     return min(left[0], right[0]), max(left[1], right[1])
+
+
+def replay(raw: bytes) -> dict[str, object]:
+    """Replay declared assumptions; output all numbers as exact rational strings."""
+    import hashlib
+    import json
+
+    def mapping(value: object, keys: set[str]) -> dict[str, object]:
+        if not isinstance(value, dict) or set(value) != keys:
+            raise ValueError(f"expected fields: {', '.join(sorted(keys))}")
+        return dict(value)
+
+    def exact(value: object) -> Fraction:
+        if not isinstance(value, str):
+            raise ValueError("rational inputs must be strings")
+        return Fraction(value)
+
+    def interval(value: object) -> Bounds:
+        if not isinstance(value, list) or len(value) != 2:
+            raise ValueError("power uncertainty must be a two-element interval")
+        return exact(value[0]), exact(value[1])
+
+    def medium(value: object) -> Medium:
+        obj = mapping(value, {"fixed_w", "ab_increment_w", "ba_increment_w"})
+        return Medium(
+            interval(obj["fixed_w"]),
+            interval(obj["ab_increment_w"]),
+            interval(obj["ba_increment_w"]),
+        )
+
+    def service(value: object) -> Qualification:
+        obj = mapping(value, {"ab", "ba"})
+        ab, ba = obj["ab"], obj["ba"]
+        if (type(ab) is not bool and ab is not None) or (type(ba) is not bool and ba is not None):
+            raise ValueError("qualification flags must be boolean or null")
+        return Qualification(ab, ba)
+
+    def ratio(value: Bounds | None) -> list[str] | None:
+        return None if value is None else [str(n) for n in value]
+
+    obj = mapping(
+        json.loads(raw),
+        {"evidence", "copper", "optical", "service", "useful_ceiling_per_direction_bps", "splits"},
+    )
+    if obj["evidence"] != "hypothetical":
+        raise ValueError("this replay accepts hypothetical assumptions only")
+    c, o = medium(obj["copper"]), medium(obj["optical"])
+    flags = mapping(obj["service"], {"copper", "optical"})
+    cs, os = service(flags["copper"]), service(flags["optical"])
+    ceiling = obj["useful_ceiling_per_direction_bps"]
+    splits = obj["splits"]
+    if type(ceiling) is not int or not isinstance(splits, list) or not splits:
+        raise ValueError("an integer useful ceiling and at least one split are required")
+    rows = []
+    for split in splits:
+        axes = mapping(split, {"ab", "ba"})
+        w = Workload(exact(axes["ab"]), exact(axes["ba"]), ceiling)
+        p = compare(w, c, o, cs, os)
+        rows.append(
+            {
+                "ab": str(w.ab),
+                "ba": str(w.ba),
+                "offered_useful_ceiling_bps": str(w.useful_rate_bps),
+                "delta_w": ratio(p.delta_w),
+                "delta_j_per_bit": ratio(p.delta_j_per_bit),
+                "ranking": p.ranking,
+                "all_splits_delta_w": ratio(fixed_total_envelope(w.ab + w.ba, c, o)),
+            }
+        )
+    return {
+        "evidence": "hypothetical",
+        "input_sha256": hashlib.sha256(raw).hexdigest(),
+        "rows": rows,
+    }
+
+
+def main() -> None:
+    import argparse
+    import json
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("assumptions", type=Path)
+    args = parser.parse_args()
+    try:
+        result = replay(args.assumptions.read_bytes())
+    except (ValueError, ArithmeticError, OSError) as error:
+        parser.error(str(error))
+    print(json.dumps(result, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
