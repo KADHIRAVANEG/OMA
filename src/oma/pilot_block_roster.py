@@ -140,3 +140,37 @@ def audit(roster: Roster, records: tuple[BlockRecord, ...]) -> Audit:
         mean,
         mean if len(measured) == len(roster.blocks) else None,
     )
+
+
+@dataclass(frozen=True)
+class MissingMeterEnvelope:
+    """An externally justified, predeclared bound for one missing contrast."""
+
+    block_id: str
+    scope: str
+    delta_uw: Bounds
+    rationale: str
+
+    def __post_init__(self) -> None:
+        if not all(text.strip() for text in (self.block_id, self.scope, self.rationale)):
+            raise ValueError("envelope needs block, scope and rationale")
+
+
+def sensitivity(
+    roster: Roster, records: tuple[BlockRecord, ...], envelopes: tuple[MissingMeterEnvelope, ...]
+) -> RatioRange | None:
+    """Condition on supplied bounds only where service was observed to match."""
+    report = audit(roster, records)
+    bounds: dict[str, Bounds] = {}
+    for entry in envelopes:
+        if entry.scope != roster.scope or entry.block_id not in report.missing_meter:
+            raise ValueError("envelope applies only to a service-qualified missing meter block")
+        if entry.block_id in bounds:
+            raise ValueError("duplicate envelope")
+        bounds[entry.block_id] = entry.delta_uw
+    if report.failed_service or report.unknown_service or report.absent_blocks:
+        return None
+    if len(bounds) != len(report.missing_meter):
+        return None
+    observed = tuple(r.delta_uw for r in records if r.delta_uw is not None)
+    return _mean((*observed, *bounds.values()))

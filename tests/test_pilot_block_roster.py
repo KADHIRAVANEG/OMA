@@ -61,3 +61,18 @@ def test_audit_keeps_service_failures_and_unknowns_outside_measured_mean():
         -5,
         -3,
     )
+
+
+def test_sensitivity_needs_all_missing_meter_bounds_and_never_imputes_failed_service():
+    roster = mod.Roster("bench", (block("a", 1, 2), block("b", 2, 3)))
+    a = mod.BlockRecord("a", "bench", "met", ("a1", "a2"), Bounds(-5, -3))
+    b = mod.BlockRecord("b", "bench", "met", ("b1", "b2"), None)
+    envelope = mod.MissingMeterEnvelope("b", "bench", Bounds(-1, 9), "signed external bound")
+    assert mod.sensitivity(roster, (a, b), ()) is None
+    assert mod.sensitivity(roster, (a, b), (envelope,)) == (-3, 3)
+    assert mod.sensitivity(roster, (a,), ()) is None
+    failed = mod.BlockRecord("b", "bench", "failed", None, None)
+    with pytest.raises(ValueError, match="service-qualified"):
+        mod.sensitivity(roster, (a, failed), (envelope,))
+    with pytest.raises(ValueError, match="duplicate"):
+        mod.sensitivity(roster, (a, b), (envelope, envelope))
