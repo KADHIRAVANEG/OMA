@@ -11,6 +11,7 @@ from oma.meter_latched_status import (
     bracket_exclusions,
     ledger_exclusions,
     mask_seen,
+    target_event_excluded,
 )
 
 
@@ -76,4 +77,21 @@ def test_flag_time_can_only_be_localized_to_its_whole_read_bracket():
     assert (
         assess(w, (begin, replace(known, raw=None), positive, late), witness()).definite_in_window
         == ()
+    )
+
+
+def test_only_a_qualified_history_can_exclude_the_declared_flag():
+    w = MeterInterval(10, 90)
+    begin = IssuedRead("start", "logger", 5, 6, 0)
+    middle = IssuedRead("middle", "logger", 20, 21, 0)
+    over = IssuedRead("over", "logger", 50, 51, 256)
+    end = IssuedRead("end", "logger", 90, 91, 0)
+    assert target_event_excluded(assess(w, (begin, end), witness())) is True
+    assert target_event_excluded(assess(w, (begin, over, end), witness())) is None
+    assert target_event_excluded(assess(w, (begin, middle, over, end), witness())) is False
+    assert (
+        target_event_excluded(
+            assess(w, (begin, end), replace(witness(), activation_filter_verified=None))
+        )
+        is None
     )

@@ -130,3 +130,12 @@ def assess(window: MeterInterval, rows: tuple[IssuedRead, ...], witness: Witness
         )
         return Result("flag_retained", reasons, flagged, definite)
     return Result("unknown" if reasons else "no_event_in_qualified_history", reasons)
+
+
+def target_event_excluded(result: Result) -> bool | None:
+    """Normalize this status-only input; it covers only the declared flag."""
+    if result.definite_in_window:
+        return False
+    if result.status == "no_event_in_qualified_history":
+        return True
+    return None
