@@ -21,3 +21,19 @@ def excludes_target(n: int, target: Fraction, alpha: Fraction) -> bool:
     _probability(target)
     _probability(alpha)
     return (1 - target) ** n <= alpha
+
+
+def minimum_units(target: Fraction, alpha: Fraction) -> int | None:
+    """Return the first fixed design meeting the threshold, within the tool limit."""
+    _probability(target)
+    _probability(alpha)
+    if not excludes_target(MAX_UNITS, target, alpha):
+        return None
+    lo, hi = 1, MAX_UNITS
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if excludes_target(mid, target, alpha):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
