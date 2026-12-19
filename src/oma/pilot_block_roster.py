@@ -191,3 +191,17 @@ def tie_threshold(roster: Roster, records: tuple[BlockRecord, ...]) -> RatioRang
     lo, hi = report.observed_mean_uw
     scale = Fraction(len(report.measured_blocks), len(report.missing_meter))
     return -hi * scale, -lo * scale
+
+
+Direction = Literal["candidate_lower", "reference_lower", "unresolved", "unavailable"]
+
+
+def ordering(interval: RatioRange | None) -> Direction:
+    """Treat an equality endpoint as unresolved, not a proven ordering."""
+    if interval is None:
+        return "unavailable"
+    if interval[1] < 0:
+        return "candidate_lower"
+    if interval[0] > 0:
+        return "reference_lower"
+    return "unresolved"

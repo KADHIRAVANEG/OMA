@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import pytest
 
 import oma.pilot_block_roster as mod
@@ -85,3 +87,19 @@ def test_tie_threshold_uses_equal_planned_weights_and_does_not_claim_identificat
     c = mod.BlockRecord("c", "bench", "met", ("c1", "c2"), None)
     assert mod.tie_threshold(roster, (a, b, c)) == (5, 13)
     assert mod.tie_threshold(roster, (a, b)) is None
+
+
+@pytest.mark.parametrize(
+    ("endpoints", "expected"),
+    [
+        (None, "unavailable"),
+        ((-2, -1), "candidate_lower"),
+        ((1, 2), "reference_lower"),
+        ((-2, 0), "unresolved"),
+        ((0, 2), "unresolved"),
+        ((0, 0), "unresolved"),
+    ],
+)
+def test_ordering_requires_strict_sign(endpoints, expected):
+    interval = tuple(map(Fraction, endpoints)) if endpoints else None
+    assert mod.ordering(interval) == expected
