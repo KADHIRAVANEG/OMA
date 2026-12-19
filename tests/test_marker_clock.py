@@ -1,3 +1,5 @@
+from itertools import product
+
 import pytest
 
 from oma.marker_clock import Stamp, offset_bounds
@@ -18,3 +20,15 @@ def test_local_order_is_enforced_even_with_uncertain_stamps():
     assert offset_bounds(Stamp(0), Stamp(11, 3), Stamp(9), Stamp(20)) == (-9, 11)
     assert offset_bounds(*map(Stamp, (0, 11, 9, 20))) is None
     assert offset_bounds(*map(Stamp, (6, 5, 5, 4))) is None
+
+
+def test_bound_matches_feasible_integer_timestamp_assignments():
+    for a, b, c, d in product((Stamp(-1), Stamp(1), Stamp(0, 1), Stamp(2, 1)), repeat=4):
+        observed = set()
+        domains = [range(x.lo, x.hi + 1) for x in (a, b, c, d)]
+        for v, w, x, y in product(*domains):
+            for shift in range(-5, 6):
+                if v <= w + shift <= x + shift <= y:
+                    observed.add(shift)
+        got = offset_bounds(a, b, c, d)
+        assert observed == (set(range(got[0], got[1] + 1)) if got is not None else set())
