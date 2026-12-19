@@ -63,3 +63,17 @@ def test_later_zero_cannot_repair_an_issued_read_with_lost_reply():
     assert assess(w, (first, middle, last), witness()).status == "unknown"
     assert assess(w, (first, last), witness()).status == "no_event_in_qualified_history"
     assert assess(w, (first, replace(middle, raw=257), last), witness()).flagged_reads == ("m",)
+
+
+def test_flag_time_can_only_be_localized_to_its_whole_read_bracket():
+    w = MeterInterval(10, 90)
+    begin = IssuedRead("begin", "logger", 5, 6, 0)
+    known = IssuedRead("known", "logger", 20, 21, 0)
+    positive = IssuedRead("flag", "logger", 50, 51, 256)
+    late = IssuedRead("late", "logger", 90, 92, 0)
+    assert assess(w, (begin, positive, late), witness()).definite_in_window == ()
+    assert assess(w, (begin, known, positive, late), witness()).definite_in_window == ("flag",)
+    assert (
+        assess(w, (begin, replace(known, raw=None), positive, late), witness()).definite_in_window
+        == ()
+    )

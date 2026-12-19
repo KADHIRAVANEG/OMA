@@ -100,6 +100,7 @@ class Result:
     status: str
     reasons: tuple[str, ...]
     flagged_reads: tuple[str, ...] = ()
+    definite_in_window: tuple[str, ...] = ()
 
 
 def assess(window: MeterInterval, rows: tuple[IssuedRead, ...], witness: Witness) -> Result:
@@ -113,5 +114,19 @@ def assess(window: MeterInterval, rows: tuple[IssuedRead, ...], witness: Witness
         reasons += tuple(f"{key}:issued_read_reply_missing" for key in missing)
     flagged = tuple(r.key for r in rows[1:] if r.raw is not None and mask_seen(r.raw, witness.mask))
     if flagged:
-        return Result("flag_retained", reasons, flagged)
+        trustworthy_scope = (
+            witness.activation_filter_verified is True
+            and witness.exclusive_reset_free_epoch_verified is True
+            and not ledger_exclusions(rows, witness.owner)
+        )
+        definite = tuple(
+            row.key
+            for previous, row in zip(rows, rows[1:], strict=False)
+            if trustworthy_scope
+            and row.key in flagged
+            and previous.raw is not None
+            and previous.issue_us >= window.start_us
+            and row.closed_us < window.end_us
+        )
+        return Result("flag_retained", reasons, flagged, definite)
     return Result("unknown" if reasons else "no_event_in_qualified_history", reasons)
