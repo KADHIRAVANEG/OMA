@@ -1,7 +1,9 @@
 """Fixed-roster sensitivity for otherwise qualified pilot block contrasts."""
 
 from dataclasses import dataclass
+from typing import Literal
 
+from oma.meter_aperture import Bounds
 from oma.meter_coverage import MeterInterval
 
 
@@ -32,3 +34,34 @@ class Roster:
         spans = sorted((b.span for b in self.blocks), key=lambda s: s.start_us)
         if any(a.end_us > b.start_us for a, b in zip(spans, spans[1:], strict=False)):
             raise ValueError("planned block windows overlap")
+
+
+Service = Literal["met", "failed", "unknown"]
+
+
+@dataclass(frozen=True)
+class BlockRecord:
+    """Externally qualified outcome; positive delta means higher candidate power."""
+
+    block_id: str
+    scope: str
+    service: Service
+    capture_ids: tuple[str, str] | None
+    delta_uw: Bounds | None
+
+    def __post_init__(self) -> None:
+        if not self.block_id.strip() or not self.scope.strip():
+            raise ValueError("record identity and scope required")
+        if self.service not in ("met", "failed", "unknown"):
+            raise ValueError("unknown service state")
+        if self.capture_ids is not None:
+            if (
+                len(self.capture_ids) != 2
+                or not all(value.strip() for value in self.capture_ids)
+                or self.capture_ids[0] == self.capture_ids[1]
+            ):
+                raise ValueError("two distinct leg capture IDs required")
+        if self.service == "met" and self.capture_ids is None:
+            raise ValueError("matched service requires two linked captures")
+        if self.delta_uw is not None and self.service != "met":
+            raise ValueError("power contrast requires matched service")
