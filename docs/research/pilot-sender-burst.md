@@ -55,3 +55,6 @@ their two aligned 1 ms buckets contains 1,024 bytes. With the supplied
 1,024–1,280 bytes for the smooth trace and exactly 2,048 bytes for the
 clustered trace. Against the invented 1,536-byte cap only the smooth trace
 passes. Neither trace came from hardware.
+
+A separate [joint-direction check](pilot-duplex-phase.md) can detect phase
+differences even when both marginal screens agree.
