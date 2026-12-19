@@ -65,3 +65,48 @@ def validate_roster(segments: tuple[Segment, ...]) -> None:
     ports = [p for s in segments for p in (s.endpoint_a, s.endpoint_b)]
     if not segments or len(roles) != len(segments) or len(set(ports)) != len(ports):
         raise ValueError("roster requires unique roles and endpoint assignments")
+
+
+@dataclass(frozen=True)
+class Run:
+    capture: str
+    meter_scope: str
+    segments: tuple[Segment, ...]
+    start_us: int
+    stop_us: int
+    before_us: int
+    after_us: int
+    witness_complete: bool | None
+    before: tuple[PortState, ...]
+    after: tuple[PortState, ...]
+
+    def __post_init__(self) -> None:
+        if not all(isinstance(x, str) and x.strip() for x in (self.capture, self.meter_scope)):
+            raise ValueError("capture ID and meter scope must be declared")
+        if any(
+            type(x) is not int for x in (self.start_us, self.stop_us, self.before_us, self.after_us)
+        ):
+            raise ValueError("capture times must be integers")
+        if self.stop_us <= self.start_us:
+            raise ValueError("energy window must have positive duration")
+        if type(self.witness_complete) is not bool and self.witness_complete is not None:
+            raise ValueError("transition evidence flag must be boolean or unknown")
+        validate_roster(self.segments)
+
+    def exclusions(self, max_bracket_us: int) -> tuple[str, ...]:
+        if type(max_bracket_us) is not int or max_bracket_us < 0:
+            raise ValueError("bracket limit must be a nonnegative integer")
+        reasons = []
+        if not (
+            0 <= self.start_us - self.before_us <= max_bracket_us
+            and 0 <= self.after_us - self.stop_us <= max_bracket_us
+        ):
+            reasons.append("snapshots_do_not_tightly_bracket_window")
+        if self.witness_complete is not True:
+            reasons.append("missing_stable_link_and_setting_witness")
+        required = {p for s in self.segments for p in (s.endpoint_a, s.endpoint_b)}
+        for label, rows in (("before", self.before), ("after", self.after)):
+            names = {row.endpoint for row in rows}
+            if names != required or len(rows) != len(names):
+                reasons.append(f"{label}:port_roster_mismatch")
+        return tuple(reasons)

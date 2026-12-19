@@ -1,6 +1,8 @@
+from dataclasses import replace
+
 import pytest
 
-from oma.pilot_eee import PortState, Segment, operational_pair, validate_roster
+from oma.pilot_eee import PortState, Run, Segment, operational_pair, validate_roster
 
 
 def test_configured_and_operating_are_independent_observations():
@@ -33,3 +35,20 @@ def test_metered_topology_cannot_reuse_one_port_in_two_segments():
     validate_roster((a,))
     with pytest.raises(ValueError, match="unique"):
         validate_roster((a, b))
+
+
+def run(capture="r1", operational="off"):
+    rows = tuple(PortState(p, "on", operational, True, "synthetic") for p in ("A:1", "B:1"))
+    return Run(
+        capture, "both-ac", (Segment("trunk", "A:1", "B:1"),), 10, 20, 9, 21, True, rows, rows
+    )
+
+
+def test_run_binds_both_snapshots_to_the_required_roster_and_meter_window():
+    good = run()
+    assert not good.exclusions(1)
+    assert replace(good, after=good.after[:1], witness_complete=None).exclusions(1) == (
+        "missing_stable_link_and_setting_witness",
+        "after:port_roster_mismatch",
+    )
+    assert good.exclusions(0) == ("snapshots_do_not_tightly_bracket_window",)
