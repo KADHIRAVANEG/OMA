@@ -1,0 +1,20 @@
+{
+  "evidence": "synthetic",
+  "window": [10, 90],
+  "witness": {
+    "model": "invented-WT310E",
+    "element": "1",
+    "epoch": "invented-epoch",
+    "owner": "logger",
+    "mask": 256,
+    "activation_filter_verified": true,
+    "initially_inactive_verified": true,
+    "exclusive_reset_free_epoch_verified": true
+  },
+  "issued_reads": [
+    {"key": "start-clear", "owner": "logger", "issue_us": 5, "closed_us": 6, "raw": 0},
+    {"key": "in-window-anchor", "owner": "logger", "issue_us": 20, "closed_us": 21, "raw": 0},
+    {"key": "mid-flag", "owner": "logger", "issue_us": 50, "closed_us": 51, "raw": 257},
+    {"key": "end-read", "owner": "logger", "issue_us": 90, "closed_us": 92, "raw": 0}
+  ]
+}
