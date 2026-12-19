@@ -1,5 +1,6 @@
 """Bounded checks of a directional power model at matched delivered service."""
 
+from dataclasses import dataclass
 from fractions import Fraction
 
 from oma.directional_mix import Bounds
@@ -26,3 +27,37 @@ def interaction_w(idle: Bounds, ab_only: Bounds, ba_only: Bounds, duplex: Bounds
     for bound in terms:
         _validated_power(bound)
     return _linear_box(tuple(map(Fraction, (1, -1, -1, 1))), terms)
+
+
+@dataclass(frozen=True)
+class CalibrationPlan:
+    """Predeclared traffic, pair, measurement scope and practical residual margin."""
+
+    setup: str
+    scope: str
+    profile: str
+    axis_ab_bps: int
+    axis_ba_bps: int
+    duration_us: int
+    margin_w: Fraction
+
+    def __post_init__(self) -> None:
+        for label in (self.setup, self.scope, self.profile):
+            if not isinstance(label, str) or not label.strip():
+                raise ValueError("setup, scope and profile must be identified")
+        integers = (self.axis_ab_bps, self.axis_ba_bps, self.duration_us)
+        if any(type(x) is not int or x <= 0 for x in integers):
+            raise ValueError("axis rates and duration must be positive integers")
+        if not isinstance(self.margin_w, Fraction) or self.margin_w < 0:
+            raise ValueError("practical margin must be a nonnegative rational watt value")
+
+    def rates(self, role: str) -> tuple[Fraction, Fraction]:
+        """The active directional rate is identical alone and in duplex."""
+        targets = {
+            "idle": (0, 0),
+            "ab": (self.axis_ab_bps, 0),
+            "ba": (0, self.axis_ba_bps),
+            "duplex": (self.axis_ab_bps, self.axis_ba_bps),
+        }
+        ab, ba = targets[role]
+        return Fraction(ab), Fraction(ba)
