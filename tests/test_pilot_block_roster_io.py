@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 
@@ -29,3 +30,24 @@ def test_duplicate_fields_fail_without_output(tmp_path):
     assert result.returncode == 2
     assert "duplicate field: scope" in result.stderr
     assert not result.stdout
+
+
+def test_fixture_exhibits_opposite_conditional_and_complete_case_orderings():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "oma.pilot_block_roster_io",
+            "docs/research/fixtures/pilot-block-roster-synthetic.json",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    payload = json.loads(result.stdout)
+    assert payload["observed_mean_uw"] == [[-50000, 1], [-50000, 1]]
+    assert payload["roster_mean_uw"] is None
+    assert payload["conditional_mean_uw"] == [[10000, 1], [40000, 1]]
+    assert payload["tie_threshold_uw"] == [[100000, 1], [100000, 1]]
+    assert payload["observed_order"] == "candidate_lower"
+    assert payload["conditional_order"] == "reference_lower"
