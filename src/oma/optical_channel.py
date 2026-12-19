@@ -1,8 +1,9 @@
 """Independent optical channel-insertion-loss qualification."""
 
 from dataclasses import dataclass
+from typing import Literal
 
-from oma.optical_window import Exact, Rail
+from oma.optical_window import Exact, Gate, Rail
 
 
 def channel_margin(loss_db: Rail, maximum_db: Exact) -> Rail:
@@ -50,3 +51,49 @@ class Allowance:
         channel_margin(Rail(0, 0), self.maximum_loss_db)
         if self.applicable_distance_m.lo < 0 or not _present(self.source):
             raise ValueError("allowance requires a nonnegative distance scope and source")
+
+
+@dataclass(frozen=True)
+class Route:
+    scope: ChannelScope
+    length_m: Rail
+    loss_db: Rail
+    loss_source: str
+
+    def __post_init__(self) -> None:
+        channel_margin(self.loss_db, 0)
+        if self.length_m.lo < 0 or not _present(self.loss_source):
+            raise ValueError("route requires nonnegative lengths and loss provenance")
+
+
+type Reason = Literal[
+    "no_allowance",
+    "configuration_mismatch",
+    "distance_not_covered",
+    "margin_within",
+    "margin_outside",
+    "margin_straddles",
+]
+
+
+@dataclass(frozen=True)
+class ChannelCheck:
+    state: Gate
+    reason: Reason
+    margin_db: Rail | None
+
+
+def check_channel(route: Route, allowance: Allowance | None) -> ChannelCheck:
+    if allowance is None:
+        return ChannelCheck("unresolved", "no_allowance", None)
+    if route.scope != allowance.scope:
+        return ChannelCheck("unresolved", "configuration_mismatch", None)
+    span = allowance.applicable_distance_m
+    if not span.lo <= route.length_m.lo <= route.length_m.hi <= span.hi:
+        return ChannelCheck("unresolved", "distance_not_covered", None)
+    margin = channel_margin(route.loss_db, allowance.maximum_loss_db)
+    if margin.lo >= 0:
+        return ChannelCheck("within_declared_bounds", "margin_within", margin)
+    if margin.hi < 0:
+        return ChannelCheck("outside_declared_bounds", "margin_outside", margin)
+    return ChannelCheck("unresolved", "margin_straddles", margin)
