@@ -59,3 +59,6 @@ quiet entry. Neither a sender event gap nor this peak proves that
 Low Power Idle was requested or occupied. Keep
 [observed EEE configuration](pilot-eee-profile.md) and any independently
 verified power or PHY state separate. Do not extrapolate to optics.
+
+An optional [causal marker screen](pilot-marker-clock.md) provides a candidate
+bound without assuming equal forward and reverse transit times.
