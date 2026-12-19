@@ -154,3 +154,26 @@ def assess(plan: CalibrationPlan, samples: tuple[Sample, ...]) -> Decision:
     rows = {row.role: row for row in samples}
     residual = interaction_w(*(rows[role].power_w for role in ("idle", "ab", "ba", "duplex")))
     return Decision(residual_status(residual, plan.margin_w), (), residual)
+
+
+def interior_residual_w(
+    idle: Bounds,
+    ab_only: Bounds,
+    ba_only: Bounds,
+    held_out: Bounds,
+    ab_fraction: Fraction,
+    ba_fraction: Fraction,
+) -> Bounds:
+    """Held-out observed minus additive prediction; reuse the same idle term once."""
+    if not all(isinstance(x, Fraction) and 0 < x < 1 for x in (ab_fraction, ba_fraction)):
+        raise ValueError("held-out fractions must be rational and strictly interior")
+    terms = idle, ab_only, ba_only, held_out
+    for bound in terms:
+        _validated_power(bound)
+    weights = (
+        ab_fraction + ba_fraction - 1,
+        -ab_fraction,
+        -ba_fraction,
+        Fraction(1),
+    )
+    return _linear_box(weights, terms)

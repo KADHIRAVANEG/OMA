@@ -4,7 +4,14 @@ from itertools import product
 
 import pytest
 
-from oma.directional_calibration import CalibrationPlan, Sample, assess, interaction_w, qualify
+from oma.directional_calibration import (
+    CalibrationPlan,
+    Sample,
+    assess,
+    interaction_w,
+    interior_residual_w,
+    qualify,
+)
 
 
 def test_interaction_bounds_match_all_corners():
@@ -96,3 +103,22 @@ def test_assess_withholds_residual_on_missing_state():
     decision = assess(plan, rows[:3])
     assert decision.status == "unqualified"
     assert decision.residual_w is None
+
+
+def test_uncertain_idle_is_not_counted_three_times():
+    estimate = interior_residual_w(
+        (F(2), F(4)), (F(6), F(6)), (F(8), F(8)), (F(7), F(7)), F(1, 2), F(1, 2)
+    )
+    assert estimate == (F(0), F(0))
+
+
+@pytest.mark.parametrize(("x", "y"), [(F(1, 4), F(1, 2)), (F(3, 4), F(4, 5))])
+def test_interior_residual_corners_on_both_sides_of_sum_one(x, y):
+    terms = (F(3), F(4)), (F(5), F(6)), (F(8), F(9)), (F(6), F(8))
+    exact = [o - (i + x * (a - i) + y * (b - i)) for i, a, b, o in product(*terms)]
+    assert interior_residual_w(*terms, x, y) == (min(exact), max(exact))
+
+
+def test_interior_screen_does_not_accept_endpoints_as_holdout():
+    with pytest.raises(ValueError, match="strictly interior"):
+        interior_residual_w(*((F(2), F(4)),) * 4, F(1), F(1, 3))
