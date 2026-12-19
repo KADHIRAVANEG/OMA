@@ -3,7 +3,13 @@ from fractions import Fraction as F
 
 from oma.meter_counter import CounterReading
 from oma.meter_coverage import MeterInterval
-from oma.meter_integration import RangeEvidence, Substitution, bound_reported, correction_set
+from oma.meter_integration import (
+    RangeEvidence,
+    Substitution,
+    bound_reported,
+    correction_set,
+    qualify,
+)
 from oma.paired_link import IntegerBounds
 
 
@@ -72,3 +78,21 @@ def test_monotonic_counter_does_not_validate_wrong_epoch_range_witness():
         None,
         ("range_evidence_window_or_channel_mismatch",),
     )
+
+
+def test_counter_replay_withholds_unknown_or_missing_substitution_intervals():
+    for state, expected in [
+        ("bounded", "missing_substitution_bounds"),
+        ("unknown", "internal_substitution_not_bounded"),
+    ]:
+        e = evidence(state)
+        result = qualify(e.window, *endpoints(), e, (), continuous=True)
+        assert result.reasons == (expected,)
+        assert result.corrected_uj is None
+
+
+def test_negative_only_import_total_is_not_clipped_to_zero():
+    e = evidence("bounded")
+    mark = Substitution("1", MeterInterval(0, 10), (F(1), F(1)), (F(2), F(2)), "synthetic")
+    result = qualify(e.window, *endpoints(5), e, (mark,), continuous=True)
+    assert result.reasons == ("corrected_total_inconsistent_with_import_energy",)

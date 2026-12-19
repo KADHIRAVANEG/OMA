@@ -120,3 +120,42 @@ def bound_reported(
     if reasons:
         return None, tuple(reasons)
     return (Fraction(raw.lo), Fraction(raw.hi)), ()
+
+
+@dataclass(frozen=True)
+class IntegrationResult:
+    status: str
+    reasons: tuple[str, ...] = ()
+    corrected_uj: Bounds | None = None
+    additive_uj: Bounds | None = None
+
+
+def qualify(
+    accepted: MeterInterval,
+    start: CounterReading,
+    stop: CounterReading,
+    range_evidence: RangeEvidence,
+    substitutions: tuple[Substitution, ...],
+    *,
+    continuous: bool,
+) -> IntegrationResult:
+    raw, why = bound_reported(accepted, start, stop, range_evidence, continuous=continuous)
+    reasons = list(why)
+    if range_evidence.substitution_state == "bounded" and not substitutions:
+        reasons.append("missing_substitution_bounds")
+    if range_evidence.substitution_state == "none" and substitutions:
+        reasons.append("substitutions_conflict_with_clean_status")
+    correction, issues = correction_set(accepted, substitutions)
+    reasons.extend(issues)
+    if reasons or raw is None or correction is None:
+        return IntegrationResult("unqualified", tuple(reasons))
+    lo = raw[0] + correction[0]
+    hi = raw[1] + correction[1]
+    if hi < 0:
+        return IntegrationResult(
+            "unqualified", ("corrected_total_inconsistent_with_import_energy",)
+        )
+    status = "bounded_substitution" if substitutions else "no_substitution_reported"
+    return IntegrationResult(
+        status, corrected_uj=(max(Fraction(0), lo), hi), additive_uj=correction
+    )
