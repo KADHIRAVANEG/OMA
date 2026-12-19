@@ -1,0 +1,23 @@
+{
+  "evidence": "illustrative_specification_screen",
+  "scope": {
+    "optics": "Cisco GLC-SX-MMD (1000BASE-SX)",
+    "service": "Cisco Gigabit Ethernet 1000BASE-SX",
+    "fiber": "OM3 50 micrometer 2000 MHz-km MMF",
+    "reference_planes": "transmitter output to remote receiver input",
+    "operating_profile": "published datasheet conditions; not an installed link"
+  },
+  "allowance": {
+    "distance_m": ["1000", "1000"],
+    "maximum_loss_db": "5",
+    "source": "Cisco Gigabit SFP data sheet, Tables 2 and 3 and footnote: https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/gigabit-ethernet-gbic-sfp-modules/datasheet-c78-366584.html"
+  },
+  "launch_dbm": ["-9.5", "-3"],
+  "sensitivity_dbm": ["-17", "-17"],
+  "bright_limit_dbm": ["0", "0"],
+  "routes": [
+    {"id": "at-cap", "length_m": ["1000", "1000"], "loss_db": ["5", "5"], "loss_source": "invented"},
+    {"id": "scalar-pass-only", "length_m": ["1000", "1000"], "loss_db": ["6", "6"], "loss_source": "invented"},
+    {"id": "shorter-not-covered", "length_m": ["5", "5"], "loss_db": ["6", "6"], "loss_source": "invented"}
+  ]
+}
