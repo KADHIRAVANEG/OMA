@@ -38,3 +38,7 @@ increment; the reversal demonstrates sensitivity, not inevitability.
 Reproduce from the repository root with
 `python -m oma.directional_mix docs/research/fixtures/directional-mix-hypothetical.json`.
 The report includes the input digest and exact rational values.
+
+Before fitting coefficients from power data, use the
+[directional calibration screen](directional-calibration.md) to check the
+matched duplex corner and a separately declared interior workload.
