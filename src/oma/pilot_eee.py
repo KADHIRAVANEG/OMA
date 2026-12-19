@@ -24,3 +24,18 @@ class PortState:
     @property
     def state(self) -> tuple[str, str, bool | None]:
         return self.administrative, self.operational, self.link_up
+
+
+def operational_pair(a: PortState, b: PortState) -> str:
+    """Require both reports for one live Ethernet segment."""
+    if a.endpoint == b.endpoint:
+        raise ValueError("segment needs distinct endpoints")
+    if a.link_up is not True or b.link_up is not True:
+        return "unknown"
+    if "unknown" in (a.operational, b.operational):
+        return "unknown"
+    if a.operational != b.operational:
+        return "conflicting"
+    if a.operational == "on" and {"off", "not_applicable"} & {a.administrative, b.administrative}:
+        return "conflicting"
+    return a.operational
