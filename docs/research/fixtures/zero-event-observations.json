@@ -1,0 +1,5 @@
+[
+  {"unit":"episode-A","medium":"fiber","profile":"bidirectional-fixed-service","event":"at-least-one-receiver-service-interruption","exposure_seconds":600,"horizon_complete":true,"event_seen":false},
+  {"unit":"episode-B","medium":"fiber","profile":"bidirectional-fixed-service","event":"at-least-one-receiver-service-interruption","exposure_seconds":600,"horizon_complete":true,"event_seen":false},
+  {"unit":"episode-C","medium":"fiber","profile":"bidirectional-fixed-service","event":"at-least-one-receiver-service-interruption","exposure_seconds":600,"horizon_complete":true,"event_seen":false}
+]
