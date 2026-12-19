@@ -1,6 +1,6 @@
 from itertools import product
 
-from oma.duplex_phase import Event, offset_candidates, peak_at_offset, peak_bounds
+from oma.duplex_phase import Event, Trace, offset_candidates, peak_at_offset, peak_bounds
 
 
 def test_opposite_direction_events_can_coincide():
@@ -43,3 +43,28 @@ def test_breakpoint_search_matches_a_direct_weighted_window_oracle():
             events += [(t + offset, i + 4) for i, t in enumerate(ys)]
             brute.append(max(sum(w for t, w in events if s <= t < s + width) for s in range(-6, 6)))
         assert peak_bounds(a, b, width, -3, 3) == (min(brute), max(brute))
+
+
+def trace(key, direction, times):
+    return Trace(
+        key,
+        "trial",
+        direction,
+        "synthetic",
+        "udp",
+        -100,
+        2100,
+        True,
+        tuple(Event(str(i), t, 256) for i, t in enumerate(times)),
+    )
+
+
+def test_trace_eligibility_is_not_inferred_from_event_presence():
+    row = Trace(
+        "x", "r", "ab", "synthetic", "udp", 0, 100, None, (Event("a", 100, 8), Event("a", 100, 8))
+    )
+    assert row.exclusions() == (
+        "unknown_or_incomplete_trace",
+        "duplicate_within_direction",
+        "event_outside_capture_coverage",
+    )

@@ -55,3 +55,41 @@ def peak_bounds(
         peak_at_offset(a, b, width_us, shift) for shift in offset_candidates(a, b, width_us, lo, hi)
     ]
     return min(peaks), max(peaks)
+
+
+@dataclass(frozen=True)
+class Trace:
+    key: str
+    run: str
+    direction: str
+    boundary: str
+    profile: str
+    start_us: int
+    stop_us: int
+    complete: bool | None
+    events: tuple[Event, ...]
+
+    def __post_init__(self) -> None:
+        if any(
+            not isinstance(x, str) or not x.strip()
+            for x in (self.key, self.run, self.boundary, self.profile)
+        ):
+            raise ValueError("trace identity, scope and profile must be present")
+        if self.direction not in {"ab", "ba"}:
+            raise ValueError("direction must be ab or ba")
+        if type(self.start_us) is not int or type(self.stop_us) is not int:
+            raise ValueError("trace coverage times must be integers")
+        if self.start_us >= self.stop_us:
+            raise ValueError("trace coverage must have positive duration")
+        if type(self.complete) is not bool and self.complete is not None:
+            raise ValueError("trace completeness must be boolean or unknown")
+
+    def exclusions(self) -> tuple[str, ...]:
+        reasons = []
+        if self.complete is not True:
+            reasons.append("unknown_or_incomplete_trace")
+        if len({e.key for e in self.events}) != len(self.events):
+            reasons.append("duplicate_within_direction")
+        if any(not self.start_us <= e.time_us < self.stop_us for e in self.events):
+            reasons.append("event_outside_capture_coverage")
+        return tuple(reasons)
