@@ -50,3 +50,23 @@ class Departure:
                 self.useful_bytes,
             )
         )
+
+
+def peak_bytes(
+    events: tuple[Departure, ...], *, start_us: int, stop_us: int, width_us: int
+) -> tuple[int, int]:
+    """Lower/upper bounds over entirely observed sliding windows."""
+    if any(type(v) is not int for v in (start_us, stop_us, width_us)):
+        raise ValueError("capture and window times must be integers")
+    if not 0 < width_us <= stop_us - start_us:
+        raise ValueError("window width must fit the capture")
+    if any(e.earliest_us < start_us or e.latest_us >= stop_us for e in events):
+        raise ValueError("uncertain event crosses capture boundary")
+
+    def peak(certain: bool) -> int:
+        ranges = (e.starts(width_us, certain=certain) for e in events)
+        return max_weighted_overlap(
+            (max(lo, start_us), min(hi, stop_us - width_us), weight) for lo, hi, weight in ranges
+        )
+
+    return peak(True), peak(False)
