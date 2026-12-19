@@ -37,3 +37,26 @@ def test_same_useful_rate_opposite_rankings(ab, ba, low, high, ranking):
     assert outcome.delta_w == band(low, high)
     assert outcome.delta_j_per_bit == (F(low) / CAP, F(high) / CAP)
     assert outcome.ranking == ranking
+
+
+def test_idle_keeps_pair_power_without_defining_energy_per_bit():
+    load = Workload(F(0), F(0), CAP)
+    assert CU.power(load) == CU.fixed_w
+    outcome = compare(load, CU, OP, PASS, PASS)
+    assert outcome.delta_j_per_bit is None
+    assert outcome.ranking == "idle_no_useful_bits"
+
+
+@pytest.mark.parametrize("unknown", [Qualification(None, True), Qualification(True, False)])
+def test_unqualified_reverse_path_blocks_rank_even_with_zero_reverse_load(unknown):
+    outcome = compare(Workload(F(1), F(0), CAP), CU, OP, PASS, unknown)
+    assert outcome.delta_j_per_bit is None
+    assert outcome.ranking == "unqualified"
+
+
+def test_doubling_the_ceiling_halves_joules_per_bit_not_watts():
+    a = compare(Workload(F(3, 4), F(1, 4), CAP), CU, OP, PASS, PASS)
+    b = compare(Workload(F(3, 4), F(1, 4), 2 * CAP), CU, OP, PASS, PASS)
+    assert a.delta_w == b.delta_w
+    assert a.delta_j_per_bit and b.delta_j_per_bit
+    assert tuple(2 * v for v in b.delta_j_per_bit) == a.delta_j_per_bit
