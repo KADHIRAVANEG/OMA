@@ -1,5 +1,6 @@
 """One-sided zero-event planning for independent, equal-exposure pilot units."""
 
+from dataclasses import dataclass
 from fractions import Fraction
 
 MAX_UNITS = 10_000
@@ -51,3 +52,29 @@ def upper_bound_ppm(n: int, alpha: Fraction) -> int:
         else:
             lo = mid + 1
     return lo
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Freeze this roster and the event definition before collection."""
+
+    medium: str
+    profile: str
+    event: str
+    exposure_seconds: int
+    units: tuple[str, ...]
+    independent_equal_exposure_basis: str | None
+    target: Fraction
+    alpha: Fraction
+
+    def __post_init__(self) -> None:
+        _count(len(self.units))
+        if type(self.exposure_seconds) is not int or self.exposure_seconds <= 0:
+            raise ValueError("require a whole, positive exposure duration")
+        labels = (self.medium, self.profile, self.event, *self.units)
+        if not all(isinstance(x, str) and x.strip() and x.strip() == x for x in labels):
+            raise ValueError("plan and unit labels must be nonempty and canonical")
+        if len(set(self.units)) != len(self.units):
+            raise ValueError("duplicate planned units")
+        _probability(self.target)
+        _probability(self.alpha)
