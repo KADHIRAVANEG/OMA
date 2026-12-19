@@ -78,3 +78,68 @@ class Plan:
             raise ValueError("duplicate planned units")
         _probability(self.target)
         _probability(self.alpha)
+
+
+@dataclass(frozen=True)
+class Observation:
+    unit: str
+    medium: str
+    profile: str
+    event: str
+    exposure_seconds: int
+    horizon_complete: bool
+    event_seen: bool | None
+
+
+@dataclass(frozen=True)
+class Assessment:
+    state: str
+    planned_units: int
+    missing_units: tuple[str, ...]
+    incomplete_units: tuple[str, ...]
+    observed_event_units: tuple[str, ...]
+    upper_ppm: int | None = None
+
+
+def assess(plan: Plan, observations: tuple[Observation, ...]) -> Assessment:
+    by_unit = {o.unit: o for o in observations}
+    if len(by_unit) != len(observations) or set(by_unit) - set(plan.units):
+        raise ValueError("duplicate or unplanned observation unit")
+    missing = tuple(u for u in plan.units if u not in by_unit)
+    incomplete = []
+    events = []
+    for u in plan.units:
+        if u not in by_unit:
+            continue
+        obs = by_unit[u]
+        if type(obs.exposure_seconds) is not int or (
+            obs.medium,
+            obs.profile,
+            obs.event,
+            obs.exposure_seconds,
+        ) != (plan.medium, plan.profile, plan.event, plan.exposure_seconds):
+            raise ValueError(f"scope or exposure differs for {u}")
+        if obs.event_seen is True:
+            events.append(u)
+        if obs.horizon_complete is not True or obs.event_seen is not False:
+            incomplete.append(u)
+
+    def withheld(state: str) -> Assessment:
+        return Assessment(state, len(plan.units), missing, tuple(incomplete), tuple(events))
+
+    if events:
+        return withheld("observed_event_zero_only_method")
+    if missing or incomplete:
+        return withheld("incomplete_fixed_roster")
+    if not (
+        isinstance(plan.independent_equal_exposure_basis, str)
+        and plan.independent_equal_exposure_basis.strip()
+    ):
+        return withheld("independence_not_declared")
+    n = len(plan.units)
+    state = (
+        "target_supported_under_model"
+        if excludes_target(n, plan.target, plan.alpha)
+        else "zero_observed_but_underpowered"
+    )
+    return Assessment(state, n, (), (), (), upper_bound_ppm(n, plan.alpha))
