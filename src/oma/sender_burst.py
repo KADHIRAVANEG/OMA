@@ -121,3 +121,38 @@ class Capture:
         if any(e.earliest_us < self.start_us or e.latest_us >= self.stop_us for e in self.events):
             reasons.append("uncertain_capture_membership")
         return tuple(reasons)
+
+
+@dataclass(frozen=True)
+class Cap:
+    window_us: int
+    useful_bytes: int
+
+    def __post_init__(self) -> None:
+        if type(self.window_us) is not int or type(self.useful_bytes) is not int:
+            raise ValueError("cap duration and payload must be integers")
+        if self.window_us <= 0 or self.useful_bytes < 0:
+            raise ValueError("cap requires positive duration and nonnegative payload")
+
+
+@dataclass(frozen=True)
+class Result:
+    status: str
+    peak: tuple[int, int] | None = None
+    reasons: tuple[str, ...] = ()
+
+
+def assess(capture: Capture, cap: Cap) -> Result:
+    reasons = capture.exclusions()
+    if cap.window_us > capture.duration_us:
+        reasons += ("window_exceeds_capture",)
+    if reasons:
+        return Result("unqualified", reasons=reasons)
+    peak = peak_bytes(
+        capture.events, start_us=capture.start_us, stop_us=capture.stop_us, width_us=cap.window_us
+    )
+    if peak[1] <= cap.useful_bytes:
+        return Result("within_cap", peak)
+    if peak[0] > cap.useful_bytes:
+        return Result("above_cap", peak)
+    return Result("inconclusive", peak)

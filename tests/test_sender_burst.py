@@ -1,6 +1,6 @@
 from itertools import product
 
-from oma.sender_burst import Capture, Departure, max_weighted_overlap, peak_bytes
+from oma.sender_burst import Cap, Capture, Departure, assess, max_weighted_overlap, peak_bytes
 
 
 def test_weighted_overlap_at_shared_boundaries():
@@ -62,3 +62,12 @@ def test_capture_exclusions_do_not_infer_a_zero_peak():
         "duplicate_event_key",
         "uncertain_capture_membership",
     )
+
+
+def test_cap_decision_uses_both_inclusive_uncertainty_bounds():
+    e = (Departure("a", 0, 4, 10), Departure("b", 1000, 1004, 30))
+    c = Capture("r", "synthetic", "ab", "constant", 0, 2000, True, e)
+    assert assess(c, Cap(1000, 29)).status == "above_cap"
+    assert assess(c, Cap(1000, 30)).status == "inconclusive"
+    assert assess(c, Cap(1000, 40)).status == "within_cap"
+    assert assess(c, Cap(2001, 1000)).peak is None
