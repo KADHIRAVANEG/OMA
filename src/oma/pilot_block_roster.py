@@ -174,3 +174,20 @@ def sensitivity(
         return None
     observed = tuple(r.delta_uw for r in records if r.delta_uw is not None)
     return _mean((*observed, *bounds.values()))
+
+
+def tie_threshold(roster: Roster, records: tuple[BlockRecord, ...]) -> RatioRange | None:
+    """Missing-block mean that would tie, conditional on the observed interval."""
+    report = audit(roster, records)
+    if (
+        not report.measured_blocks
+        or not report.missing_meter
+        or report.failed_service
+        or report.unknown_service
+        or report.absent_blocks
+        or report.observed_mean_uw is None
+    ):
+        return None
+    lo, hi = report.observed_mean_uw
+    scale = Fraction(len(report.measured_blocks), len(report.missing_meter))
+    return -hi * scale, -lo * scale

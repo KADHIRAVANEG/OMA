@@ -76,3 +76,12 @@ def test_sensitivity_needs_all_missing_meter_bounds_and_never_imputes_failed_ser
         mod.sensitivity(roster, (a, failed), (envelope,))
     with pytest.raises(ValueError, match="duplicate"):
         mod.sensitivity(roster, (a, b), (envelope, envelope))
+
+
+def test_tie_threshold_uses_equal_planned_weights_and_does_not_claim_identification():
+    roster = mod.Roster("bench", tuple(block(k, i, i + 1) for i, k in enumerate("abc")))
+    a = mod.BlockRecord("a", "bench", "met", ("a1", "a2"), Bounds(-8, -4))
+    b = mod.BlockRecord("b", "bench", "met", ("b1", "b2"), Bounds(-5, -1))
+    c = mod.BlockRecord("c", "bench", "met", ("c1", "c2"), None)
+    assert mod.tie_threshold(roster, (a, b, c)) == (5, 13)
+    assert mod.tie_threshold(roster, (a, b)) is None
