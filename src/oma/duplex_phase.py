@@ -27,3 +27,21 @@ def peak_at_offset(a: tuple[Event, ...], b: tuple[Event, ...], width_us: int, sh
     times = [(e.time_us, e.useful_bytes) for e in a]
     times.extend((e.time_us + shift, e.useful_bytes) for e in b)
     return max_weighted_overlap((time - width_us + 1, time, size) for time, size in times)
+
+
+def offset_candidates(
+    a: tuple[Event, ...], b: tuple[Event, ...], width_us: int, lo: int, hi: int
+) -> tuple[int, ...]:
+    """One offset representative per region of identical window membership."""
+    if any(type(v) is not int for v in (width_us, lo, hi)) or width_us <= 0 or lo > hi:
+        raise ValueError("positive width and ordered integer offset bounds required")
+    candidates = {lo}
+    for x in a:
+        for y in b:
+            start = x.time_us - y.time_us - width_us + 1
+            end_after = x.time_us - y.time_us + width_us
+            if lo < start <= hi:
+                candidates.add(start)
+            if lo < end_after <= hi:
+                candidates.add(end_after)
+    return tuple(sorted(candidates))
