@@ -93,3 +93,25 @@ def bracket_exclusions(window: MeterInterval, rows: tuple[IssuedRead, ...]) -> t
     if rows[0].raw is None:
         return ("initial_clear_reply_missing",)
     return ()
+
+
+@dataclass(frozen=True)
+class Result:
+    status: str
+    reasons: tuple[str, ...]
+    flagged_reads: tuple[str, ...] = ()
+
+
+def assess(window: MeterInterval, rows: tuple[IssuedRead, ...], witness: Witness) -> Result:
+    reasons = (
+        witness.exclusions()
+        + ledger_exclusions(rows, witness.owner)
+        + bracket_exclusions(window, rows)
+    )
+    missing = tuple(r.key for r in rows if r.raw is None)
+    if missing:
+        reasons += tuple(f"{key}:issued_read_reply_missing" for key in missing)
+    flagged = tuple(r.key for r in rows[1:] if r.raw is not None and mask_seen(r.raw, witness.mask))
+    if flagged:
+        return Result("flag_retained", reasons, flagged)
+    return Result("unknown" if reasons else "no_event_in_qualified_history", reasons)

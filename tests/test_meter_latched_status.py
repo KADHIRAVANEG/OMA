@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from oma.meter_coverage import MeterInterval
@@ -5,6 +7,7 @@ from oma.meter_latched_status import (
     WT310E_ELEMENT1_CURRENT_PEAK_OVER,
     IssuedRead,
     Witness,
+    assess,
     bracket_exclusions,
     ledger_exclusions,
     mask_seen,
@@ -51,3 +54,12 @@ def test_bracket_uses_worst_case_read_execution_time():
     assert not bracket_exclusions(
         w, (IssuedRead("b", "logger", 7, 8, 0), IssuedRead("e", "logger", 90, 92, 0))
     )
+
+
+def test_later_zero_cannot_repair_an_issued_read_with_lost_reply():
+    w = MeterInterval(10, 90)
+    first, last = IssuedRead("b", "logger", 5, 6, 0), IssuedRead("e", "logger", 90, 92, 0)
+    middle = IssuedRead("m", "logger", 50, 52, None)
+    assert assess(w, (first, middle, last), witness()).status == "unknown"
+    assert assess(w, (first, last), witness()).status == "no_event_in_qualified_history"
+    assert assess(w, (first, replace(middle, raw=257), last), witness()).flagged_reads == ("m",)
