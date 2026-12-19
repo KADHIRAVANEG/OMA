@@ -65,3 +65,23 @@ class BlockRecord:
             raise ValueError("matched service requires two linked captures")
         if self.delta_uw is not None and self.service != "met":
             raise ValueError("power contrast requires matched service")
+
+
+def bind_records(
+    roster: Roster, records: tuple[BlockRecord, ...]
+) -> tuple[BlockRecord | None, ...]:
+    """Preserve absent planned entries and reject cross-block capture reuse."""
+    planned = {b.block_id for b in roster.blocks}
+    indexed: dict[str, BlockRecord] = {}
+    used: set[str] = set()
+    for record in records:
+        if record.scope != roster.scope or record.block_id not in planned:
+            raise ValueError("outcome is outside the planned roster scope")
+        if record.block_id in indexed:
+            raise ValueError("multiple outcomes for one planned block")
+        if record.capture_ids is not None:
+            if used.intersection(record.capture_ids):
+                raise ValueError("capture reused across blocks")
+            used.update(record.capture_ids)
+        indexed[record.block_id] = record
+    return tuple(indexed.get(b.block_id) for b in roster.blocks)

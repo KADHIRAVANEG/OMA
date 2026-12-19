@@ -26,3 +26,16 @@ def test_failed_service_is_not_a_power_contrast():
         mod.BlockRecord("a", "bench", "met", None, None)
     with pytest.raises(ValueError, match="distinct"):
         mod.BlockRecord("a", "bench", "met", ("x", "x"), Bounds(-2, -1))
+
+
+def test_binding_preserves_missing_and_rejects_capture_reuse():
+    roster = mod.Roster("bench", (block("a", 1, 2), block("b", 2, 3)))
+    second = mod.BlockRecord("b", "bench", "met", ("x", "y"), None)
+    assert mod.bind_records(roster, (second,)) == (None, second)
+    first = mod.BlockRecord("a", "bench", "failed", ("z", "x"), None)
+    with pytest.raises(ValueError, match="reused"):
+        mod.bind_records(roster, (second, first))
+    with pytest.raises(ValueError, match="multiple"):
+        mod.bind_records(roster, (second, second))
+    with pytest.raises(ValueError, match="outside"):
+        mod.bind_records(roster, (mod.BlockRecord("b", "elsewhere", "unknown", None, None),))
