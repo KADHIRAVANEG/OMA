@@ -1,0 +1,125 @@
+{
+  "evidence": "synthetic",
+  "cap": {
+    "window_us": 1000,
+    "useful_bytes": 1536
+  },
+  "left": {
+    "capture_id": "smooth",
+    "boundary": "synthetic",
+    "direction": "ab",
+    "profile": "invented-256-byte-udp",
+    "start_us": 0,
+    "stop_us": 2000,
+    "complete": true,
+    "events": [
+      {
+        "key": "0",
+        "earliest_us": 123,
+        "latest_us": 127,
+        "useful_bytes": 256
+      },
+      {
+        "key": "1",
+        "earliest_us": 373,
+        "latest_us": 377,
+        "useful_bytes": 256
+      },
+      {
+        "key": "2",
+        "earliest_us": 623,
+        "latest_us": 627,
+        "useful_bytes": 256
+      },
+      {
+        "key": "3",
+        "earliest_us": 873,
+        "latest_us": 877,
+        "useful_bytes": 256
+      },
+      {
+        "key": "4",
+        "earliest_us": 1123,
+        "latest_us": 1127,
+        "useful_bytes": 256
+      },
+      {
+        "key": "5",
+        "earliest_us": 1373,
+        "latest_us": 1377,
+        "useful_bytes": 256
+      },
+      {
+        "key": "6",
+        "earliest_us": 1623,
+        "latest_us": 1627,
+        "useful_bytes": 256
+      },
+      {
+        "key": "7",
+        "earliest_us": 1873,
+        "latest_us": 1877,
+        "useful_bytes": 256
+      }
+    ]
+  },
+  "right": {
+    "capture_id": "clustered",
+    "boundary": "synthetic",
+    "direction": "ab",
+    "profile": "invented-256-byte-udp",
+    "start_us": 0,
+    "stop_us": 2000,
+    "complete": true,
+    "events": [
+      {
+        "key": "0",
+        "earliest_us": 938,
+        "latest_us": 942,
+        "useful_bytes": 256
+      },
+      {
+        "key": "1",
+        "earliest_us": 948,
+        "latest_us": 952,
+        "useful_bytes": 256
+      },
+      {
+        "key": "2",
+        "earliest_us": 958,
+        "latest_us": 962,
+        "useful_bytes": 256
+      },
+      {
+        "key": "3",
+        "earliest_us": 968,
+        "latest_us": 972,
+        "useful_bytes": 256
+      },
+      {
+        "key": "4",
+        "earliest_us": 1008,
+        "latest_us": 1012,
+        "useful_bytes": 256
+      },
+      {
+        "key": "5",
+        "earliest_us": 1018,
+        "latest_us": 1022,
+        "useful_bytes": 256
+      },
+      {
+        "key": "6",
+        "earliest_us": 1028,
+        "latest_us": 1032,
+        "useful_bytes": 256
+      },
+      {
+        "key": "7",
+        "earliest_us": 1038,
+        "latest_us": 1042,
+        "useful_bytes": 256
+      }
+    ]
+  }
+}
