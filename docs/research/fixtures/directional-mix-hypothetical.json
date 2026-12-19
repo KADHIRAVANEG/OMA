@@ -1,0 +1,23 @@
+{
+  "evidence": "hypothetical",
+  "useful_ceiling_per_direction_bps": 28000000000,
+  "copper": {
+    "fixed_w": ["0.44", "0.46"],
+    "ab_increment_w": ["0.11", "0.13"],
+    "ba_increment_w": ["0.41", "0.43"]
+  },
+  "optical": {
+    "fixed_w": ["0.49", "0.51"],
+    "ab_increment_w": ["0.31", "0.33"],
+    "ba_increment_w": ["0.11", "0.13"]
+  },
+  "service": {
+    "copper": {"ab": true, "ba": true},
+    "optical": {"ab": true, "ba": true}
+  },
+  "splits": [
+    {"ab": "3/4", "ba": "1/4"},
+    {"ab": "1/2", "ba": "1/2"},
+    {"ab": "1/4", "ba": "3/4"}
+  ]
+}

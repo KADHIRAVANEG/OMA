@@ -90,3 +90,20 @@ def test_split_envelope_matches_explicit_load_and_coefficient_corners():
 def test_total_above_either_physical_aggregate_bound_is_rejected(bad):
     with pytest.raises(ValueError):
         feasible_ab_share(bad)
+
+
+def test_standalone_fixture_replays_exactly():
+    import hashlib
+    from pathlib import Path
+
+    from oma.directional_mix import replay
+
+    raw = Path("docs/research/fixtures/directional-mix-hypothetical.json").read_bytes()
+    result = replay(raw)
+    assert result["evidence"] == "hypothetical"
+    assert result["input_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert isinstance(result["rows"], list)
+    assert [r["ranking"] for r in result["rows"]] == ["copper_lower", "unresolved", "optical_lower"]
+    assert {tuple(r["all_splits_delta_w"]) for r in result["rows"]} == {("-29/100", "29/100")}
+    with pytest.raises(ValueError, match="hypothetical assumptions"):
+        replay(raw.replace(b'"hypothetical"', b'"measured"'))
