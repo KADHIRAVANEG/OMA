@@ -128,6 +128,8 @@ class IntegrationResult:
     reasons: tuple[str, ...] = ()
     corrected_uj: Bounds | None = None
     additive_uj: Bounds | None = None
+    accepted_window: MeterInterval | None = None
+    scope: str | None = None
 
 
 def qualify(
@@ -157,13 +159,25 @@ def qualify(
         )
     status = "bounded_substitution" if substitutions else "no_substitution_reported"
     return IntegrationResult(
-        status, corrected_uj=(max(Fraction(0), lo), hi), additive_uj=correction
+        status,
+        corrected_uj=(max(Fraction(0), lo), hi),
+        additive_uj=correction,
+        accepted_window=accepted,
+        scope=range_evidence.scope,
     )
 
 
-def mean_power_w(result: IntegrationResult, window: MeterInterval) -> Bounds | None:
+def mean_power_w(result: IntegrationResult) -> Bounds | None:
     """Display an already accepted aggregate as full-window mean, never per-bin watts."""
-    if result.corrected_uj is None:
+    if result.corrected_uj is None or result.accepted_window is None:
         return None
     lo, hi = result.corrected_uj
-    return lo / window.duration_us, hi / window.duration_us
+    return lo / result.accepted_window.duration_us, hi / result.accepted_window.duration_us
+
+
+def mean_difference_w(left: IntegrationResult, right: IntegrationResult) -> Bounds | None:
+    """Right minus left, an arithmetic diagnostic only, not matched service evidence."""
+    a, b = mean_power_w(left), mean_power_w(right)
+    if a is None or b is None or left.scope != right.scope or not left.scope:
+        return None
+    return b[0] - a[1], b[1] - a[0]

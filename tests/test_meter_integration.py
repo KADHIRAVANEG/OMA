@@ -8,6 +8,7 @@ from oma.meter_integration import (
     Substitution,
     bound_reported,
     correction_set,
+    mean_difference_w,
     mean_power_w,
     qualify,
 )
@@ -104,4 +105,14 @@ def test_known_internal_substitution_creates_a_four_milliwatt_mean_bound():
     mark = Substitution("1", MeterInterval(0, 600_000), (F(4), F(12)), (F(8), F(8)), "invented")
     result = qualify(e.window, *endpoints(), e, (mark,), continuous=True)
     assert result.corrected_uj == (F(4_797_600_000), F(4_802_400_000))
-    assert mean_power_w(result, e.window) == (F("7.996"), F("8.004"))
+    assert mean_power_w(result) == (F("7.996"), F("8.004"))
+
+
+def test_corrected_difference_can_erase_apparent_advantage():
+    e = evidence()
+    a = qualify(e.window, *endpoints(4_798_200_000), e, (), continuous=True)
+    f = evidence("bounded")
+    mark = Substitution("1", MeterInterval(0, 600_000), (F(4), F(12)), (F(8), F(8)), "invented")
+    b = qualify(f.window, *endpoints(), f, (mark,), continuous=True)
+    assert mean_difference_w(a, b) == (F("-0.001"), F("0.007"))
+    assert mean_difference_w(a, replace(b, scope="one-switch")) is None
