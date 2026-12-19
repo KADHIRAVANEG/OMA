@@ -1,3 +1,5 @@
+from itertools import product
+
 from oma.duplex_phase import Event, offset_candidates, peak_at_offset, peak_bounds
 
 
@@ -28,3 +30,16 @@ def test_shared_offset_cannot_move_each_packet_independently():
 def test_large_offset_interval_does_not_require_one_evaluation_per_microsecond():
     a, b = (Event("a", 0, 3),), (Event("b", 1, 5),)
     assert peak_bounds(a, b, 10, -(10**12), 10**12) == (5, 8)
+
+
+def test_breakpoint_search_matches_a_direct_weighted_window_oracle():
+    locations = tuple(product(range(3), repeat=2))
+    for xs, ys, width in product(locations, locations, range(1, 4)):
+        a = tuple(Event(str(i), t, i + 1) for i, t in enumerate(xs))
+        b = tuple(Event(str(i), t, i + 4) for i, t in enumerate(ys))
+        brute = []
+        for offset in range(-3, 4):
+            events = [(t, i + 1) for i, t in enumerate(xs)]
+            events += [(t + offset, i + 4) for i, t in enumerate(ys)]
+            brute.append(max(sum(w for t, w in events if s <= t < s + width) for s in range(-6, 6)))
+        assert peak_bounds(a, b, width, -3, 3) == (min(brute), max(brute))
