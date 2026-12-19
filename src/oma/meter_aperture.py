@@ -1,6 +1,7 @@
 """Offline bounds for explicitly witnessed meter apertures and accepted windows."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 from oma.meter_coverage import MeterInterval as Span
 
@@ -116,3 +117,14 @@ def full_window_energy(result: Coverage, uncovered_power_uw: Bounds | None = Non
         result.observed_pj.lower + gap_us * uncovered_power_uw.lower,
         result.observed_pj.upper + gap_us * uncovered_power_uw.upper,
     )
+
+
+def full_window_mean_uw(
+    result: Coverage, uncovered_power_uw: Bounds | None = None
+) -> tuple[Fraction, Fraction] | None:
+    """Divide by the accepted duration, not the sum of aperture durations."""
+    total = full_window_energy(result, uncovered_power_uw)
+    if total is None:
+        return None
+    duration = result.accepted.duration_us
+    return Fraction(total.lower, duration), Fraction(total.upper, duration)

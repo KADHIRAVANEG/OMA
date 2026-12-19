@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import pytest
 
 from oma.meter_aperture import (
@@ -7,6 +9,7 @@ from oma.meter_aperture import (
     allocate_energy,
     coverage,
     full_window_energy,
+    full_window_mean_uw,
     intersection,
 )
 
@@ -68,3 +71,10 @@ def test_unknown_gaps_withhold_total_and_signed_gap_envelope_is_separate():
     empty = coverage(Span(0, 4), "run", ())
     assert full_window_energy(empty) is None
     assert full_window_energy(empty, Bounds(0, 3)) == Bounds(0, 12)
+
+
+def test_window_mean_is_exact_and_uses_the_full_accepted_window():
+    row = Aperture("a", "run", Span(1, 3), Bounds(8, 10), Bounds(0, 10))
+    result = coverage(Span(0, 3), "run", (row,))
+    assert full_window_mean_uw(result) is None
+    assert full_window_mean_uw(result, Bounds(1, 3)) == (Fraction(3), Fraction(13, 3))
