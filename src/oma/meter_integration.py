@@ -159,3 +159,11 @@ def qualify(
     return IntegrationResult(
         status, corrected_uj=(max(Fraction(0), lo), hi), additive_uj=correction
     )
+
+
+def mean_power_w(result: IntegrationResult, window: MeterInterval) -> Bounds | None:
+    """Display an already accepted aggregate as full-window mean, never per-bin watts."""
+    if result.corrected_uj is None:
+        return None
+    lo, hi = result.corrected_uj
+    return lo / window.duration_us, hi / window.duration_us
