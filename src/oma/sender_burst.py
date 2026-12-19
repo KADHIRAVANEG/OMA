@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 
 def max_weighted_overlap(ranges: Iterable[tuple[int, int, int]]) -> int:
@@ -18,3 +19,34 @@ def max_weighted_overlap(ranges: Iterable[tuple[int, int, int]]) -> int:
         active += changes[event]
         peak = max(peak, active)
     return peak
+
+
+@dataclass(frozen=True)
+class Departure:
+    """A single datagram's unique capture key, bounded event time and useful payload."""
+
+    key: str
+    earliest_us: int
+    latest_us: int
+    useful_bytes: int
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.key, str) or not self.key.strip():
+            raise ValueError("departure must have a capture key")
+        if any(type(v) is not int for v in (self.earliest_us, self.latest_us, self.useful_bytes)):
+            raise ValueError("event bounds and payload must be integers")
+        if self.earliest_us > self.latest_us or self.useful_bytes <= 0:
+            raise ValueError("invalid bounded departure or payload size")
+
+    def starts(self, width_us: int, *, certain: bool) -> tuple[int, int, int]:
+        """Integer starts covering the entire event interval, or intersecting it."""
+        lo, hi = self.earliest_us, self.latest_us
+        return (
+            (hi - width_us + 1, lo, self.useful_bytes)
+            if certain
+            else (
+                lo - width_us + 1,
+                hi,
+                self.useful_bytes,
+            )
+        )
