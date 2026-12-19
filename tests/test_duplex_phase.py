@@ -1,6 +1,6 @@
 from itertools import product
 
-from oma.duplex_phase import Event, Trace, offset_candidates, peak_at_offset, peak_bounds
+from oma.duplex_phase import Alignment, Event, Trace, offset_candidates, peak_at_offset, peak_bounds
 
 
 def test_opposite_direction_events_can_coincide():
@@ -68,3 +68,15 @@ def test_trace_eligibility_is_not_inferred_from_event_presence():
         "duplicate_within_direction",
         "event_outside_capture_coverage",
     )
+
+
+def test_offset_must_preserve_both_coverage_and_event_membership():
+    a, b = trace("x", "ab", [10]), trace("y", "ba", [1, 1990])
+    assert not Alignment(0, 2000, -1, 9, "synthetic").exclusions(a, b)
+    assert Alignment(0, 2000, -2, 10, None).exclusions(a, b) == (
+        "unbounded_relative_clock",
+        "offset_can_change_analyzed_event_membership",
+    )
+    assert "coverage_incomplete_for_some_offsets" in Alignment(
+        0, 2000, -101, 101, "synthetic"
+    ).exclusions(a, b)

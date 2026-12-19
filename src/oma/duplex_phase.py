@@ -93,3 +93,44 @@ class Trace:
         if any(not self.start_us <= e.time_us < self.stop_us for e in self.events):
             reasons.append("event_outside_capture_coverage")
         return tuple(reasons)
+
+
+@dataclass(frozen=True)
+class Alignment:
+    start_us: int
+    stop_us: int
+    offset_lo_us: int
+    offset_hi_us: int
+    clock_evidence: str | None
+
+    def __post_init__(self) -> None:
+        if any(
+            type(x) is not int
+            for x in (self.start_us, self.stop_us, self.offset_lo_us, self.offset_hi_us)
+        ):
+            raise ValueError("coverage and relative offset require integer times")
+        if self.start_us >= self.stop_us or self.offset_lo_us > self.offset_hi_us:
+            raise ValueError("invalid coverage or offset interval")
+        if self.clock_evidence is not None and (
+            not isinstance(self.clock_evidence, str) or not self.clock_evidence.strip()
+        ):
+            raise ValueError("clock evidence label must not be empty")
+
+    def exclusions(self, a: Trace, b: Trace) -> tuple[str, ...]:
+        reasons = []
+        if self.clock_evidence is None:
+            reasons.append("unbounded_relative_clock")
+        if not (
+            a.start_us <= self.start_us
+            and self.stop_us <= a.stop_us
+            and b.start_us + self.offset_hi_us <= self.start_us
+            and self.stop_us <= b.stop_us + self.offset_lo_us
+        ):
+            reasons.append("coverage_incomplete_for_some_offsets")
+        if any(not self.start_us <= e.time_us < self.stop_us for e in a.events) or any(
+            e.time_us + self.offset_lo_us < self.start_us
+            or e.time_us + self.offset_hi_us >= self.stop_us
+            for e in b.events
+        ):
+            reasons.append("offset_can_change_analyzed_event_membership")
+        return tuple(reasons)
