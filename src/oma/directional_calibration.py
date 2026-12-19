@@ -61,3 +61,45 @@ class CalibrationPlan:
         }
         ab, ba = targets[role]
         return Fraction(ab), Fraction(ba)
+
+
+@dataclass(frozen=True)
+class Sample:
+    """One aligned, time-stamped aggregate, not a raw meter or counter capture."""
+
+    role: str
+    capture: str
+    setup: str
+    scope: str
+    profile: str
+    start_us: int
+    stop_us: int
+    ab_bits: int
+    ba_bits: int
+    power_w: Bounds
+    complete: bool | None
+
+    def __post_init__(self) -> None:
+        for label in (self.role, self.capture, self.setup, self.scope, self.profile):
+            if not isinstance(label, str) or not label.strip():
+                raise ValueError("sample identity and labels must not be empty")
+        if any(
+            type(x) is not int for x in (self.start_us, self.stop_us, self.ab_bits, self.ba_bits)
+        ):
+            raise ValueError("time and delivered useful bits must be integers")
+        if not 0 <= self.start_us < self.stop_us or min(self.ab_bits, self.ba_bits) < 0:
+            raise ValueError("positive-duration window and nonnegative useful bits required")
+        if type(self.complete) is not bool and self.complete is not None:
+            raise ValueError("completeness must be true, false or unknown")
+        _validated_power(self.power_w)
+
+    @property
+    def duration_us(self) -> int:
+        return self.stop_us - self.start_us
+
+    @property
+    def rates_bps(self) -> tuple[Fraction, Fraction]:
+        return (
+            Fraction(self.ab_bits * 1_000_000, self.duration_us),
+            Fraction(self.ba_bits * 1_000_000, self.duration_us),
+        )

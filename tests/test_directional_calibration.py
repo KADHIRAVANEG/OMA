@@ -3,7 +3,7 @@ from itertools import product
 
 import pytest
 
-from oma.directional_calibration import CalibrationPlan, interaction_w
+from oma.directional_calibration import CalibrationPlan, Sample, interaction_w
 
 
 def test_interaction_bounds_match_all_corners():
@@ -25,3 +25,16 @@ def test_plan_matches_each_direction_not_just_total():
     assert plan.rates("duplex") == (300, 200)
     with pytest.raises(ValueError, match="positive integers"):
         CalibrationPlan("pair", "ac", "udp", True, 200, 100_000, F(1, 20))
+
+
+def sample(role, start, ab, ba, power, *, complete=True, scope="pair-ac"):
+    return Sample(
+        role, role, "pair", scope, "udp", start, start + 1_000_000, ab, ba, power, complete
+    )
+
+
+def test_sample_derives_exact_directional_rates_from_unique_useful_bits():
+    row = Sample("ab", "run1", "pair", "pair-ac", "udp", 9, 12, 1, 0, (F(4), F(4)), True)
+    assert row.rates_bps == (F(1_000_000, 3), F(0))
+    with pytest.raises(ValueError, match="time and delivered"):
+        sample("ab", 0, True, 0, (F(4), F(4)))
