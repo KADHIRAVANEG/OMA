@@ -1,0 +1,31 @@
+{
+  "evidence": "synthetic",
+  "range": {
+    "channel": "E1",
+    "epoch": "invented-1",
+    "scope": "both-switches-ac",
+    "source": "invented-complete-range-history",
+    "substitution_state": "bounded",
+    "full_range_record": true,
+    "clipping_excluded": true,
+    "floor_excluded": true
+  },
+  "window": [0, 600000000],
+  "start": {"timestamp_us": 0, "channel": "E1", "epoch": "invented-1", "total_uj": [0, 0]},
+  "stop": {
+    "timestamp_us": 600000000,
+    "channel": "E1",
+    "epoch": "invented-1",
+    "total_uj": [4800000000, 4800000000]
+  },
+  "continuous": true,
+  "substitutions": [
+    {
+      "id": "invented-range-change",
+      "window": [199400000, 200000000],
+      "actual_w": ["4", "12"],
+      "inserted_w": ["8", "8"],
+      "source": "invented-independent-intervals"
+    }
+  ]
+}
