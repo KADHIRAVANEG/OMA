@@ -37,3 +37,17 @@ def minimum_units(target: Fraction, alpha: Fraction) -> int | None:
         else:
             lo = mid + 1
     return lo
+
+
+def upper_bound_ppm(n: int, alpha: Fraction) -> int:
+    """Return an upward-rounded event-probability bound in parts per million."""
+    _count(n)
+    _probability(alpha)
+    lo, hi = 1, 1_000_000
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if excludes_target(n, Fraction(mid, 1_000_000), alpha):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
