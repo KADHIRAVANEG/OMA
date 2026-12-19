@@ -66,3 +66,35 @@ class Exchange:
             and self.ordered_boundary_verified is not None
         ):
             raise ValueError("causal boundary evidence must be boolean or unknown")
+
+
+@dataclass(frozen=True)
+class BoundResult:
+    interval_us: tuple[int, int] | None
+    reasons: tuple[str, ...] = ()
+
+
+def intersect(
+    exchanges: tuple[Exchange, ...], wanted_a: ClockIdentity, wanted_b: ClockIdentity
+) -> BoundResult:
+    """Intersect admissible exchanges; never average contradictions away."""
+    reasons = []
+    if not exchanges:
+        reasons.append("no_exchanges")
+    if len({x.key for x in exchanges}) != len(exchanges):
+        reasons.append("duplicate_marker_identity")
+    bounds = []
+    for row in exchanges:
+        if (row.clock_a, row.clock_b) != (wanted_a, wanted_b):
+            reasons.append(f"{row.key}:clock_origin_epoch_or_source_mismatch")
+        if row.ordered_boundary_verified is not True:
+            reasons.append(f"{row.key}:causal_boundary_not_verified")
+        result = offset_bounds(row.a, row.b, row.c, row.d)
+        if result is None:
+            reasons.append(f"{row.key}:incompatible_timestamp_order")
+        else:
+            bounds.append(result)
+    if reasons:
+        return BoundResult(None, tuple(reasons))
+    lo, hi = max(x[0] for x in bounds), min(x[1] for x in bounds)
+    return BoundResult((lo, hi)) if lo <= hi else BoundResult(None, ("disjoint_offsets",))

@@ -1,8 +1,9 @@
+from dataclasses import replace
 from itertools import product
 
 import pytest
 
-from oma.marker_clock import ClockIdentity, Exchange, Stamp, offset_bounds
+from oma.marker_clock import ClockIdentity, Exchange, Stamp, intersect, offset_bounds
 
 
 def test_stamp_bounds_can_cross_clock_origin():
@@ -48,3 +49,22 @@ def test_marker_clock_metadata_and_verification_are_explicit():
     with pytest.raises(ValueError, match="origin"):
         ClockIdentity("A", "", "rx")
     assert exchange("m", (1, 2, 2, 3)).ordered_boundary_verified is True
+
+
+def test_markers_from_same_epoch_intersect_without_estimating_delay():
+    a = exchange("first", (1000, 1008, 1012, 1019))
+    b = exchange("second", (2000, 2011, 2020, 2023))
+    assert intersect((a, b), a.clock_a, a.clock_b).interval_us == (-8, 3)
+    assert intersect((a, a), a.clock_a, a.clock_b).reasons == ("duplicate_marker_identity",)
+    wrong = replace(b, clock_b=replace(b.clock_b, epoch="rebooted"))
+    assert intersect((a, wrong), a.clock_a, a.clock_b).interval_us is None
+    assert (
+        intersect((a, replace(b, ordered_boundary_verified=None)), a.clock_a, a.clock_b).interval_us
+        is None
+    )
+
+
+def test_disjoint_causal_bounds_are_inconsistent_not_an_average():
+    a = exchange("one", (0, 0, 0, 1))
+    b = exchange("two", (10, 0, 0, 11))
+    assert intersect((a, b), a.clock_a, a.clock_b).reasons == ("disjoint_offsets",)
