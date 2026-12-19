@@ -30,3 +30,17 @@ class IssuedRead:
             raise ValueError("ordered integer issue and close times required")
         if self.raw is not None and (type(self.raw) is not int or self.raw < 0):
             raise ValueError("reply must be a retained integer or absent")
+
+
+def ledger_exclusions(rows: tuple[IssuedRead, ...], owner: str) -> tuple[str, ...]:
+    reasons = []
+    if len({r.key for r in rows}) != len(rows):
+        reasons.append("duplicate_issued_read")
+    if any(r.owner != owner for r in rows):
+        reasons.append("reader_identity_conflict")
+    if any(
+        a.closed_us > b.issue_us or a.issue_us >= b.issue_us
+        for a, b in zip(rows, rows[1:], strict=False)
+    ):
+        reasons.append("reads_not_strictly_ordered_and_serialized")
+    return tuple(reasons)

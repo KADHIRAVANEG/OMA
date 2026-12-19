@@ -1,6 +1,11 @@
 import pytest
 
-from oma.meter_latched_status import WT310E_ELEMENT1_CURRENT_PEAK_OVER, IssuedRead, mask_seen
+from oma.meter_latched_status import (
+    WT310E_ELEMENT1_CURRENT_PEAK_OVER,
+    IssuedRead,
+    ledger_exclusions,
+    mask_seen,
+)
 
 
 def test_readiness_bit_does_not_replace_full_reply():
@@ -17,3 +22,12 @@ def test_lost_reply_is_not_a_retained_zero():
     assert IssuedRead("q", "logger", 1, 2, 0).raw == 0
     with pytest.raises(ValueError, match="retained integer"):
         IssuedRead("q", "logger", 1, 2, False)
+
+
+def test_ledger_does_not_merge_duplicate_ids_or_competing_readers():
+    rows = IssuedRead("x", "logger", 1, 3, 0), IssuedRead("x", "other", 2, 4, 0)
+    assert ledger_exclusions(rows, "logger") == (
+        "duplicate_issued_read",
+        "reader_identity_conflict",
+        "reads_not_strictly_ordered_and_serialized",
+    )
