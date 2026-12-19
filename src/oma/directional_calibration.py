@@ -177,3 +177,51 @@ def interior_residual_w(
         Fraction(1),
     )
     return _linear_box(weights, terms)
+
+
+@dataclass(frozen=True)
+class HoldoutPlan:
+    ab_bps: int
+    ba_bps: int
+
+    def fractions(self, plan: CalibrationPlan) -> tuple[Fraction, Fraction]:
+        if (
+            type(self.ab_bps) is not int
+            or type(self.ba_bps) is not int
+            or not 0 < self.ab_bps < plan.axis_ab_bps
+            or not 0 < self.ba_bps < plan.axis_ba_bps
+        ):
+            raise ValueError("each holdout rate must lie inside its calibration axis")
+        return Fraction(self.ab_bps, plan.axis_ab_bps), Fraction(self.ba_bps, plan.axis_ba_bps)
+
+
+def assess_holdout(
+    plan: CalibrationPlan,
+    samples: tuple[Sample, ...],
+    holdout_plan: HoldoutPlan,
+    holdout: Sample,
+) -> Decision:
+    """Check one declared interior point without using its power to fit the model."""
+    a, b = holdout_plan.fractions(plan)
+    reasons = list(qualify(plan, samples))
+    if holdout.role != "holdout" or (holdout.setup, holdout.scope, holdout.profile) != (
+        plan.setup,
+        plan.scope,
+        plan.profile,
+    ):
+        reasons.append("holdout:identity_scope_or_profile_mismatch")
+    if any(row.capture == holdout.capture for row in samples):
+        reasons.append("holdout:duplicate_capture")
+    if any(max(r.start_us, holdout.start_us) < min(r.stop_us, holdout.stop_us) for r in samples):
+        reasons.append("holdout:overlapping_window")
+    if holdout.complete is not True or holdout.duration_us != plan.duration_us:
+        reasons.append("holdout:incomplete_or_wrong_duration")
+    if holdout.rates_bps != (Fraction(holdout_plan.ab_bps), Fraction(holdout_plan.ba_bps)):
+        reasons.append("holdout:directional_service_mismatch")
+    if reasons:
+        return Decision("unqualified", tuple(reasons))
+    rows = {row.role: row for row in samples}
+    residual = interior_residual_w(
+        rows["idle"].power_w, rows["ab"].power_w, rows["ba"].power_w, holdout.power_w, a, b
+    )
+    return Decision(residual_status(residual, plan.margin_w), (), residual)

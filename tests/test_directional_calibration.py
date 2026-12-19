@@ -6,8 +6,10 @@ import pytest
 
 from oma.directional_calibration import (
     CalibrationPlan,
+    HoldoutPlan,
     Sample,
     assess,
+    assess_holdout,
     interaction_w,
     interior_residual_w,
     qualify,
@@ -122,3 +124,24 @@ def test_interior_residual_corners_on_both_sides_of_sum_one(x, y):
 def test_interior_screen_does_not_accept_endpoints_as_holdout():
     with pytest.raises(ValueError, match="strictly interior"):
         interior_residual_w(*((F(2), F(4)),) * 4, F(1), F(1, 3))
+
+
+def test_clean_corner_can_hide_interior_coupling():
+    plan, rows = roster()
+    held_out = sample("holdout", 4_000_000, 150, 100, (F("5.7"), F("5.7")))
+    assert assess(plan, rows).status == "within_margin"
+    decision = assess_holdout(plan, rows, HoldoutPlan(150, 100), held_out)
+    assert decision.residual_w == (F("0.2"), F("0.2"))
+    assert decision.status == "outside_margin"
+
+
+def test_holdout_does_not_accept_reused_evidence_or_wrong_mix():
+    plan, rows = roster()
+    held_out = replace(sample("holdout", 2_000_000, 149, 101, (F("5.5"), F("5.5"))), capture="ba")
+    decision = assess_holdout(plan, rows, HoldoutPlan(150, 100), held_out)
+    assert decision.reasons == (
+        "holdout:duplicate_capture",
+        "holdout:overlapping_window",
+        "holdout:directional_service_mismatch",
+    )
+    assert decision.residual_w is None
