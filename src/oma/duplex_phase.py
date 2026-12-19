@@ -45,3 +45,13 @@ def offset_candidates(
             if lo < end_after <= hi:
                 candidates.add(end_after)
     return tuple(sorted(candidates))
+
+
+def peak_bounds(
+    a: tuple[Event, ...], b: tuple[Event, ...], width_us: int, lo: int, hi: int
+) -> tuple[int, int]:
+    """Exact extrema when all B events share the same, otherwise unknown, translation."""
+    peaks = [
+        peak_at_offset(a, b, width_us, shift) for shift in offset_candidates(a, b, width_us, lo, hi)
+    ]
+    return min(peaks), max(peaks)

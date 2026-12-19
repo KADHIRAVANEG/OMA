@@ -1,4 +1,4 @@
-from oma.duplex_phase import Event, offset_candidates, peak_at_offset
+from oma.duplex_phase import Event, offset_candidates, peak_at_offset, peak_bounds
 
 
 def test_opposite_direction_events_can_coincide():
@@ -17,3 +17,14 @@ def test_offset_candidates_keep_entry_and_exit_with_strict_width():
     assert offset_candidates(a, b, 5, -100, 100) == (-100, -14, -5)
     assert offset_candidates(a, b, 5, -14, -6) == (-14,)
     assert offset_candidates(a, b, 5, -6, -5) == (-6, -5)
+
+
+def test_shared_offset_cannot_move_each_packet_independently():
+    a = (Event("a", 100, 10),)
+    b = Event("b1", 90, 10), Event("b2", 110, 10)
+    assert peak_bounds(a, b, 2, -10, 10) == (10, 20)
+
+
+def test_large_offset_interval_does_not_require_one_evaluation_per_microsecond():
+    a, b = (Event("a", 0, 3),), (Event("b", 1, 5),)
+    assert peak_bounds(a, b, 10, -(10**12), 10**12) == (5, 8)
