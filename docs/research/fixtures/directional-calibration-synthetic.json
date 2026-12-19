@@ -1,0 +1,100 @@
+{
+  "evidence": "synthetic",
+  "plan": {
+    "setup": "invented-pair-one-medium",
+    "scope": "both-endpoints-ac",
+    "profile": "udp-synthetic",
+    "axis_ab_bps": 300000000,
+    "axis_ba_bps": 200000000,
+    "duration_us": 10000000,
+    "margin_w": "0.05"
+  },
+  "samples": [
+    {
+      "role": "idle",
+      "capture": "synthetic-1",
+      "setup": "invented-pair-one-medium",
+      "scope": "both-endpoints-ac",
+      "profile": "udp-synthetic",
+      "start_us": 0,
+      "stop_us": 10000000,
+      "ab_bits": 0,
+      "ba_bits": 0,
+      "power_w": [
+        "3.99",
+        "4.01"
+      ],
+      "complete": true
+    },
+    {
+      "role": "ab",
+      "capture": "synthetic-2",
+      "setup": "invented-pair-one-medium",
+      "scope": "both-endpoints-ac",
+      "profile": "udp-synthetic",
+      "start_us": 20000000,
+      "stop_us": 30000000,
+      "ab_bits": 3000000000,
+      "ba_bits": 0,
+      "power_w": [
+        "4.99",
+        "5.01"
+      ],
+      "complete": true
+    },
+    {
+      "role": "ba",
+      "capture": "synthetic-3",
+      "setup": "invented-pair-one-medium",
+      "scope": "both-endpoints-ac",
+      "profile": "udp-synthetic",
+      "start_us": 40000000,
+      "stop_us": 50000000,
+      "ab_bits": 0,
+      "ba_bits": 2000000000,
+      "power_w": [
+        "5.99",
+        "6.01"
+      ],
+      "complete": true
+    },
+    {
+      "role": "duplex",
+      "capture": "synthetic-4",
+      "setup": "invented-pair-one-medium",
+      "scope": "both-endpoints-ac",
+      "profile": "udp-synthetic",
+      "start_us": 60000000,
+      "stop_us": 70000000,
+      "ab_bits": 3000000000,
+      "ba_bits": 2000000000,
+      "power_w": [
+        "6.99",
+        "7.01"
+      ],
+      "complete": true
+    }
+  ],
+  "holdout": {
+    "target": {
+      "ab_bps": 150000000,
+      "ba_bps": 100000000
+    },
+    "sample": {
+      "role": "holdout",
+      "capture": "synthetic-5",
+      "setup": "invented-pair-one-medium",
+      "scope": "both-endpoints-ac",
+      "profile": "udp-synthetic",
+      "start_us": 80000000,
+      "stop_us": 90000000,
+      "ab_bits": 1500000000,
+      "ba_bits": 1000000000,
+      "power_w": [
+        "5.69",
+        "5.71"
+      ],
+      "complete": true
+    }
+  }
+}
