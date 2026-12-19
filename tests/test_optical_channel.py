@@ -81,3 +81,26 @@ def test_passing_strand_cannot_average_away_failing_strand():
     pair = assess_duplex(ab, ba)
     assert pair.ab.overall == "within_declared_bounds"
     assert pair.ba.overall == pair.overall == "outside_declared_bounds"
+
+
+def test_vendor_context_case_is_reproducible_and_not_a_measurement():
+    from hashlib import sha256
+    from pathlib import Path
+
+    from oma.optical_channel_io import replay
+
+    raw = Path("docs/research/fixtures/optical-channel-illustration.json").read_bytes()
+    result = replay(raw)
+    assert result["input_sha256"] == sha256(raw).hexdigest()
+    rows = result["routes"]
+    assert isinstance(rows, list)
+    assert [x["overall"] for x in rows] == [
+        "within_declared_bounds",
+        "outside_declared_bounds",
+        "unresolved",
+    ]
+    assert all(x["receiver_gate"] == "within_declared_bounds" for x in rows)
+    assert rows[1]["channel_margin_db"] == ["-1", "-1"]
+    assert rows[2]["channel_margin_db"] is None
+    with pytest.raises(ValueError, match="illustrative"):
+        replay(raw.replace(b"illustrative_specification_screen", b"measured"))
