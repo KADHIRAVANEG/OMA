@@ -51,3 +51,6 @@ against another result can then straddle zero. These are not manufacturer
 specifications, accepted test results or an accuracy budget. Real
 comparisons still require matching delivered service, a common metered
 scope, and independent timing evidence.
+
+For meters that clear event flags on read, also retain a
+[full issued-read ledger](pilot-meter-latched-status.md).
