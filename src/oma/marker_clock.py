@@ -98,3 +98,45 @@ def intersect(
         return BoundResult(None, tuple(reasons))
     lo, hi = max(x[0] for x in bounds), min(x[1] for x in bounds)
     return BoundResult((lo, hi)) if lo <= hi else BoundResult(None, ("disjoint_offsets",))
+
+
+@dataclass(frozen=True)
+class EpochPlan:
+    a: ClockIdentity
+    b: ClockIdentity
+    start_a_us: int
+    stop_a_us: int
+    max_bracket_us: int
+    fixed_translation_verified: bool | None
+
+    def __post_init__(self) -> None:
+        if (
+            any(type(v) is not int for v in (self.start_a_us, self.stop_a_us, self.max_bracket_us))
+            or self.start_a_us >= self.stop_a_us
+            or self.max_bracket_us < 0
+        ):
+            raise ValueError("epoch requires a nonempty integer window and nonnegative bracket")
+        if (
+            type(self.fixed_translation_verified) is not bool
+            and self.fixed_translation_verified is not None
+        ):
+            raise ValueError("epoch continuity must be boolean or unknown")
+
+
+def qualify(plan: EpochPlan, exchanges: tuple[Exchange, ...]) -> BoundResult:
+    """Require bracket markers and independent evidence that the translation stays fixed."""
+    proof = intersect(exchanges, plan.a, plan.b)
+    reasons = list(proof.reasons)
+    if plan.fixed_translation_verified is not True:
+        reasons.append("fixed_translation_unverified")
+    prior = later = False
+    for row in exchanges:
+        if row.d.hi < plan.start_a_us:
+            prior |= plan.start_a_us - row.d.lo <= plan.max_bracket_us
+        elif row.a.lo >= plan.stop_a_us:
+            later |= row.a.hi - plan.stop_a_us <= plan.max_bracket_us
+        else:
+            reasons.append(f"{row.key}:possibly_inside_accepted_window")
+    if not (prior and later):
+        reasons.append("no_close_verified_bracket")
+    return BoundResult(None, tuple(reasons)) if reasons else proof

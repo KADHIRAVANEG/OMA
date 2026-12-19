@@ -3,7 +3,15 @@ from itertools import product
 
 import pytest
 
-from oma.marker_clock import ClockIdentity, Exchange, Stamp, intersect, offset_bounds
+from oma.marker_clock import (
+    ClockIdentity,
+    EpochPlan,
+    Exchange,
+    Stamp,
+    intersect,
+    offset_bounds,
+    qualify,
+)
 
 
 def test_stamp_bounds_can_cross_clock_origin():
@@ -68,3 +76,17 @@ def test_disjoint_causal_bounds_are_inconsistent_not_an_average():
     a = exchange("one", (0, 0, 0, 1))
     b = exchange("two", (10, 0, 0, 11))
     assert intersect((a, b), a.clock_a, a.clock_b).reasons == ("disjoint_offsets",)
+
+
+def test_bracketing_is_required_but_does_not_prove_fixed_translation():
+    p = exchange("p", (1000, 1008, 1012, 1019))
+    q = exchange("q", (2000, 2011, 2020, 2023))
+    plan = EpochPlan(p.clock_a, p.clock_b, 1100, 1900, 100, True)
+    assert qualify(plan, (p, q)).interval_us == (-8, 3)
+    assert qualify(replace(plan, fixed_translation_verified=None), (p, q)).reasons == (
+        "fixed_translation_unverified",
+    )
+    assert qualify(replace(plan, max_bracket_us=99), (p, q)).reasons == (
+        "no_close_verified_bracket",
+    )
+    assert qualify(replace(plan, stop_a_us=2001), (p, q)).interval_us is None
