@@ -1,8 +1,11 @@
 import pytest
 
+from oma.meter_coverage import MeterInterval
 from oma.meter_latched_status import (
     WT310E_ELEMENT1_CURRENT_PEAK_OVER,
     IssuedRead,
+    Witness,
+    bracket_exclusions,
     ledger_exclusions,
     mask_seen,
 )
@@ -30,4 +33,21 @@ def test_ledger_does_not_merge_duplicate_ids_or_competing_readers():
         "duplicate_issued_read",
         "reader_identity_conflict",
         "reads_not_strictly_ordered_and_serialized",
+    )
+
+
+def witness():
+    return Witness("WT310E", "element1", "epoch", "logger", 256, True, True, True)
+
+
+def test_bracket_uses_worst_case_read_execution_time():
+    w = MeterInterval(10, 90)
+    assert bracket_exclusions(
+        w, (IssuedRead("b", "logger", 9, 11, 0), IssuedRead("e", "logger", 90, 92, 0))
+    )
+    assert bracket_exclusions(
+        w, (IssuedRead("b", "logger", 7, 8, 0), IssuedRead("e", "logger", 89, 92, 0))
+    )
+    assert not bracket_exclusions(
+        w, (IssuedRead("b", "logger", 7, 8, 0), IssuedRead("e", "logger", 90, 92, 0))
     )

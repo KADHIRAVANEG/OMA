@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from oma.meter_coverage import MeterInterval
+
 WT310E_ELEMENT1_CURRENT_PEAK_OVER = 1 << 8
 
 
@@ -44,3 +46,50 @@ def ledger_exclusions(rows: tuple[IssuedRead, ...], owner: str) -> tuple[str, ..
     ):
         reasons.append("reads_not_strictly_ordered_and_serialized")
     return tuple(reasons)
+
+
+@dataclass(frozen=True)
+class Witness:
+    model: str
+    element: str
+    epoch: str
+    owner: str
+    mask: int
+    activation_filter_verified: bool | None
+    initially_inactive_verified: bool | None
+    exclusive_reset_free_epoch_verified: bool | None
+
+    def __post_init__(self) -> None:
+        if any(
+            not isinstance(x, str) or not x.strip()
+            for x in (self.model, self.element, self.epoch, self.owner)
+        ):
+            raise ValueError("model, element, epoch and owner are required")
+        mask_seen(0, self.mask)
+        if self.mask & (self.mask - 1):
+            raise ValueError("declare one target bit per witness")
+        flags = (
+            self.activation_filter_verified,
+            self.initially_inactive_verified,
+            self.exclusive_reset_free_epoch_verified,
+        )
+        if any(type(x) is not bool and x is not None for x in flags):
+            raise ValueError("witness flags must be boolean or unknown")
+
+    def exclusions(self) -> tuple[str, ...]:
+        reasons = []
+        if self.activation_filter_verified is not True:
+            reasons.append("target_event_filter_unverified")
+        if self.initially_inactive_verified is not True:
+            reasons.append("initial_condition_not_verified_inactive")
+        if self.exclusive_reset_free_epoch_verified is not True:
+            reasons.append("undocumented_clear_reset_or_reader_possible")
+        return tuple(reasons)
+
+
+def bracket_exclusions(window: MeterInterval, rows: tuple[IssuedRead, ...]) -> tuple[str, ...]:
+    if not rows or rows[0].closed_us > window.start_us or rows[-1].issue_us < window.end_us:
+        return ("missing_definite_start_clear_or_end_read",)
+    if rows[0].raw is None:
+        return ("initial_clear_reply_missing",)
+    return ()
