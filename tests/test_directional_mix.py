@@ -60,3 +60,33 @@ def test_doubling_the_ceiling_halves_joules_per_bit_not_watts():
     assert a.delta_w == b.delta_w
     assert a.delta_j_per_bit and b.delta_j_per_bit
     assert tuple(2 * v for v in b.delta_j_per_bit) == a.delta_j_per_bit
+
+
+def test_split_envelope_matches_explicit_load_and_coefficient_corners():
+    from itertools import product
+
+    coefficients = tuple(
+        product(
+            CU.fixed_w,
+            CU.ab_increment_w,
+            CU.ba_increment_w,
+            OP.fixed_w,
+            OP.ab_increment_w,
+            OP.ba_increment_w,
+        )
+    )
+    for steps in range(17):
+        inputs = [(F(a, 8), F(steps - a, 8)) for a in range(9) if 0 <= steps - a <= 8]
+        values = [
+            fo + a * ao + b * bo - (fc + a * ac + b * bc)
+            for a, b in inputs
+            for fc, ac, bc, fo, ao, bo in coefficients
+        ]
+        assert fixed_total_envelope(F(steps, 8), CU, OP) == (min(values), max(values))
+    assert feasible_ab_share(F(3, 2)) == (F(1, 2), F(1))
+
+
+@pytest.mark.parametrize("bad", [F(-1), F(3)])
+def test_total_above_either_physical_aggregate_bound_is_rejected(bad):
+    with pytest.raises(ValueError):
+        feasible_ab_share(bad)
