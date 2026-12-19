@@ -53,3 +53,6 @@ same-medium spread. Give one outcome: **ready to compare**, **resolve an
 identified setup issue**, or **cannot resolve the planned saving with this
 bench**. Attach raw logs and the analysis version. A successful shakedown
 is evidence of bench readiness, not evidence that fiber is lower-energy.
+
+To check whether Ethernet power-saving settings confound the proposed
+comparison, use the separate [operational EEE profile gate](pilot-eee-profile.md).
