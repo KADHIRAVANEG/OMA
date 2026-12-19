@@ -1,0 +1,73 @@
+{
+  "evidence": "synthetic",
+  "plan": {
+    "clock_a": {
+      "origin": "invented-node-A",
+      "epoch": "synthetic-one",
+      "source": "synthetic-layer"
+    },
+    "clock_b": {
+      "origin": "invented-node-B",
+      "epoch": "synthetic-one",
+      "source": "synthetic-layer"
+    },
+    "start_a_us": 1100,
+    "stop_a_us": 1900,
+    "max_bracket_us": 101,
+    "fixed_translation_verified": true
+  },
+  "exchanges": [
+    {
+      "key": "before",
+      "clock_a": {
+        "origin": "invented-node-A",
+        "epoch": "synthetic-one",
+        "source": "synthetic-layer"
+      },
+      "clock_b": {
+        "origin": "invented-node-B",
+        "epoch": "synthetic-one",
+        "source": "synthetic-layer"
+      },
+      "ordered_boundary_verified": true,
+      "a": {
+        "time_us": 1000
+      },
+      "b": {
+        "time_us": 1008
+      },
+      "c": {
+        "time_us": 1012
+      },
+      "d": {
+        "time_us": 1019
+      }
+    },
+    {
+      "key": "after",
+      "clock_a": {
+        "origin": "invented-node-A",
+        "epoch": "synthetic-one",
+        "source": "synthetic-layer"
+      },
+      "clock_b": {
+        "origin": "invented-node-B",
+        "epoch": "synthetic-one",
+        "source": "synthetic-layer"
+      },
+      "ordered_boundary_verified": true,
+      "a": {
+        "time_us": 2000
+      },
+      "b": {
+        "time_us": 2011
+      },
+      "c": {
+        "time_us": 2020
+      },
+      "d": {
+        "time_us": 2023
+      }
+    }
+  ]
+}
