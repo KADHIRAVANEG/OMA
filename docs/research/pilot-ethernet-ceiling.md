@@ -41,3 +41,6 @@ through FCS fit inside the window, and does not charge a trailing interframe
 gap. This is not an upper bound on arbitrary receiver timestamp counts
 when a frame can straddle the observed boundary. These fixture rates are
 planning examples, not hardware results or validation of the 32 Gb/s model.
+
+For evidence of pacing rather than ideal serialization feasibility, use
+the separate [sender burst screen](pilot-sender-burst.md).
