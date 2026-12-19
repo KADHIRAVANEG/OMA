@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
-from oma.optical_window import Exact, Gate, Rail
+from oma.optical_window import Exact, Gate, Rail, Receiver, RxCheck, check_received, received_dbm
 
 
 def channel_margin(loss_db: Rail, maximum_db: Exact) -> Rail:
@@ -97,3 +97,32 @@ def check_channel(route: Route, allowance: Allowance | None) -> ChannelCheck:
     if margin.hi < 0:
         return ChannelCheck("outside_declared_bounds", "margin_outside", margin)
     return ChannelCheck("unresolved", "margin_straddles", margin)
+
+
+def combine_gates(*states: Gate) -> Gate:
+    """A positive result requires every independently applicable criterion."""
+    if not states:
+        raise ValueError("a qualification requires at least one gate")
+    if "outside_declared_bounds" in states:
+        return "outside_declared_bounds"
+    if "unresolved" in states:
+        return "unresolved"
+    return "within_declared_bounds"
+
+
+@dataclass(frozen=True)
+class DirectionCheck:
+    receiver: RxCheck
+    channel: ChannelCheck
+
+    @property
+    def overall(self) -> Gate:
+        return combine_gates(self.receiver.overall, self.channel.state)
+
+
+def assess_direction(
+    launch_dbm: Rail, receiver: Receiver, route: Route, allowance: Allowance | None
+) -> DirectionCheck:
+    """Use a single passive loss interval in both scalar calculations."""
+    rx = check_received(received_dbm(launch_dbm, route.loss_db), receiver)
+    return DirectionCheck(rx, check_channel(route, allowance))
