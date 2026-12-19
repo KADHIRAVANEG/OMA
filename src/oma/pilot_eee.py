@@ -135,5 +135,11 @@ def screen(run: Run, max_bracket_us: int) -> RunScreen:
         if status in {"unknown", "conflicting"}:
             reasons.append(f"{s.role}:{status}")
             continue
+        if status == "not_applicable" and (
+            s.applicability_source is None
+            or (a.administrative, b.administrative) != ("not_applicable", "not_applicable")
+        ):
+            reasons.append(f"{s.role}:applicability_not_established")
+            continue
         states.append((s.role, status))
     return RunScreen(tuple(states), tuple(reasons))

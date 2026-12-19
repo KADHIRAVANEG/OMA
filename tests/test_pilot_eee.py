@@ -60,3 +60,12 @@ def test_readings_that_change_within_bracket_are_not_a_fixed_profile():
     result = screen(replace(before, after=(changed, before.after[1])), 1)
     assert result.reasons == ("trunk:state_changed_between_snapshots",)
     assert not result.states
+
+
+def test_not_applicable_requires_an_explicit_documented_scope():
+    r = run(operational="not_applicable")
+    rows = tuple(replace(x, administrative="not_applicable") for x in r.before)
+    r = replace(r, before=rows, after=rows)
+    assert screen(r, 1).reasons == ("trunk:applicability_not_established",)
+    declared = replace(r.segments[0], applicability_source="synthetic-specific-device-record")
+    assert screen(replace(r, segments=(declared,)), 1).states == (("trunk", "not_applicable"),)
