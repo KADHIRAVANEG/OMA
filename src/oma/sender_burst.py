@@ -70,3 +70,54 @@ def peak_bytes(
         )
 
     return peak(True), peak(False)
+
+
+@dataclass(frozen=True)
+class Capture:
+    capture_id: str
+    boundary: str
+    direction: str
+    profile: str
+    start_us: int
+    stop_us: int
+    complete: bool | None
+    events: tuple[Departure, ...]
+
+    def __post_init__(self) -> None:
+        strings = self.capture_id, self.boundary, self.direction, self.profile
+        if any(not isinstance(s, str) or not s.strip() for s in strings):
+            raise ValueError("capture identity and scope must be declared")
+        if self.direction not in {"ab", "ba"}:
+            raise ValueError("use a single declared direction per capture")
+        if type(self.start_us) is not int or type(self.stop_us) is not int:
+            raise ValueError("capture times must be integer microseconds")
+        if self.stop_us <= self.start_us:
+            raise ValueError("capture must have positive duration")
+        if type(self.complete) is not bool and self.complete is not None:
+            raise ValueError("completeness must be true, false or unknown")
+
+    @property
+    def duration_us(self) -> int:
+        return self.stop_us - self.start_us
+
+    @property
+    def total_bytes(self) -> int:
+        return sum(e.useful_bytes for e in self.events)
+
+    def exclusions(self) -> tuple[str, ...]:
+        reasons = []
+        if self.boundary not in {
+            "synthetic",
+            "application-send",
+            "tx-sched",
+            "tx-software",
+            "tx-hardware",
+        }:
+            reasons.append("not_a_supported_sender_boundary")
+        if self.complete is not True:
+            reasons.append("incomplete_or_unknown_capture")
+        if len({e.key for e in self.events}) != len(self.events):
+            reasons.append("duplicate_event_key")
+        if any(e.earliest_us < self.start_us or e.latest_us >= self.stop_us for e in self.events):
+            reasons.append("uncertain_capture_membership")
+        return tuple(reasons)

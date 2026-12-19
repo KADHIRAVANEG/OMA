@@ -1,6 +1,6 @@
 from itertools import product
 
-from oma.sender_burst import Departure, max_weighted_overlap, peak_bytes
+from oma.sender_burst import Capture, Departure, max_weighted_overlap, peak_bytes
 
 
 def test_weighted_overlap_at_shared_boundaries():
@@ -51,3 +51,14 @@ def test_sweep_matches_direct_membership_and_bounds_all_realizations():
             for x, y in product(range(a[0], a[1] + 1), range(b[0], b[1] + 1)):
                 realized = max(7 * (s <= x < s + width) + 11 * (s <= y < s + width) for s in starts)
                 assert actual[0] <= realized <= actual[1]
+
+
+def test_capture_exclusions_do_not_infer_a_zero_peak():
+    e = Departure("same", -1, 2, 10)
+    capture = Capture("r", "tx-completion", "ab", "one-stream", 0, 20, None, (e, e))
+    assert capture.exclusions() == (
+        "not_a_supported_sender_boundary",
+        "incomplete_or_unknown_capture",
+        "duplicate_event_key",
+        "uncertain_capture_membership",
+    )
