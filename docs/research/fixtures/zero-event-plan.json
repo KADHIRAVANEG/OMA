@@ -1,0 +1,11 @@
+{
+  "evidence": "synthetic",
+  "medium": "fiber",
+  "profile": "bidirectional-fixed-service",
+  "event": "at-least-one-receiver-service-interruption",
+  "exposure_seconds": 600,
+  "units": ["episode-A", "episode-B", "episode-C"],
+  "independent_equal_exposure_basis": "Illustrative independent and exchangeable 600-second episodes, assumed only.",
+  "target": "0.05",
+  "alpha": "0.05"
+}

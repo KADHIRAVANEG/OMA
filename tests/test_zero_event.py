@@ -95,3 +95,20 @@ def test_no_independence_declaration_no_inference():
 def test_duplicate_unplanned_or_noncomparable_units_fail_closed(change):
     with pytest.raises(ValueError):
         assess(P, (*OBS[:2], replace(OBS[2], **change)))
+
+
+def test_frozen_synthetic_case_replays_with_both_digests():
+    from hashlib import sha256
+    from pathlib import Path
+
+    from oma.zero_event_io import replay
+
+    fixtures = Path("docs/research/fixtures")
+    plan = (fixtures / "zero-event-plan.json").read_bytes()
+    observations = (fixtures / "zero-event-observations.json").read_bytes()
+    result = replay(plan, observations)
+    assert result["plan_sha256"] == sha256(plan).hexdigest()
+    assert result["observations_sha256"] == sha256(observations).hexdigest()
+    assert result["minimum_units"] == 59
+    assert isinstance(result["assessment"], dict)
+    assert result["assessment"]["upper_ppm"] == 631_597
