@@ -126,3 +126,29 @@ def assess_direction(
     """Use a single passive loss interval in both scalar calculations."""
     rx = check_received(received_dbm(launch_dbm, route.loss_db), receiver)
     return DirectionCheck(rx, check_channel(route, allowance))
+
+
+@dataclass(frozen=True)
+class Direction:
+    launch_dbm: Rail
+    receiver: Receiver
+    route: Route
+    allowance: Allowance | None
+
+    def evaluate(self) -> DirectionCheck:
+        return assess_direction(self.launch_dbm, self.receiver, self.route, self.allowance)
+
+
+@dataclass(frozen=True)
+class DuplexCheck:
+    ab: DirectionCheck
+    ba: DirectionCheck
+
+    @property
+    def overall(self) -> Gate:
+        return combine_gates(self.ab.overall, self.ba.overall)
+
+
+def assess_duplex(ab: Direction, ba: Direction) -> DuplexCheck:
+    """Do not average opposing directional losses or borrow their spare margins."""
+    return DuplexCheck(ab.evaluate(), ba.evaluate())
