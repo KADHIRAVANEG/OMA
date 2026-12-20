@@ -105,3 +105,28 @@ def midpoint_shift_us(block: Block) -> Fraction:
         for x in block.legs
     )
     return contrast(block.order, doubled)[0] / 2
+
+
+@dataclass(frozen=True)
+class Screen:
+    status: Literal["within", "different", "unresolved", "unknown"]
+    difference: tuple[Fraction, Fraction] | None
+
+
+def mean_screen(block: Block, quantity: Literal["voltage", "frequency"], limit: int) -> Screen:
+    """Screen the contrast in window means, not waveform or within-window stability."""
+    if type(limit) is not int or limit < 0:
+        raise ValueError("limit must be a predeclared nonnegative integer")
+    values: list[Bounds] = []
+    for leg in block.legs:
+        value = leg.mean_rms_mv if quantity == "voltage" else leg.mean_freq_mhz
+        if not block.same_plane or not leg.coextensive or value is None:
+            return Screen("unknown", None)
+        values.append(value)
+    delta = contrast(block.order, tuple(values))
+    lo, hi = delta
+    if -limit <= lo <= hi <= limit:
+        return Screen("within", delta)
+    if hi < -limit or lo > limit:
+        return Screen("different", delta)
+    return Screen("unresolved", delta)

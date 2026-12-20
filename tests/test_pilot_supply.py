@@ -4,7 +4,7 @@ from fractions import Fraction
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_supply import Block, Leg, SupplyPlane, contrast, midpoint_shift_us
+from oma.pilot_supply import Block, Leg, SupplyPlane, contrast, mean_screen, midpoint_shift_us
 
 PLANE = SupplyPlane("supply1", "meter1.element1", "epoch1", "rms-fixed")
 
@@ -51,3 +51,27 @@ def test_equal_midpoints_can_hide_a_supply_difference() -> None:
     x = (Bounds(230, 231), Bounds(234, 236), Bounds(234, 235), Bounds(229, 230))
     assert contrast("ABBA", x) == (Fraction(7, 2), 6)
     assert contrast("BAAB", x) == (-6, Fraction(-7, 2))
+
+
+def test_window_mean_screen_withholds_partial_observation() -> None:
+    b = block()
+    x, y, z, w = b.legs
+    assert mean_screen(b, "voltage", 0).status == "within"
+    assert (
+        mean_screen(
+            replace(b, legs=(x, y, z, replace(w, mean_freq_mhz=None))), "frequency", 0
+        ).status
+        == "unknown"
+    )
+    assert (
+        mean_screen(replace(b, legs=(x, leg(1, 234000), leg(2, 234000), w)), "voltage", 3999).status
+        == "different"
+    )
+    altered = replace(y, mean_rms_mv=Bounds(230000, 230003))
+    assert mean_screen(replace(b, legs=(x, altered, z, w)), "voltage", 1).status == "unresolved"
+    assert (
+        mean_screen(
+            replace(b, legs=(x, replace(y, supply_window_us=Bounds(10, 11)), z, w)), "voltage", 1
+        ).status
+        == "unknown"
+    )
