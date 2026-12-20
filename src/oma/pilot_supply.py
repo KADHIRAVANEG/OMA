@@ -1,6 +1,7 @@
 """Offline AC supply evidence for one matched Gigabit pilot block."""
 
 from dataclasses import dataclass
+from typing import Literal
 
 from oma.meter_aperture import Bounds
 
@@ -52,3 +53,30 @@ class Leg:
     def coextensive(self) -> bool:
         """No whole-window inference from a narrower or unattested supply record."""
         return self.supply_evidence is not None and self.supply_window_us == self.power_window_us
+
+
+@dataclass(frozen=True)
+class Block:
+    """Fixed chronological roster; A is reference and B is candidate."""
+
+    order: Literal["ABBA", "BAAB"]
+    captures: tuple[str, str, str, str]
+    legs: tuple[Leg, Leg, Leg, Leg]
+
+    def __post_init__(self) -> None:
+        if self.order not in ("ABBA", "BAAB"):
+            raise ValueError("expected an ABBA or BAAB block")
+        if len(set(self.captures)) != 4 or tuple(x.capture for x in self.legs) != self.captures:
+            raise ValueError("capture IDs must follow the declared roster")
+        if any(x.plane.epoch != self.legs[0].plane.epoch for x in self.legs):
+            raise ValueError("clock epochs must agree")
+        spans = tuple(x.power_window_us for x in self.legs)
+        if any(a.upper > b.lower for a, b in zip(spans, spans[1:], strict=False)):
+            raise ValueError("accepted power windows must be chronological and disjoint")
+        ids = [x.supply_evidence for x in self.legs if x.supply_evidence is not None]
+        if len(ids) != len(set(ids)):
+            raise ValueError("supply exports must not be reused across legs")
+
+    @property
+    def same_plane(self) -> bool:
+        return all(x.plane == self.legs[0].plane for x in self.legs)

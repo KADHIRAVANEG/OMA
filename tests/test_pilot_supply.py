@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_supply import Leg, SupplyPlane
+from oma.pilot_supply import Block, Leg, SupplyPlane
 
 PLANE = SupplyPlane("supply1", "meter1.element1", "epoch1", "rms-fixed")
 
@@ -24,3 +24,22 @@ def test_coextensive_support_and_explicit_missing() -> None:
         replace(first, mean_freq_mhz=Bounds(0, 50))
     with pytest.raises(ValueError, match="identity"):
         replace(PLANE, input_id="")
+
+
+def block() -> Block:
+    return Block("ABBA", ("0", "1", "2", "3"), (leg(0), leg(1), leg(2), leg(3)))
+
+
+def test_bind_actual_chronological_roster_and_supply_exports() -> None:
+    b = block()
+    x, y, z, w = b.legs
+    assert b.same_plane
+    assert not replace(
+        b, legs=(x, y, z, replace(w, plane=replace(PLANE, source="other")))
+    ).same_plane
+    with pytest.raises(ValueError, match="roster"):
+        replace(b, legs=(y, x, z, w))
+    with pytest.raises(ValueError, match="reused"):
+        replace(b, legs=(x, y, z, replace(w, supply_evidence=y.supply_evidence)))
+    with pytest.raises(ValueError, match="chronological"):
+        replace(b, legs=(x, y, z, replace(w, power_window_us=Bounds(20, 21))))
