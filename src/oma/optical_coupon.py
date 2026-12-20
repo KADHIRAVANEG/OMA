@@ -1,6 +1,7 @@
 """Evidence and deterministic bounds for a planned optical coupon comparison."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 from oma.meter_aperture import Bounds
 
@@ -25,13 +26,13 @@ class OpticsSetup:
 class CouponObservation:
     setup: OpticsSetup
     trace: str
-    length_mm: int
+    length_mm: Bounds
     loss_mdb: Bounds
 
     def __post_init__(self) -> None:
         if type(self.trace) is not str or not self.trace.strip():
             raise ValueError("coupon needs a raw trace identifier")
-        if type(self.length_mm) is not int or self.length_mm <= 0:
+        if self.length_mm.lower <= 0:
             raise ValueError("positive integer coupon length in millimetres required")
 
 
@@ -40,7 +41,7 @@ def verify_pair(short: CouponObservation, long: CouponObservation) -> None:
         raise ValueError("optical setup declarations do not match")
     if short.trace == long.trace:
         raise ValueError("coupon pair cannot reuse a raw trace")
-    if short.length_mm >= long.length_mm:
+    if short.length_mm.upper >= long.length_mm.lower:
         raise ValueError("coupon length order is not established")
 
 
@@ -72,3 +73,21 @@ def propagation_contrast(
         long.loss_mdb.lower - short.loss_mdb.upper - coupling.contrast_mdb.upper,
         long.loss_mdb.upper - short.loss_mdb.lower - coupling.contrast_mdb.lower,
     )
+
+
+Slope = tuple[Fraction, Fraction]
+
+
+def slope(
+    short: CouponObservation, long: CouponObservation, coupling: CouplingContrast | None
+) -> Slope | None:
+    """Outer bounds on signed propagation loss per mm in mdB/mm."""
+    delta = propagation_contrast(short, long, coupling)
+    if delta is None:
+        return None
+    spacing = (
+        long.length_mm.lower - short.length_mm.upper,
+        long.length_mm.upper - short.length_mm.lower,
+    )
+    corners = [Fraction(n, d) for n in (delta.lower, delta.upper) for d in spacing]
+    return min(corners), max(corners)
