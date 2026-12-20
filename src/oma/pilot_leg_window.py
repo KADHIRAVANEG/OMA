@@ -54,3 +54,19 @@ class TwoSlots:
         first, second = sorted((self.reference, self.candidate), key=lambda x: x.start_us)
         if second.start_us - first.end_us < self.minimum_gap_us:
             raise ValueError("planned leg slots violate minimum separation")
+
+
+def separation(first: Window, second: Window, minimum_us: int) -> tuple[State, Bounds]:
+    """Bound the signed second-start minus first-end interval."""
+    if type(minimum_us) is not int or minimum_us < 0:
+        raise ValueError("minimum gap must be a nonnegative integer")
+    gap = Bounds(
+        second.start_us.lower - first.end_us.upper,
+        second.start_us.upper - first.end_us.lower,
+    )
+    status: State = "unresolved"
+    if gap.lower >= minimum_us:
+        status = "qualified"
+    elif gap.upper < minimum_us:
+        status = "rejected"
+    return status, gap

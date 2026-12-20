@@ -39,3 +39,10 @@ def test_planned_slots_support_both_orders_without_changing_arm_labels():
             MeterInterval(12, 22),
             2,
         )
+
+
+def test_separation_holds_at_equality_but_not_on_an_uncertain_overlap():
+    first = w(0, 1, 9, 11)
+    assert mod.separation(first, w(13, 13, 19, 20), 2) == ("qualified", Bounds(2, 4))
+    assert mod.separation(first, w(10, 12, 19, 20), 2) == ("unresolved", Bounds(-1, 3))
+    assert mod.separation(first, w(6, 8, 19, 20), 0) == ("rejected", Bounds(-5, -1))
