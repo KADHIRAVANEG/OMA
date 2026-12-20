@@ -6,7 +6,8 @@ from oma.meter_aperture import Bounds
 from oma.meter_coverage import MeterInterval
 from oma.pilot_block_roster import BlockRecord, MissingMeterEnvelope, PlannedBlock, Roster
 from oma.pilot_leg_window import TwoSlots, Window, Witness
-from oma.pilot_timed_roster import compare, conditional_power, join_timing
+from oma.pilot_meter_leg import Boundary, Leg, Lineage, MissingMeterLeg, SurvivingMeterLeg
+from oma.pilot_timed_roster import compare, conditional_power, join_timing, qualify_lineage
 
 
 def setup_case():
@@ -78,3 +79,30 @@ def test_missing_meter_bound_never_stands_in_for_missing_time_evidence() -> None
     assert without.bound_uw is without.tie_uw is None
     with pytest.raises(ValueError, match="missing meter"):
         conditional_power(roster, plans, outcomes, stamps[:2], (fallback,))
+
+
+def fixture_lineage(duration=12):
+    boundary = Boundary("two-switch-ac", duration)
+    return Lineage(
+        SurvivingMeterLeg(
+            Leg("b1", "lab", "reference", "ref1"), boundary, "retained", Bounds(800, 820)
+        ),
+        MissingMeterLeg(
+            Leg("b1", "lab", "candidate", "cand1"),
+            boundary,
+            "independent",
+            "declared not measured",
+            Bounds(950, 1020),
+        ),
+    )
+
+
+def test_bound_operands_cannot_bypass_service_capture_timing() -> None:
+    roster, plans, outcomes, stamps = setup_case()
+    outcomes = outcomes[0], replace(outcomes[1], delta_uw=None)
+    entry = fixture_lineage()
+    rows = join_timing(roster, plans, outcomes, stamps)
+    assert qualify_lineage(rows, (entry,)) == ((entry, outcomes[1]),)
+    rows = join_timing(roster, plans, outcomes, stamps[:2])
+    with pytest.raises(ValueError, match="timing-qualified"):
+        qualify_lineage(rows, (entry,))

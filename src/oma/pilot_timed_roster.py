@@ -13,6 +13,7 @@ from oma.pilot_block_roster import (
     tie_threshold,
 )
 from oma.pilot_leg_window import Check, TwoSlots, Witness, audit_roster_windows
+from oma.pilot_meter_leg import Lineage, bind_lineage
 
 
 @dataclass(frozen=True)
@@ -91,3 +92,16 @@ def conditional_power(
         sensitivity(roster, measured_or_missing, envelopes) if envelopes else None,
         tie_threshold(roster, measured_or_missing),
     )
+
+
+def qualify_lineage(
+    rows: tuple[EvidenceRow, ...],
+    entries: tuple[Lineage, ...],
+) -> tuple[tuple[Lineage, BlockRecord], ...]:
+    """Retain original operands, after rechecking identity against frozen outcomes."""
+    records = tuple(row.record for row in rows if row.record is not None)
+    eligible = {row.block for row in rows if row.eligible}
+    pairs = bind_lineage(records, entries)
+    if any(record.block_id not in eligible for _, record in pairs):
+        raise ValueError("meter lineage requires timing-qualified service")
+    return pairs
