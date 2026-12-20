@@ -2,7 +2,9 @@ import json
 import subprocess
 import sys
 
-from oma.pilot_block_roster_io import replay
+import pytest
+
+from oma.pilot_block_roster_io import parse_lineage, replay
 
 
 def test_empty_outcomes_leave_the_planned_block_explicit():
@@ -51,3 +53,15 @@ def test_fixture_exhibits_opposite_conditional_and_complete_case_orderings():
     assert payload["tie_threshold_uw"] == [[100000, 1], [100000, 1]]
     assert payload["observed_order"] == "candidate_lower"
     assert payload["conditional_order"] == "reference_lower"
+
+
+def test_lineage_replay_does_not_infer_boundary_for_an_unlabeled_meter_row():
+    with pytest.raises(ValueError, match="boundary"):
+        parse_lineage(
+            {
+                "id": "a",
+                "scope": "bench",
+                "retained": {"arm": "reference", "capture": "c", "record": "m", "power_uw": [1, 2]},
+                "missing": {},
+            }
+        )

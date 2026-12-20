@@ -18,6 +18,7 @@ from oma.pilot_block_roster import (
     sensitivity,
     tie_threshold,
 )
+from oma.pilot_meter_leg import Arm, Boundary, Leg, Lineage, MissingMeterLeg, SurvivingMeterLeg
 
 
 def _items(value: object) -> list[object]:
@@ -46,6 +47,44 @@ def _text(value: object) -> str:
     if not isinstance(value, str):
         raise ValueError("expected text identity or rationale")
     return value
+
+
+def _arm(value: object) -> Arm:
+    if value == "candidate":
+        return "candidate"
+    if value == "reference":
+        return "reference"
+    raise ValueError("invalid comparison arm")
+
+
+def _boundary(value: object) -> Boundary:
+    data = _fields(value, "plane duration_us")
+    duration = data["duration_us"]
+    if type(duration) is not int:
+        raise ValueError("expected integer boundary duration")
+    return Boundary(_text(data["plane"]), duration)
+
+
+def parse_lineage(value: object) -> Lineage:
+    row = _fields(value, "id scope retained missing")
+    block, scope = _text(row["id"]), _text(row["scope"])
+    a = _fields(row["retained"], "arm capture boundary record power_uw")
+    b = _fields(row["missing"], "arm capture boundary source rationale power_uw")
+    return Lineage(
+        SurvivingMeterLeg(
+            Leg(block, scope, _arm(a["arm"]), _text(a["capture"])),
+            _boundary(a["boundary"]),
+            _text(a["record"]),
+            Bounds(*_pair(a["power_uw"])),
+        ),
+        MissingMeterLeg(
+            Leg(block, scope, _arm(b["arm"]), _text(b["capture"])),
+            _boundary(b["boundary"]),
+            _text(b["source"]),
+            _text(b["rationale"]),
+            Bounds(*_pair(b["power_uw"])),
+        ),
+    )
 
 
 def _planned(value: object) -> PlannedBlock:
