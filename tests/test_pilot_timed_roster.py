@@ -101,8 +101,20 @@ def test_bound_operands_cannot_bypass_service_capture_timing() -> None:
     roster, plans, outcomes, stamps = setup_case()
     outcomes = outcomes[0], replace(outcomes[1], delta_uw=None)
     entry = fixture_lineage()
+    stamps = (*stamps[:3], replace(stamps[3], span=Window(Bounds(154, 155), Bounds(166, 167))))
     rows = join_timing(roster, plans, outcomes, stamps)
     assert qualify_lineage(rows, (entry,)) == ((entry, outcomes[1]),)
     rows = join_timing(roster, plans, outcomes, stamps[:2])
     with pytest.raises(ValueError, match="timing-qualified"):
         qualify_lineage(rows, (entry,))
+
+
+def test_declared_meter_duration_must_be_possible_for_both_arms() -> None:
+    roster, plans, outcomes, stamps = setup_case()
+    outcomes = outcomes[0], replace(outcomes[1], delta_uw=None)
+    rows = join_timing(roster, plans, outcomes, stamps)
+    # Reference duration 11–13 us; candidate duration 15–17 us.
+    with pytest.raises(ValueError, match="duration contradicts"):
+        qualify_lineage(rows, (fixture_lineage(12),))
+    with pytest.raises(ValueError, match="duration contradicts"):
+        qualify_lineage(rows, (fixture_lineage(16),))

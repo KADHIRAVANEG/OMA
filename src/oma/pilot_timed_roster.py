@@ -12,7 +12,7 @@ from oma.pilot_block_roster import (
     sensitivity,
     tie_threshold,
 )
-from oma.pilot_leg_window import Check, TwoSlots, Witness, audit_roster_windows
+from oma.pilot_leg_window import Check, TwoSlots, Window, Witness, audit_roster_windows, bind
 from oma.pilot_meter_leg import Lineage, bind_lineage
 
 
@@ -21,6 +21,7 @@ class EvidenceRow:
     block: str
     record: BlockRecord | None
     timing: Check | None
+    windows: tuple[Window | None, Window | None]
 
     @property
     def eligible(self) -> bool:
@@ -40,10 +41,17 @@ def join_timing(
 ) -> tuple[EvidenceRow, ...]:
     """Join on the fixed roster and each outcome's ordered capture identities."""
     timing = audit_roster_windows(roster, plans, outcomes, witnesses)
-    return tuple(
-        EvidenceRow(block.block_id, record, timing[block.block_id])
-        for block, record in zip(roster.blocks, bind_records(roster, outcomes), strict=True)
-    )
+    by_block = {plan.block.block_id: plan for plan in plans}
+    by_capture = {witness.capture_id: witness for witness in witnesses}
+    rows: list[EvidenceRow] = []
+    for block, record in zip(roster.blocks, bind_records(roster, outcomes), strict=True):
+        windows: tuple[Window | None, Window | None] = (None, None)
+        if record is not None and record.capture_ids is not None:
+            evidence = tuple(by_capture[key] for key in record.capture_ids if key in by_capture)
+            a, b = bind(by_block[block.block_id], record, evidence)
+            windows = a.span if a else None, b.span if b else None
+        rows.append(EvidenceRow(block.block_id, record, timing[block.block_id], windows))
+    return tuple(rows)
 
 
 def qualified_records(rows: tuple[EvidenceRow, ...]) -> tuple[BlockRecord, ...]:
@@ -104,4 +112,14 @@ def qualify_lineage(
     pairs = bind_lineage(records, entries)
     if any(record.block_id not in eligible for _, record in pairs):
         raise ValueError("meter lineage requires timing-qualified service")
+    indexed = {row.block: row for row in rows}
+    for entry, record in pairs:
+        duration = entry.surviving.boundary.duration_us
+        for window in indexed[record.block_id].windows:
+            if window is None or not (
+                window.end_us.lower - window.start_us.upper
+                <= duration
+                <= window.end_us.upper - window.start_us.lower
+            ):
+                raise ValueError("meter duration contradicts the bound service window")
     return pairs
