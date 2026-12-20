@@ -134,3 +134,32 @@ class Lineage:
             },
             "conditional_delta_uw": [envelope.delta_uw.lower, envelope.delta_uw.upper],
         }
+
+
+def bind_lineage(
+    outcomes: tuple[BlockRecord, ...], entries: tuple[Lineage, ...]
+) -> tuple[tuple[Lineage, BlockRecord], ...]:
+    """Prevent duplicate meter evidence and ambiguous per-block derivations."""
+    indexed = {r.block_id: r for r in outcomes}
+    if len(indexed) != len(outcomes):
+        raise ValueError("duplicate outcome")
+    service_ids = {k for r in outcomes for k in (r.capture_ids or ())}
+    meter_ids: set[str] = set()
+    sources = {entry.missing.source for entry in entries}
+    if sources.intersection(service_ids):
+        raise ValueError("fallback source aliases a service capture")
+    blocks: set[str] = set()
+    bound = []
+    for entry in entries:
+        block = entry.surviving.leg.block
+        meter_id = entry.surviving.meter_record
+        if meter_id in meter_ids or meter_id in sources:
+            raise ValueError("retained meter record reused or aliased")
+        if block in blocks or block not in indexed:
+            raise ValueError("duplicate lineage or block has no outcome")
+        outcome = indexed[block]
+        entry.derive(outcome)
+        blocks.add(block)
+        meter_ids.add(meter_id)
+        bound.append((entry, outcome))
+    return tuple(bound)

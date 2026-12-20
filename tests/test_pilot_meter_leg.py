@@ -80,3 +80,15 @@ def test_provenance_keeps_observed_and_conditional_operands_distinct():
         "power_uw": [8_000_000, 8_020_000],
     }
     assert out["conditional_delta_uw"] == [130_000, 220_000]
+
+
+def test_roster_binding_rejects_duplicate_lineage_and_alias_to_other_capture():
+    from oma.pilot_block_roster import BlockRecord
+
+    row = BlockRecord("one", "lab", "met", ("capture-a", "capture-b"), None)
+    unrelated = BlockRecord("two", "lab", "met", ("capture-c", "capture-d"), None)
+    assert mod.bind_lineage((row,), (lineage(),))[0][1] == row
+    with pytest.raises(ValueError, match="reused|duplicate"):
+        mod.bind_lineage((row,), (lineage(), lineage()))
+    with pytest.raises(ValueError, match="aliases"):
+        mod.bind_lineage((row, unrelated), (lineage(source="capture-c"),))
