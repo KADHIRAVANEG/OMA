@@ -1,6 +1,7 @@
 """Offline Linux suspend evidence for a single host's traffic clock."""
 
 from dataclasses import dataclass
+from itertools import combinations
 
 
 @dataclass(frozen=True)
@@ -127,15 +128,9 @@ def service_bounds(
     upper = scoped_growth(window, outer, outer=True)[1] if outer is not None else None
     lower = scoped_growth(window, inner, outer=False)[0] if inner is not None else 0
     if outer is not None and inner is not None:
-        nonnegative_growth(outer.start, inner.start)
-        nonnegative_growth(inner.stop, outer.stop)
-        if (
-            local_growth(inner.start, outer.stop)[1] < 0
-            or local_growth(outer.start, inner.stop)[1] < 0
-        ):
-            raise ValueError("joined witnesses imply backwards offset")
-        if upper is not None and lower > upper:
-            raise ValueError("inner suspend lower bound exceeds outer upper bound")
+        ordered = (outer.start, inner.start, inner.stop, outer.stop)
+        for start, stop in combinations(ordered, 2):
+            nonnegative_growth(start, stop)
     return SuspendBounds(lower, upper)
 
 

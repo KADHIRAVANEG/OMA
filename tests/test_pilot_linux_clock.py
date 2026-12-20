@@ -1,4 +1,5 @@
 from dataclasses import replace
+from itertools import product
 
 import pytest
 
@@ -120,3 +121,31 @@ def test_predeclared_roster_cannot_qualify_on_surviving_host_alone() -> None:
         combine_hosts((a, b), {replace(b, boot="other"): clean}, 10)
     with pytest.raises(ValueError, match="distinct"):
         combine_hosts((a, replace(a, capture="other")), {}, 10)
+
+
+def test_service_bounds_match_enumerated_monotone_offset_histories() -> None:
+    session = ClockSession("host", "boot", "ns", "trial")
+    window = ServiceWindow(session, 20, 50)
+    offsets = range(3)
+    intervals = ((0, 0), (0, 2), (1, 2), (2, 2))
+    for witnesses in product(intervals, repeat=4):
+        reads = [
+            ClockRead(session, ClockBracket(t, t + hi, t + hi - lo))
+            for t, (lo, hi) in zip((10, 30, 40, 60), witnesses, strict=True)
+        ]
+        histories = [
+            history[4] - history[1]
+            for history in product(offsets, repeat=6)
+            if list(history) == sorted(history)
+            and all(
+                lo <= history[i] <= hi for i, (lo, hi) in zip((0, 2, 3, 5), witnesses, strict=True)
+            )
+        ]
+        outer = ReadPair(reads[0], reads[3])
+        inner = ReadPair(reads[1], reads[2])
+        if histories:
+            result = service_bounds(window, outer=outer, inner=inner)
+            assert (result.lower_ns, result.upper_ns) == (min(histories), max(histories))
+        else:
+            with pytest.raises(ValueError, match="offset shrank"):
+                service_bounds(window, outer=outer, inner=inner)
