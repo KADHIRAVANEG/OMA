@@ -119,3 +119,33 @@ def signature(sample: Sample, mapping: PortMap) -> Signature:
         mode_entry(sample, mapping.near, mapping.near, output="d", incident="d"),
         mode_entry(sample, mapping.far, mapping.near, output="c", incident="d"),
     )
+
+
+@dataclass(frozen=True)
+class Expected:
+    frequency_hz: int
+    sdd21_ppm: tuple[int, int]
+    tolerance_ppm: int
+
+    def __post_init__(self) -> None:
+        if type(self.frequency_hz) is not int or self.frequency_hz <= 0:
+            raise ValueError("expected a positive frequency")
+        if len(self.sdd21_ppm) != 2 or any(type(x) is not int for x in self.sdd21_ppm):
+            raise ValueError("invalid expected phasor")
+        if self.sdd21_ppm == (0, 0):
+            raise ValueError("zero is not an informative through control")
+        if type(self.tolerance_ppm) is not int or self.tolerance_ppm < 0:
+            raise ValueError("nonnegative integer tolerance required")
+        if self.tolerance_ppm**2 >= sum(x * x for x in self.sdd21_ppm):
+            raise ValueError("tolerance must reject a zero through")
+
+
+def error_squared_ppm(observed: tuple[Fraction, Fraction], expected: Expected) -> Fraction:
+    x, y = observed
+    a, b = expected.sdd21_ppm
+    return (x - a) ** 2 + (y - b) ** 2
+
+
+def matches(observed: tuple[Fraction, Fraction], expected: Expected) -> bool:
+    """Closed complex-plane tolerance, not magnitude-only insertion loss."""
+    return error_squared_ppm(observed, expected) <= expected.tolerance_ppm**2

@@ -3,7 +3,16 @@ from fractions import Fraction
 
 import pytest
 
-from oma.copper_through import Evidence, PortMap, Sample, mode_entry, sdd21, signature
+from oma.copper_through import (
+    Evidence,
+    Expected,
+    PortMap,
+    Sample,
+    matches,
+    mode_entry,
+    sdd21,
+    signature,
+)
 
 EVIDENCE = Evidence(
     "artifact",
@@ -69,3 +78,11 @@ def test_direction_and_conversion_remain_separate_for_asymmetric_phasors() -> No
     assert out.sdd11 == (20, 1)
     assert out.scd21 == (Fraction(63, 2), Fraction(-21, 2))
     assert sdd21(s, PortMap(mapping.far, mapping.near)) == (0, 0)
+
+
+def test_known_delay_checks_the_complex_value_not_only_magnitude() -> None:
+    e = Expected(8, (0, -850000), 5)
+    assert matches((Fraction(3), Fraction(-849996)), e)
+    assert not matches((Fraction(0), Fraction(850000)), e)
+    with pytest.raises(ValueError, match="reject a zero"):
+        replace(e, tolerance_ppm=850000)
