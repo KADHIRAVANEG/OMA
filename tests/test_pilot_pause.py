@@ -28,3 +28,9 @@ def test_witness_requires_scope_and_a_real_order():
         mod.validate(stream(), (sample(0, 0, 0, source=stream("rx")),))
     with pytest.raises(ValueError, match="order"):
         mod.validate(stream(), (sample(0, 3, 0), sample(2, 5, 0)))
+
+
+def test_rollback_is_rejected_even_across_a_missing_read():
+    with pytest.raises(ValueError, match="decreased"):
+        mod.monotone_prefixes((sample(0, 0, 8), sample(1, 1, None), sample(2, 2, 0)))
+    assert mod.monotone_prefixes((sample(1, 1, None), sample(2, 2, 9))) == ((Bounds(2, 2), 9),)

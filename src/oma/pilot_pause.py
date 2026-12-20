@@ -58,3 +58,15 @@ def validate(source: Stream, snapshots: tuple[Snapshot, ...]) -> None:
         if prev is not None and prev.time_us.upper >= item.time_us.lower:
             raise ValueError("snapshot order must be strictly witnessed")
         prev = item
+
+
+def monotone_prefixes(snapshots: tuple[Snapshot, ...]) -> tuple[tuple[Bounds, int], ...]:
+    """Reject an observed rollback rather than guessing a wrap or treating it as zero."""
+    known: list[tuple[Bounds, int]] = []
+    for row in snapshots:
+        if row.count is None:
+            continue
+        if known and known[-1][1] > row.count:
+            raise ValueError("counter decreased; continuity is not established")
+        known.append((row.time_us, row.count))
+    return tuple(known)
