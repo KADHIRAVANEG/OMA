@@ -8,6 +8,7 @@ from oma.optical_coupon import (
     CouplingContrast,
     CouponObservation,
     OpticsSetup,
+    interpret,
     propagation_contrast,
     slope,
     verify_pair,
@@ -53,3 +54,19 @@ def test_uncertain_length_spacing_preserves_signed_interval_extremes() -> None:
     assert slope(a, b, None) is None
     with pytest.raises(ValueError, match="order"):
         slope(a, replace(b, length_mm=Bounds(50, 150)), coupling)
+
+
+def test_intersection_with_passivity_does_not_manufacture_evidence() -> None:
+    signed = (Fraction(-1, 2), Fraction(13, 2))
+    decision = interpret(signed, assume_passive_slope=True)
+    assert decision.raw_mdb_per_mm == signed
+    assert decision.restricted_mdb_per_mm == (0, Fraction(13, 2))
+    assert decision.status == "positive_not_established"
+    assert interpret(None, assume_passive_slope=True).status == "unavailable"
+    contrary = interpret((Fraction(-2), Fraction(-1)), assume_passive_slope=True)
+    assert contrary.restricted_mdb_per_mm is None
+    assert contrary.status == "contradicts_nonnegative_model"
+    assert (
+        interpret((Fraction(0), Fraction(1)), assume_passive_slope=True).status
+        == "positive_not_established"
+    )

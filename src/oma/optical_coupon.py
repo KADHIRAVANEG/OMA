@@ -91,3 +91,24 @@ def slope(
     )
     corners = [Fraction(n, d) for n in (delta.lower, delta.upper) for d in spacing]
     return min(corners), max(corners)
+
+
+@dataclass(frozen=True)
+class SlopeDecision:
+    raw_mdb_per_mm: Slope | None
+    restricted_mdb_per_mm: Slope | None
+    status: str
+
+
+def interpret(raw: Slope | None, *, assume_passive_slope: bool) -> SlopeDecision:
+    """Do not let an assumption supply missing evidence or prove positivity."""
+    if raw is None:
+        return SlopeDecision(None, None, "unavailable")
+    lower, upper = raw
+    if upper < lower:
+        raise ValueError("reversed slope interval")
+    if assume_passive_slope and upper < 0:
+        return SlopeDecision(raw, None, "contradicts_nonnegative_model")
+    restricted = (max(Fraction(0), lower), upper) if assume_passive_slope else raw
+    status = "strictly_positive" if lower > 0 else "positive_not_established"
+    return SlopeDecision(raw, restricted, status)
