@@ -123,3 +123,24 @@ class Witness:
     def __post_init__(self) -> None:
         if not self.witness.strip():
             raise ValueError("witness identity is required")
+
+
+def differences(planned: Link, fixed: Fixed, witness: Witness) -> tuple[str, ...]:
+    """Keep the exact changed identity visible instead of calling it all media."""
+    got = witness.link
+    out = []
+    if got.medium != planned.medium:
+        out.append("media_kind_changed")
+    if got.link != planned.link:
+        out.append("path_id_changed")
+    for side, actual, expected in (("a", got.left, planned.left), ("b", got.right, planned.right)):
+        if actual.location != expected.location:
+            out.append(side + "_physical_port_changed")
+        if actual.kind != expected.kind:
+            out.append(side + "_interface_kind_changed")
+        if actual.module != expected.module:
+            out.append(side + "_module_changed")
+    for name in ("meter", "access_a", "access_b", "traffic_profile"):
+        if getattr(witness.fixed, name) != getattr(fixed, name):
+            out.append(name + "_changed")
+    return tuple(out)

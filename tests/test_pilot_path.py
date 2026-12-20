@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_path import Design, End, Fixed, Link, Slot, Witness
+from oma.pilot_path import Design, End, Fixed, Link, Slot, Witness, differences
 
 COPPER = Link("copper", End("A", "u1", "cage", "CuA"), End("B", "u1", "cage", "CuB"), "cable1")
 FIBER = Link("fiber", End("A", "u1", "cage", "OptA"), End("B", "u1", "cage", "OptB"), "fiber1")
@@ -43,3 +43,9 @@ def test_declared_window_and_witness_ids() -> None:
         replace(C, end_us=10)
     with pytest.raises(ValueError, match="witness"):
         replace(WC, witness="")
+
+
+def test_same_model_label_would_not_mask_replaced_physical_module() -> None:
+    swapped = replace(FIBER, left=replace(FIBER.left, module="second OptA serial"))
+    w = replace(WF, link=swapped, fixed=replace(FIXED, access_b="replugged alternate port"))
+    assert differences(FIBER, FIXED, w) == ("a_module_changed", "access_b_changed")
