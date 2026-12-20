@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from oma.pilot_block_roster import BlockRecord, Roster, bind_records
+from oma.pilot_block_roster import BlockRecord, RatioRange, Roster, audit, bind_records
 from oma.pilot_leg_window import Check, TwoSlots, Witness, audit_roster_windows
 
 
@@ -33,4 +33,32 @@ def join_timing(
     return tuple(
         EvidenceRow(block.block_id, record, timing[block.block_id])
         for block, record in zip(roster.blocks, bind_records(roster, outcomes), strict=True)
+    )
+
+
+def qualified_records(rows: tuple[EvidenceRow, ...]) -> tuple[BlockRecord, ...]:
+    return tuple(r.record for r in rows if r.record is not None and r.eligible)
+
+
+@dataclass(frozen=True)
+class TimedPower:
+    measured_blocks: tuple[str, ...]
+    missing_meter: tuple[str, ...]
+    observed_mean_uw: RatioRange | None
+    roster_mean_uw: RatioRange | None
+
+
+def compare(
+    roster: Roster,
+    plans: tuple[TwoSlots, ...],
+    outcomes: tuple[BlockRecord, ...],
+    witnesses: tuple[Witness, ...],
+) -> TimedPower:
+    eligible = qualified_records(join_timing(roster, plans, outcomes, witnesses))
+    result = audit(roster, eligible)
+    return TimedPower(
+        result.measured_blocks,
+        result.missing_meter,
+        result.observed_mean_uw,
+        result.roster_mean_uw,
     )

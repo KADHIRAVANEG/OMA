@@ -4,7 +4,7 @@ from oma.meter_aperture import Bounds
 from oma.meter_coverage import MeterInterval
 from oma.pilot_block_roster import BlockRecord, PlannedBlock, Roster
 from oma.pilot_leg_window import TwoSlots, Window, Witness
-from oma.pilot_timed_roster import join_timing
+from oma.pilot_timed_roster import compare, join_timing
 
 
 def setup_case():
@@ -52,3 +52,14 @@ def test_join_retains_service_failure_and_absence_independently() -> None:
     row = join_timing(roster, plans, outcomes, stamps[:2])[1]
     assert row.record.service == "met" and row.timing.overall == "unresolved"
     assert not row.eligible
+
+
+def test_unresolved_window_cannot_contribute_to_subset_or_roster_mean() -> None:
+    roster, plans, outcomes, stamps = setup_case()
+    contrast = replace(outcomes[1], delta_uw=Bounds(130, 220))
+    report = compare(roster, plans, (outcomes[0], contrast), stamps[:2])
+    assert report.measured_blocks == ("b0",)
+    assert report.observed_mean_uw == (-70, -50)
+    assert report.roster_mean_uw is None
+    timed = compare(roster, plans, (outcomes[0], contrast), stamps)
+    assert timed.roster_mean_uw == (30, 85)
