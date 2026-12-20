@@ -1,0 +1,86 @@
+"""Run a fixed manifest of offline OMA research replays."""
+
+import json
+import math
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate field: {key}")
+        result[key] = value
+    return result
+
+
+def _reject_constant(token: str) -> object:
+    raise ValueError(f"not a finite JSON number: {token}")
+
+
+def _float(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError(f"nonfinite JSON number: {token}")
+    return value
+
+
+def load_json(path: Path) -> object:
+    """Use the same strict JSON decoding for both manifests and fixtures."""
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        object_pairs_hook=_unique,
+        parse_constant=_reject_constant,
+        parse_float=_float,
+    )
+
+
+@dataclass(frozen=True)
+class Case:
+    name: str
+    replay: str
+    fixture: str
+    claims: dict[str, object]
+
+
+def _fields(value: object, required: set[str]) -> dict[str, object]:
+    if not isinstance(value, dict) or value.keys() != required:
+        raise ValueError("expected fields: " + ", ".join(sorted(required)))
+    return value
+
+
+def _label(value: object) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", value):
+        raise ValueError("case and replay names must be lowercase labels")
+    return value
+
+
+def parse_manifest(value: object) -> tuple[Case, ...]:
+    data = _fields(value, {"schema", "kind", "cases"})
+    if type(data["schema"]) is not int or data["schema"] != 1 or data["kind"] != "synthetic":
+        raise ValueError("expected synthetic replay schema 1")
+    records = data["cases"]
+    if not isinstance(records, list) or not records:
+        raise ValueError("replay manifest needs at least one case")
+    cases = []
+    names: set[str] = set()
+    for record in records:
+        row = _fields(record, {"name", "replay", "fixture", "claims"})
+        name, method = _label(row["name"]), _label(row["replay"])
+        if name in names:
+            raise ValueError("duplicate case: " + name)
+        names.add(name)
+        fixture = row["fixture"]
+        if not isinstance(fixture, str):
+            raise ValueError("fixture must be a JSON file name")
+        claims = row["claims"]
+        if (
+            not isinstance(claims, dict)
+            or not claims
+            or not all(isinstance(key, str) and key for key in claims)
+        ):
+            raise ValueError("each case needs explicit output claims")
+        cases.append(Case(name, method, fixture, claims))
+    return tuple(cases)
