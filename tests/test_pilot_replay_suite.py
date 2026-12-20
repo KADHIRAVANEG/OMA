@@ -46,3 +46,19 @@ def test_claims_preserve_exact_rationals_and_missing_is_not_null():
     actual = {"power": (Fraction(2, 3), Fraction(5)), "ok": True}
     expected = {"power": [[2, 3], [5, 1]], "unknown": None, "ok": 1}
     assert suite.compare_claims(actual, expected) == ("ok", "unknown")
+
+
+def test_runner_preserves_a_failed_case_and_attempts_other_cases(tmp_path):
+    payload = '{"scope":"run","accepted_us":[0,2],"rows":[],"uncovered_power_uw":null}'
+    (tmp_path / "empty.json").write_text(payload, encoding="utf-8")
+    report = suite.run(
+        (
+            suite.Case("broken", "meter-aperture", "missing.json", {"full_window_pj": None}),
+            suite.Case("wrong", "meter-aperture", "empty.json", {"full_window_pj": [0, 0]}),
+            suite.Case("correct", "meter-aperture", "empty.json", {"full_window_pj": None}),
+        ),
+        tmp_path,
+    )
+    assert report["total"] == 3
+    assert report["passed"] == 1
+    assert report["reports"][1]["mismatched"] == ("full_window_pj",)

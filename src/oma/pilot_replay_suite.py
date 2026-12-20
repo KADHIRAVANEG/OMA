@@ -127,3 +127,26 @@ def compare_claims(result: dict[str, object], expected: dict[str, object]) -> tu
         for key, value in sorted(expected.items())
         if key not in result or stable_json(result[key]) != stable_json(value)
     )
+
+
+def run(cases: tuple[Case, ...], fixtures: Path) -> dict[str, object]:
+    """Attempt all registered cases and report discrepancies deterministically."""
+    reports = []
+    for case in cases:
+        report: dict[str, object] = {"case": case.name, "fixture": case.fixture}
+        try:
+            actual = dispatch(case.replay, load_json(fixture_path(fixtures, case.fixture)))
+            failed = compare_claims(actual, case.claims)
+            report["expected"] = case.claims
+            report["actual"] = {key: actual[key] for key in sorted(case.claims) if key in actual}
+            report["mismatched"] = failed
+            report["passed"] = not failed
+        except (OSError, TypeError, ValueError) as exc:
+            report.update(passed=False, error=type(exc).__name__, detail=str(exc))
+        reports.append(report)
+    return {
+        "kind": "synthetic",
+        "passed": sum(r["passed"] is True for r in reports),
+        "total": len(cases),
+        "reports": reports,
+    }
