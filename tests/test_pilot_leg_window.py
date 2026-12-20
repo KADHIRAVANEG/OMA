@@ -1,3 +1,5 @@
+from itertools import product
+
 import pytest
 
 import oma.pilot_leg_window as mod
@@ -72,3 +74,33 @@ def test_assessment_keeps_candidate_first_order_and_independent_failure_reasons(
         "unresolved",
         "unresolved",
     )
+
+
+def test_time_classifiers_match_all_small_endpoint_realizations():
+    spans = [w(a, b, c, d) for a, b, c, d in product(range(5), repeat=4) if a <= b < c <= d]
+    for s in spans:
+        for lo, hi in [(0, 2), (1, 3), (2, 4)]:
+            possible = [
+                lo <= start and end <= hi
+                for start, end in product(
+                    range(s.start_us.lower, s.start_us.upper + 1),
+                    range(s.end_us.lower, s.end_us.upper + 1),
+                )
+            ]
+            assert mod.containment(s, MeterInterval(lo, hi)) == (
+                "qualified" if all(possible) else "unresolved" if any(possible) else "rejected"
+            )
+        for other in spans:
+            gaps = [
+                start - end
+                for start, end in product(
+                    range(other.start_us.lower, other.start_us.upper + 1),
+                    range(s.end_us.lower, s.end_us.upper + 1),
+                )
+            ]
+            for minimum in (0, 1, 2):
+                flags = [gap >= minimum for gap in gaps]
+                assert mod.separation(s, other, minimum) == (
+                    "qualified" if all(flags) else "unresolved" if any(flags) else "rejected",
+                    Bounds(min(gaps), max(gaps)),
+                )
