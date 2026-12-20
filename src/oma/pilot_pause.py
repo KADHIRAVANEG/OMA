@@ -93,3 +93,15 @@ def count_window(
     lower = inside[-1] - inside[0] if len(inside) >= 2 else 0
     upper = after[0] - before[-1] if before and after else None
     return CountEvidence(lower, upper)
+
+
+Observation = Literal["observed_in_window", "zero_increments", "unresolved"]
+
+
+def observation(evidence: CountEvidence) -> Observation:
+    """Only positive inner evidence locates an increment inside the accepted window."""
+    if evidence.lower is not None and evidence.lower > 0:
+        return "observed_in_window"
+    if evidence.upper == 0:
+        return "zero_increments"
+    return "unresolved"

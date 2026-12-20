@@ -47,3 +47,10 @@ def test_window_uses_inner_lower_and_enclosing_upper_without_time_proration():
     assert mod.count_window(accepted, mod.Witness(stream(), False, ""), rows) == mod.CountEvidence(
         None, None
     )
+
+
+def test_positive_outer_delta_does_not_locate_an_increment_inside():
+    assert mod.observation(mod.CountEvidence(0, 1)) == "unresolved"
+    assert mod.observation(mod.CountEvidence(0, 0)) == "zero_increments"
+    assert mod.observation(mod.CountEvidence(1, None)) == "observed_in_window"
+    assert mod.observation(mod.CountEvidence(None, None)) == "unresolved"
