@@ -4,7 +4,15 @@ from fractions import Fraction
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_load import Observation, Setup, check, interior_weight, prediction, same_run
+from oma.pilot_load import (
+    Observation,
+    Setup,
+    check,
+    check_roster,
+    interior_weight,
+    prediction,
+    same_run,
+)
 
 SETUP = Setup(
     "fiber pair 1", "1G fixed", "pacing A", "fixed split", "both switch inputs", "epoch 1"
@@ -72,3 +80,19 @@ def test_closed_tolerance_and_ambiguous_residual() -> None:
     assert check(low, replace(mid, qualified=False), high, 10).residual_uw is None
     with pytest.raises(ValueError, match="tolerance"):
         check(low, mid, high, -1)
+
+
+def test_roster_never_drops_a_missing_or_reused_holdout() -> None:
+    low = point(0, Bounds(0, 0), Bounds(100, 100))
+    high = point(1, Bounds(100, 100), Bounds(200, 200))
+    mid = point(2, Bounds(50, 50), Bounds(150, 150))
+    outcome = check_roster(low, high, ("3", "2"), (mid,), 0)
+    assert list(outcome) == ["3", "2"]
+    assert outcome["3"].classification == "not_qualified"
+    assert outcome["2"].classification == "within_tolerance"
+    with pytest.raises(ValueError, match="roster"):
+        check_roster(low, high, ("0", "2"), (mid,), 0)
+    with pytest.raises(ValueError, match="roster"):
+        check_roster(low, high, ("3",), (mid,), 0)
+    with pytest.raises(ValueError, match="reused capture time"):
+        check_roster(low, high, ("2", "3"), (mid, replace(mid, capture="3")), 0)

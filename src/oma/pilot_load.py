@@ -113,3 +113,41 @@ def check(low: Observation, middle: Observation, high: Observation, limit_uw: in
     if -limit_uw <= lo <= hi <= limit_uw:
         return Check("within_tolerance", predicted, residual)
     return Check("unresolved", predicted, residual)
+
+
+def check_roster(
+    low: Observation,
+    high: Observation,
+    planned: tuple[str, ...],
+    observed: tuple[Observation, ...],
+    limit_uw: int,
+) -> dict[str, Check]:
+    """Retain every predeclared test; missing is not a compatible result."""
+    if (
+        not planned
+        or any(not item.strip() for item in planned)
+        or len(set(planned)) != len(planned)
+    ):
+        raise ValueError("expected a nonempty unique holdout roster")
+    indexed = {item.capture: item for item in observed}
+    if (
+        len(indexed) != len(observed)
+        or not indexed.keys() <= set(planned)
+        or low.capture in planned
+        or high.capture in planned
+    ):
+        raise ValueError("holdout captures must uniquely match the declared roster")
+    if type(limit_uw) is not int or limit_uw < 0:
+        raise ValueError("tolerance must be a nonnegative integer")
+    # Globally prohibit double-use of time rather than selecting a convenient subset.
+    ordered = sorted((low, high, *observed), key=lambda item: item.window_us.lower)
+    if any(
+        a.window_us.upper > b.window_us.lower for a, b in zip(ordered, ordered[1:], strict=False)
+    ):
+        raise ValueError("reused capture time in holdout roster")
+    return {
+        item: check(low, indexed[item], high, limit_uw)
+        if item in indexed
+        else Check("not_qualified", None, None)
+        for item in planned
+    }
