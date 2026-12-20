@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_idle import IdleWindow, LinkRecord
+from oma.pilot_idle import IdleWindow, LinkRecord, covered_us
 
 WINDOW = IdleWindow(
     "idle-1", "epoch1", "copper path", ("switch A uplink", "switch B uplink"), 10, 20
@@ -40,3 +40,9 @@ def test_link_boundaries_do_not_turn_points_into_spans() -> None:
         record("a", 0, 10, 10)
     with pytest.raises(ValueError, match="ordered"):
         replace(row, end_us=Bounds(10, 22))
+
+
+def test_union_neither_double_counts_nor_fills_holes() -> None:
+    assert covered_us(((7, 14), (10, 14), (16, 19), (19, 21), (15, 15)), 10, 20) == 8
+    assert covered_us(((8, 15), (15, 21)), 10, 20) == 10
+    assert covered_us(((3, 10), (20, 25)), 10, 20) == 0

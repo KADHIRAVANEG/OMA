@@ -63,3 +63,19 @@ class LinkRecord:
     @property
     def outer(self) -> tuple[int, int]:
         return self.start_us.lower, self.end_us.upper
+
+
+def covered_us(spans: tuple[tuple[int, int], ...], start: int, end: int) -> int:
+    """Length of the clipped union, never counting overlapping rows twice."""
+    cursor = start
+    total = 0
+    for a, b in sorted(spans):
+        lo, hi = max(a, start, cursor), min(b, end)
+        if lo < hi:
+            total += hi - lo
+            cursor = hi
+    return total
+
+
+def _overlaps(a: tuple[int, int], b: tuple[int, int], window: IdleWindow) -> bool:
+    return max(a[0], b[0], window.start_us) < min(a[1], b[1], window.end_us)
