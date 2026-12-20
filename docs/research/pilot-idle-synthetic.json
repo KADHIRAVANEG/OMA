@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "evidence": "synthetic",
+  "window": {
+    "capture": "synthetic-idle-01",
+    "epoch": "synthetic-clock",
+    "profile": "same port pair and configured media",
+    "endpoints": [
+      "switch A uplink",
+      "switch B uplink"
+    ],
+    "span_us": [
+      100,
+      200
+    ]
+  },
+  "links": [
+    {
+      "capture": "synthetic-idle-01",
+      "epoch": "synthetic-clock",
+      "profile": "same port pair and configured media",
+      "endpoint": "switch A uplink",
+      "witness": "mock-link-0",
+      "state": "linked",
+      "start_us": [
+        90,
+        100
+      ],
+      "end_us": [
+        200,
+        210
+      ]
+    },
+    {
+      "capture": "synthetic-idle-01",
+      "epoch": "synthetic-clock",
+      "profile": "same port pair and configured media",
+      "endpoint": "switch B uplink",
+      "witness": "mock-link-1",
+      "state": "linked",
+      "start_us": [
+        90,
+        100
+      ],
+      "end_us": [
+        200,
+        210
+      ]
+    }
+  ],
+  "workload": {
+    "capture": "synthetic-idle-01",
+    "epoch": "synthetic-clock",
+    "evidence": "mock-app-logs",
+    "span_us": [
+      100,
+      200
+    ],
+    "offered_ab_b": 0,
+    "offered_ba_b": 0,
+    "delivered_ab_b": 0,
+    "delivered_ba_b": 0
+  }
+}
