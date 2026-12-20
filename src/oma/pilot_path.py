@@ -86,3 +86,40 @@ class Design:
             for a, b in ((self.copper.left, self.fiber.left), (self.copper.right, self.fiber.right))
         ):
             raise ValueError("same-cage mode requires the same two plug-in locations")
+
+
+@dataclass(frozen=True)
+class Slot:
+    """Accepted half-open window for one frozen physical configuration."""
+
+    capture: str
+    medium: Literal["copper", "fiber"]
+    start_us: int
+    end_us: int
+    epoch: str
+
+    def __post_init__(self) -> None:
+        if not self.capture.strip() or not self.epoch.strip():
+            raise ValueError("capture and epoch IDs are required")
+        if self.medium not in ("copper", "fiber"):
+            raise ValueError("unknown medium")
+        if (
+            type(self.start_us) is not int
+            or type(self.end_us) is not int
+            or not 0 <= self.start_us < self.end_us
+        ):
+            raise ValueError("invalid interval")
+
+
+@dataclass(frozen=True)
+class Witness:
+    """An externally supported state interval, not merely two matching polls."""
+
+    witness: str
+    slot: Slot
+    link: Link
+    fixed: Fixed
+
+    def __post_init__(self) -> None:
+        if not self.witness.strip():
+            raise ValueError("witness identity is required")

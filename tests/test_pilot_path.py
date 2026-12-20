@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_path import Design, End, Fixed, Link
+from oma.pilot_path import Design, End, Fixed, Link, Slot, Witness
 
 COPPER = Link("copper", End("A", "u1", "cage", "CuA"), End("B", "u1", "cage", "CuB"), "cable1")
 FIBER = Link("fiber", End("A", "u1", "cage", "OptA"), End("B", "u1", "cage", "OptB"), "fiber1")
@@ -30,3 +30,16 @@ def test_native_rj45_is_not_a_same_cage_comparison() -> None:
     assert Design(native, FIBER, FIXED, "configured_systems").pairing == "configured_systems"
     with pytest.raises(ValueError, match="ordered switch"):
         replace(DESIGN, fiber=replace(FIBER, left=FIBER.right, right=FIBER.left))
+
+
+C = Slot("C", "copper", 10, 20, "one clock")
+F = Slot("F", "fiber", 30, 40, "one clock")
+WC = Witness("e1", C, COPPER, FIXED)
+WF = Witness("e2", F, FIBER, FIXED)
+
+
+def test_declared_window_and_witness_ids() -> None:
+    with pytest.raises(ValueError, match="interval"):
+        replace(C, end_us=10)
+    with pytest.raises(ValueError, match="witness"):
+        replace(WC, witness="")
