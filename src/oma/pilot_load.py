@@ -1,0 +1,51 @@
+"""Offline admission checks for a single fixed-profile power versus load line."""
+
+from dataclasses import dataclass
+
+from oma.meter_aperture import Bounds
+
+
+@dataclass(frozen=True)
+class Setup:
+    """Identifiers for one declared link, traffic shape, and power reference plane."""
+
+    link: str
+    phy: str
+    pacing: str
+    traffic_mix: str
+    meter_scope: str
+    clock_epoch: str
+
+    def __post_init__(self) -> None:
+        if any(
+            not name.strip()
+            for name in (
+                self.link,
+                self.phy,
+                self.pacing,
+                self.traffic_mix,
+                self.meter_scope,
+                self.clock_epoch,
+            )
+        ):
+            raise ValueError("all setup evidence labels are required")
+
+
+@dataclass(frozen=True)
+class Observation:
+    """Power and useful delivered load from the same prequalified capture."""
+
+    capture: str
+    setup: Setup
+    window_us: Bounds
+    rate_bps: Bounds
+    power_uw: Bounds
+    qualified: bool
+
+    def __post_init__(self) -> None:
+        if not self.capture.strip() or type(self.qualified) is not bool:
+            raise ValueError("capture ID and explicit qualification are required")
+        if self.window_us.lower < 0 or self.window_us.lower == self.window_us.upper:
+            raise ValueError("expected a positive-duration capture window")
+        if self.rate_bps.lower < 0 or self.power_uw.lower < 0:
+            raise ValueError("rate and total measured power must be nonnegative")
