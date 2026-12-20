@@ -44,3 +44,45 @@ class Link:
             raise ValueError("comparison requires two distinct switches")
         if self.left.module is not None and self.left.module == self.right.module:
             raise ValueError("the two active modules cannot share one identity")
+
+
+@dataclass(frozen=True)
+class Fixed:
+    """Referenced non-uplink topology and metered boundary kept the same in both runs."""
+
+    meter: str
+    access_a: str
+    access_b: str
+    traffic_profile: str
+
+    def __post_init__(self) -> None:
+        if any(
+            not x.strip() for x in (self.meter, self.access_a, self.access_b, self.traffic_profile)
+        ):
+            raise ValueError("the meter boundary and unchanged access path IDs are required")
+
+
+@dataclass(frozen=True)
+class Design:
+    copper: Link
+    fiber: Link
+    fixed: Fixed
+    pairing: Literal["same_cages", "configured_systems"]
+
+    def __post_init__(self) -> None:
+        if self.copper.medium != "copper" or self.fiber.medium != "fiber":
+            raise ValueError("expected ordered copper then fiber")
+        if self.copper.link == self.fiber.link:
+            raise ValueError("the two media builds require distinct path IDs")
+        if (
+            self.copper.left.switch != self.fiber.left.switch
+            or self.copper.right.switch != self.fiber.right.switch
+        ):
+            raise ValueError("ordered switch identities must not change")
+        if self.pairing not in ("same_cages", "configured_systems"):
+            raise ValueError("comparison basis must be explicit")
+        if self.pairing == "same_cages" and any(
+            a.kind != "cage" or b.kind != "cage" or a.location != b.location
+            for a, b in ((self.copper.left, self.fiber.left), (self.copper.right, self.fiber.right))
+        ):
+            raise ValueError("same-cage mode requires the same two plug-in locations")
