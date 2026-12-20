@@ -1,5 +1,6 @@
 """Run a fixed manifest of offline OMA research replays."""
 
+import argparse
 import json
 import math
 import re
@@ -150,3 +151,21 @@ def run(cases: tuple[Case, ...], fixtures: Path) -> dict[str, object]:
         "total": len(cases),
         "reports": reports,
     }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    args = parser.parse_args()
+    try:
+        cases = parse_manifest(load_json(args.manifest))
+        report = run(cases, args.manifest.parent / "fixtures")
+        print(stable_json(report))
+    except (OSError, TypeError, ValueError) as exc:
+        parser.error(str(exc))
+    if report["passed"] != report["total"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

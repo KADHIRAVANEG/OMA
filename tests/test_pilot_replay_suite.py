@@ -1,3 +1,6 @@
+import json
+import subprocess
+import sys
 from fractions import Fraction
 
 import pytest
@@ -62,3 +65,27 @@ def test_runner_preserves_a_failed_case_and_attempts_other_cases(tmp_path):
     assert report["total"] == 3
     assert report["passed"] == 1
     assert report["reports"][1]["mismatched"] == ("full_window_pj",)
+
+
+def test_cli_signals_claim_mismatch_and_keeps_output(tmp_path):
+    (tmp_path / "fixtures").mkdir()
+    datum = {"scope": "x", "accepted_us": [0, 1], "rows": [], "uncovered_power_uw": None}
+    (tmp_path / "fixtures/case.json").write_text(json.dumps(datum), encoding="utf-8")
+    case = {
+        "name": "mismatch",
+        "replay": "meter-aperture",
+        "fixture": "case.json",
+        "claims": {"full_window_pj": [0, 0]},
+    }
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps({"kind": "synthetic", "schema": 1, "cases": [case]}), encoding="utf-8"
+    )
+    result = subprocess.run(
+        [sys.executable, "-m", "oma.pilot_replay_suite", str(manifest)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert json.loads(result.stdout)["reports"][0]["mismatched"] == ["full_window_pj"]
