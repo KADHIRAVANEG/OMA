@@ -170,3 +170,41 @@ class Expectation:
             or self.reference_mohm != evidence.references_mohm[0]
         ):
             raise ValueError("expected phasors need a separate basis and matching reference setup")
+
+
+@dataclass(frozen=True)
+class Result:
+    frequency_hz: int
+    state: Literal["compatible", "mismatch", "missing"]
+    observed: Signature | None
+    error_squared_ppm: Fraction | None
+
+
+def check_grid(
+    evidence: Evidence,
+    expectation: Expectation,
+    mapping: PortMap,
+    expected: tuple[Expected, ...],
+    samples: tuple[Sample, ...],
+) -> tuple[Result, ...]:
+    """Compare only named frequency points, with no interpolation or nearest match."""
+    expectation.require_compatible(evidence)
+    grid = tuple(x.frequency_hz for x in expected)
+    acquired = {x.frequency_hz: x for x in samples}
+    if not grid or any(a >= b for a, b in zip(grid, grid[1:], strict=False)):
+        raise ValueError("expected an increasing unique control grid")
+    if len(acquired) != len(samples) or not acquired.keys() <= set(grid):
+        raise ValueError("observation must occur once at a declared frequency")
+    out = []
+    for target in expected:
+        hz = target.frequency_hz
+        if hz not in acquired:
+            out.append(Result(hz, "missing", None, None))
+        else:
+            observed = signature(acquired[hz], mapping)
+            dist = error_squared_ppm(observed.sdd21, target)
+            state: Literal["compatible", "mismatch"] = (
+                "compatible" if matches(observed.sdd21, target) else "mismatch"
+            )
+            out.append(Result(hz, state, observed, dist))
+    return tuple(out)

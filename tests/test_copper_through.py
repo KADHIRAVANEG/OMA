@@ -9,6 +9,7 @@ from oma.copper_through import (
     Expected,
     PortMap,
     Sample,
+    check_grid,
     matches,
     mode_entry,
     sdd21,
@@ -100,3 +101,20 @@ def test_control_cannot_define_its_own_expectation_or_move_reference_planes() ->
     ):
         with pytest.raises(ValueError, match="separate basis"):
             bad.require_compatible(EVIDENCE)
+
+
+def test_exact_frequency_roster_does_not_interpolate_missing_controls() -> None:
+    e = Expectation("independent", "through", "declared planes", 50000)
+    mapping = PortMap((1, 2), (3, 4))
+    s = ideal()
+    first = Expected(s.frequency_hz, (1000000, 0), 0)
+    second = replace(first, frequency_hz=s.frequency_hz + 1)
+    report = check_grid(EVIDENCE, e, mapping, (first, second), (s,))
+    assert tuple(x.state for x in report) == ("compatible", "missing")
+    assert report[1].observed is None
+    with pytest.raises(ValueError, match="declared frequency"):
+        check_grid(EVIDENCE, e, mapping, (first,), (replace(s, frequency_hz=s.frequency_hz + 1),))
+    with pytest.raises(ValueError, match="once"):
+        check_grid(EVIDENCE, e, mapping, (first,), (s, s))
+    with pytest.raises(ValueError, match="unique control grid"):
+        check_grid(EVIDENCE, e, mapping, (first, first), (s,))
