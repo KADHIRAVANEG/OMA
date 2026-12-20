@@ -17,3 +17,11 @@ def test_exact_extrema_from_both_arm_intervals():
 def test_empty_leg_identity_is_not_traceable():
     with pytest.raises(ValueError, match="requires"):
         mod.Leg("one", "lab", "candidate", " ")
+
+
+def test_surviving_observation_needs_a_defined_boundary_and_meter_record():
+    leg = mod.Leg("one", "lab", "candidate", "traffic-c")
+    with pytest.raises(ValueError, match="duration"):
+        mod.Boundary("two-switch AC input", True)
+    with pytest.raises(ValueError, match="meter record"):
+        mod.SurvivingMeterLeg(leg, mod.Boundary("AC", 10), " ", Bounds(8, 10))

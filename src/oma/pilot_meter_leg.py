@@ -29,3 +29,27 @@ def candidate_minus_reference(reference_uw: Bounds, candidate_uw: Bounds) -> Bou
     if min(reference_uw.lower, candidate_uw.lower) < 0:
         raise ValueError("absolute mean input power cannot be negative")
     return Bounds(candidate_uw.lower - reference_uw.upper, candidate_uw.upper - reference_uw.lower)
+
+
+@dataclass(frozen=True)
+class Boundary:
+    """Shared electrical plane and service-window duration for both arms."""
+
+    plane: str
+    duration_us: int
+
+    def __post_init__(self) -> None:
+        if not self.plane.strip() or type(self.duration_us) is not int or self.duration_us <= 0:
+            raise ValueError("positive duration and named power boundary required")
+
+
+@dataclass(frozen=True)
+class SurvivingMeterLeg:
+    leg: Leg
+    boundary: Boundary
+    meter_record: str
+    power_uw: Bounds
+
+    def __post_init__(self) -> None:
+        if not self.meter_record.strip() or self.power_uw.lower < 0:
+            raise ValueError("retained meter record and absolute power bounds required")
