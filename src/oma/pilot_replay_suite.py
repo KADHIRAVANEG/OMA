@@ -84,3 +84,14 @@ def parse_manifest(value: object) -> tuple[Case, ...]:
             raise ValueError("each case needs explicit output claims")
         cases.append(Case(name, method, fixture, claims))
     return tuple(cases)
+
+
+def fixture_path(root: Path, name: str) -> Path:
+    """Confine fixtures to direct JSON children of the replay fixture directory."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*\.json", name):
+        raise ValueError("expected a fixture basename ending in .json")
+    directory = root.resolve()
+    path = (directory / name).resolve()
+    if path.parent != directory:
+        raise ValueError("fixture must be inside the fixture directory")
+    return path

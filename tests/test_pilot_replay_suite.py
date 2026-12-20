@@ -21,3 +21,15 @@ def test_schema_names_and_claims_are_explicit():
         suite.parse_manifest({**manifest, "kind": "hardware"})
     with pytest.raises(ValueError, match="claims"):
         suite.parse_manifest({**manifest, "cases": [{**case, "claims": {}}]})
+
+
+def test_fixture_resolution_rejects_paths_and_outside_symlinks(tmp_path):
+    fixture = tmp_path / "fixtures"
+    fixture.mkdir()
+    assert suite.fixture_path(fixture, "synthetic-a.json") == fixture / "synthetic-a.json"
+    for outside in ("../a.json", "/a.json", "nested/a.json"):
+        with pytest.raises(ValueError, match="basename"):
+            suite.fixture_path(fixture, outside)
+    (fixture / "a.json").symlink_to(tmp_path / "outside.json")
+    with pytest.raises(ValueError, match="inside"):
+        suite.fixture_path(fixture, "a.json")
