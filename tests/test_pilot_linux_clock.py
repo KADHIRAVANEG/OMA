@@ -90,3 +90,14 @@ def test_guard_band_excess_alone_does_not_reject_the_service_window() -> None:
     assert service_bounds(window, outer=None, inner=inner).qualify(10) == "exceeds_allowance"
     assert service_bounds(window, outer=outer, inner=inner).qualify(20) == "within_allowance"
     assert service_bounds(window, outer=None, inner=None).qualify(20) == "unknown"
+
+
+def test_overlapping_individual_bounds_do_not_hide_inconsistent_guard() -> None:
+    session = ClockSession("host", "boot", "ns", "trial")
+    outer = ReadPair(point(session, 9, 5), point(session, 91, 20))
+    inner = ReadPair(point(session, 11, 3), point(session, 89, 13))
+    window = ServiceWindow(session, 10, 90)
+    assert service_bounds(window, outer=outer, inner=None).upper_ns == 15
+    assert service_bounds(window, outer=None, inner=inner).lower_ns == 10
+    with pytest.raises(ValueError, match="offset shrank"):
+        service_bounds(window, outer=outer, inner=inner)
