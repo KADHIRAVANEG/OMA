@@ -5,6 +5,8 @@
   <img alt="OMA: Optical Motherboard Architecture" src="docs/branding/light-key/oma-light-key.svg" width="430">
 </picture>
 
+[Visit the OMA research showcase](https://oma-research.vercel.app/)
+
 [Official Light Key branding](docs/branding/light-key/README.md)
 
 **An independent research initiative toward optical-first computer motherboard communication.**
