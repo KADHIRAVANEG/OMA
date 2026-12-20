@@ -159,3 +159,42 @@ def span_state(slot: Slot, observed: Slot) -> Literal["covers", "partial", "fore
     if max(slot.start_us, observed.start_us) < min(slot.end_us, observed.end_us):
         return "partial"
     return "foreign"
+
+
+@dataclass(frozen=True)
+class Outcome:
+    capture: str
+    state: Literal["compatible", "mismatch", "unresolved"]
+    issues: tuple[str, ...]
+
+
+def audit(
+    design: Design, slots: tuple[Slot, ...], witnesses: tuple[Witness, ...]
+) -> tuple[Outcome, ...]:
+    """Evaluate frozen capture roster; no compatible verdict without coverage."""
+    roster = {s.capture: s for s in slots}
+    ids = {w.witness for w in witnesses}
+    if len(roster) != len(slots) or len(ids) != len(witnesses):
+        raise ValueError("capture and witness IDs must be unique")
+    if {s.medium for s in slots} != {"copper", "fiber"} or len({s.epoch for s in slots}) != 1:
+        raise ValueError("require both media and one clock epoch")
+    if any(a.end_us > b.start_us for a, b in zip(slots, slots[1:], strict=False)):
+        raise ValueError("power windows must be chronological and disjoint")
+    grouped: dict[str, list[Witness]] = {}
+    for w in witnesses:
+        s = roster.get(w.slot.capture)
+        if s is None or span_state(s, w.slot) == "foreign":
+            raise ValueError("foreign witness cannot be assigned to this roster")
+        grouped.setdefault(s.capture, []).append(w)
+    out = []
+    for s in slots:
+        expected = design.copper if s.medium == "copper" else design.fiber
+        rows = grouped.get(s.capture, [])
+        deviations = {m for w in rows for m in differences(expected, design.fixed, w)}
+        if deviations:
+            out.append(Outcome(s.capture, "mismatch", tuple(sorted(deviations))))
+        elif any(span_state(s, w.slot) == "covers" for w in rows):
+            out.append(Outcome(s.capture, "compatible", ()))
+        else:
+            out.append(Outcome(s.capture, "unresolved", ("missing_continuous_identity",)))
+    return tuple(out)

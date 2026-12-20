@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_path import Design, End, Fixed, Link, Slot, Witness, differences, span_state
+from oma.pilot_path import Design, End, Fixed, Link, Slot, Witness, audit, differences, span_state
 
 COPPER = Link("copper", End("A", "u1", "cage", "CuA"), End("B", "u1", "cage", "CuB"), "cable1")
 FIBER = Link("fiber", End("A", "u1", "cage", "OptA"), End("B", "u1", "cage", "OptB"), "fiber1")
@@ -56,3 +56,20 @@ def test_do_not_extrapolate_ports_from_edge_or_wrong_epoch() -> None:
     assert span_state(C, replace(C, start_us=11)) == "partial"
     assert span_state(C, replace(C, start_us=20, end_us=21)) == "foreign"
     assert span_state(C, replace(C, epoch="after reboot")) == "foreign"
+
+
+def test_roster_preserves_missing_and_internal_change() -> None:
+    assert [r.state for r in audit(DESIGN, (C, F), (WC, WF))] == ["compatible", "compatible"]
+    assert audit(DESIGN, (C, F), (WC,))[1].state == "unresolved"
+    partial = replace(WF, slot=replace(F, start_us=31))
+    assert audit(DESIGN, (C, F), (WC, partial))[1].state == "unresolved"
+    bad = replace(
+        partial,
+        witness="mid-run switch",
+        link=replace(FIBER, right=replace(FIBER.right, module="interloper")),
+    )
+    assert audit(DESIGN, (C, F), (WC, WF, bad))[1].issues == ("b_module_changed",)
+    with pytest.raises(ValueError, match="foreign"):
+        audit(DESIGN, (C, F), (replace(WC, slot=replace(C, epoch="bad")), WF))
+    with pytest.raises(ValueError, match="unique"):
+        audit(DESIGN, (C, F), (WC, WC))
