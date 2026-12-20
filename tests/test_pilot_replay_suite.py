@@ -89,3 +89,19 @@ def test_cli_signals_claim_mismatch_and_keeps_output(tmp_path):
     )
     assert result.returncode == 1
     assert json.loads(result.stdout)["reports"][0]["mismatched"] == ["full_window_pj"]
+
+
+def test_published_suite_passes_and_is_byte_stable():
+    command = [
+        sys.executable,
+        "-m",
+        "oma.pilot_replay_suite",
+        "docs/research/pilot-replay-suite.json",
+    ]
+    first = subprocess.run(command, capture_output=True, text=True, check=True)
+    second = subprocess.run(command, capture_output=True, text=True, check=True)
+    assert first.stdout == second.stdout
+    report = json.loads(first.stdout)
+    assert report["kind"] == "synthetic"
+    assert report["passed"] == report["total"] == 4
+    assert all(not row["mismatched"] for row in report["reports"])
