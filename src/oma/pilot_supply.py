@@ -130,3 +130,25 @@ def mean_screen(block: Block, quantity: Literal["voltage", "frequency"], limit: 
     if hi < -limit or lo > limit:
         return Screen("different", delta)
     return Screen("unresolved", delta)
+
+
+def worst_pair_screen(
+    block: Block, quantity: Literal["voltage", "frequency"], limit: int
+) -> Screen:
+    """Bound the largest absolute A/B mean difference; cancellation is not equivalence."""
+    known = mean_screen(block, quantity, limit)
+    if known.difference is None:
+        return Screen("unknown", None)
+    aa: list[Bounds] = []
+    bb: list[Bounds] = []
+    for side, leg in zip(block.order, block.legs, strict=True):
+        value = leg.mean_rms_mv if quantity == "voltage" else leg.mean_freq_mhz
+        assert value is not None
+        (aa if side == "A" else bb).append(value)
+    pairs = [(a.lower - b.upper, a.upper - b.lower) for a in aa for b in bb]
+    low = Fraction(max(max(0, lo, -hi) for lo, hi in pairs))
+    high = Fraction(max(max(abs(lo), abs(hi)) for lo, hi in pairs))
+    return Screen(
+        "within" if high <= limit else "different" if low > limit else "unresolved",
+        (low, high),
+    )

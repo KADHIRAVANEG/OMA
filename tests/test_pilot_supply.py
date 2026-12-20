@@ -4,7 +4,15 @@ from fractions import Fraction
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_supply import Block, Leg, SupplyPlane, contrast, mean_screen, midpoint_shift_us
+from oma.pilot_supply import (
+    Block,
+    Leg,
+    SupplyPlane,
+    contrast,
+    mean_screen,
+    midpoint_shift_us,
+    worst_pair_screen,
+)
 
 PLANE = SupplyPlane("supply1", "meter1.element1", "epoch1", "rms-fixed")
 
@@ -75,3 +83,10 @@ def test_window_mean_screen_withholds_partial_observation() -> None:
         ).status
         == "unknown"
     )
+
+
+def test_mean_cancellation_does_not_certify_cross_leg_comparability() -> None:
+    b = replace(block(), legs=(leg(0), leg(1, 228000), leg(2, 232000), leg(3)))
+    assert mean_screen(b, "voltage", 100).difference == (0, 0)
+    assert worst_pair_screen(b, "voltage", 100).status == "different"
+    assert worst_pair_screen(b, "voltage", 2000).difference == (2000, 2000)
