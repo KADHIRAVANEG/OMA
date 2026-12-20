@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "kind": "synthetic_equal_ref_single_ended",
+  "evidence": {
+    "fixture": "idealized two-path through",
+    "planes": "declared launches",
+    "export": "invented sample",
+    "port_map_source": "invented connector sketch",
+    "calibration": "ideal thought experiment",
+    "references_mohm": [
+      50000,
+      50000,
+      50000,
+      50000
+    ]
+  },
+  "expectation": {
+    "fixture": "idealized two-path through",
+    "planes": "declared launches",
+    "basis": "synthetic expected phasors",
+    "reference_mohm": 50000
+  },
+  "map": {
+    "near": [
+      1,
+      2
+    ],
+    "far": [
+      3,
+      4
+    ]
+  },
+  "samples": [
+    {
+      "frequency_hz": 100000000,
+      "matrix_ppm": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1000000,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1000000,
+            0
+          ]
+        ],
+        [
+          [
+            1000000,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1000000,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "frequency_hz": 200000000,
+      "matrix_ppm": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -850000
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -850000
+          ]
+        ],
+        [
+          [
+            0,
+            -850000
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -850000
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "frequency_hz": 100000000,
+      "sdd21_ppm": [
+        1000000,
+        0
+      ],
+      "tolerance_ppm": 0
+    },
+    {
+      "frequency_hz": 200000000,
+      "sdd21_ppm": [
+        0,
+        -850000
+      ],
+      "tolerance_ppm": 0
+    },
+    {
+      "frequency_hz": 300000000,
+      "sdd21_ppm": [
+        -800000,
+        0
+      ],
+      "tolerance_ppm": 0
+    }
+  ]
+}
