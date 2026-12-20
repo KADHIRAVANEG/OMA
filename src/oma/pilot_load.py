@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Literal
 
 from oma.meter_aperture import Bounds
 
@@ -89,3 +90,26 @@ def prediction(
     lower = min((1 - w) * low.power_uw.lower + w * high.power_uw.lower for w in weights)
     upper = max((1 - w) * low.power_uw.upper + w * high.power_uw.upper for w in weights)
     return lower, upper
+
+
+@dataclass(frozen=True)
+class Check:
+    classification: Literal["within_tolerance", "inconsistent", "unresolved", "not_qualified"]
+    predicted_uw: tuple[Fraction, Fraction] | None
+    residual_uw: tuple[Fraction, Fraction] | None
+
+
+def check(low: Observation, middle: Observation, high: Observation, limit_uw: int) -> Check:
+    """Compare observed minus predicted power against a fixed symmetric tolerance."""
+    if type(limit_uw) is not int or limit_uw < 0:
+        raise ValueError("tolerance must be a nonnegative integer")
+    predicted = prediction(low, middle, high)
+    if predicted is None:
+        return Check("not_qualified", None, None)
+    residual = (middle.power_uw.lower - predicted[1], middle.power_uw.upper - predicted[0])
+    lo, hi = residual
+    if hi < -limit_uw or lo > limit_uw:
+        return Check("inconsistent", predicted, residual)
+    if -limit_uw <= lo <= hi <= limit_uw:
+        return Check("within_tolerance", predicted, residual)
+    return Check("unresolved", predicted, residual)

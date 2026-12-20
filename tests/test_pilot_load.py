@@ -4,7 +4,7 @@ from fractions import Fraction
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_load import Observation, Setup, interior_weight, prediction, same_run
+from oma.pilot_load import Observation, Setup, check, interior_weight, prediction, same_run
 
 SETUP = Setup(
     "fiber pair 1", "1G fixed", "pacing A", "fixed split", "both switch inputs", "epoch 1"
@@ -51,3 +51,24 @@ def test_prediction_supports_decreasing_power() -> None:
     mid = point(2, Bounds(20, 40), Bounds(0, 0))
     assert prediction(low, mid, high) == (14, 22)
     assert prediction(low, replace(mid, rate_bps=Bounds(99, 101)), high) is None
+
+
+def test_closed_tolerance_and_ambiguous_residual() -> None:
+    low = point(0, Bounds(0, 0), Bounds(100, 100))
+    high = point(1, Bounds(100, 100), Bounds(200, 200))
+    mid = point(2, Bounds(50, 50), Bounds(160, 160))
+    assert check(low, mid, high, 10).classification == "within_tolerance"
+    assert (
+        check(low, replace(mid, power_uw=Bounds(160, 161)), high, 10).classification == "unresolved"
+    )
+    assert (
+        check(low, replace(mid, power_uw=Bounds(161, 163)), high, 10).classification
+        == "inconsistent"
+    )
+    assert (
+        check(low, replace(mid, power_uw=Bounds(135, 139)), high, 10).classification
+        == "inconsistent"
+    )
+    assert check(low, replace(mid, qualified=False), high, 10).residual_uw is None
+    with pytest.raises(ValueError, match="tolerance"):
+        check(low, mid, high, -1)
