@@ -1,0 +1,89 @@
+{
+  "short": {
+    "setup": {
+      "regime": "same declared coupon process; synthetic",
+      "wavelength_pm": 850000,
+      "launch": "nominal launch A",
+      "collection": "nominal receiver A",
+      "reference_planes": "fibre-to-fibre reference A"
+    },
+    "trace": "short-a",
+    "length_mm": [
+      50,
+      50
+    ],
+    "loss_mdb": [
+      1100,
+      1300
+    ]
+  },
+  "long": {
+    "setup": {
+      "regime": "same declared coupon process; synthetic",
+      "wavelength_pm": 850000,
+      "launch": "nominal launch A",
+      "collection": "nominal receiver A",
+      "reference_planes": "fibre-to-fibre reference A"
+    },
+    "trace": "long-b",
+    "length_mm": [
+      150,
+      150
+    ],
+    "loss_mdb": [
+      1400,
+      1600
+    ]
+  },
+  "coupling": {
+    "short_trace": "short-a",
+    "long_trace": "long-b",
+    "basis": "synthetic comparison of outer fixtures",
+    "contrast_mdb": [
+      -150,
+      150
+    ]
+  },
+  "assume_passive_slope": true,
+  "spacing_plan": {
+    "reading_half_widths_mdb": [
+      100,
+      100
+    ],
+    "coupling_half_width_mdb": 150,
+    "target_mdb_per_mm": [
+      2,
+      1
+    ]
+  },
+  "holdout": {
+    "middle": {
+      "setup": {
+        "regime": "same declared coupon process; synthetic",
+        "wavelength_pm": 850000,
+        "launch": "nominal launch A",
+        "collection": "nominal receiver A",
+        "reference_planes": "fibre-to-fibre reference A"
+      },
+      "trace": "held-out",
+      "length_mm": [
+        100,
+        100
+      ],
+      "loss_mdb": [
+        1950,
+        1950
+      ]
+    },
+    "coupling_to_short": {
+      "short_trace": "short-a",
+      "long_trace": "held-out",
+      "basis": "synthetic comparison to middle fixture",
+      "contrast_mdb": [
+        -150,
+        150
+      ]
+    },
+    "tolerance_mdb": 100
+  }
+}
