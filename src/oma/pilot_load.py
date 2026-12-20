@@ -49,3 +49,18 @@ class Observation:
             raise ValueError("expected a positive-duration capture window")
         if self.rate_bps.lower < 0 or self.power_uw.lower < 0:
             raise ValueError("rate and total measured power must be nonnegative")
+
+
+def same_run(*readings: Observation) -> bool:
+    """Fail closed on unqualified, reused, overlapping, or cross-configuration inputs."""
+    if not readings:
+        return False
+    setup = readings[0].setup
+    if not all(reading.qualified and reading.setup == setup for reading in readings):
+        return False
+    if len({reading.capture for reading in readings}) != len(readings):
+        return False
+    ordered = sorted(readings, key=lambda reading: reading.window_us.lower)
+    return all(
+        a.window_us.upper <= b.window_us.lower for a, b in zip(ordered, ordered[1:], strict=False)
+    )

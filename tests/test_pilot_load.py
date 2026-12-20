@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_load import Observation, Setup
+from oma.pilot_load import Observation, Setup, same_run
 
 SETUP = Setup(
     "fiber pair 1", "1G fixed", "pacing A", "fixed split", "both switch inputs", "epoch 1"
@@ -24,3 +24,13 @@ def test_contract() -> None:
         replace(valid, rate_bps=Bounds(-1, 0))
     with pytest.raises(ValueError, match="duration"):
         replace(valid, window_us=Bounds(3, 3))
+
+
+def test_capture_scope_and_nonreuse() -> None:
+    left, right = (point(i, Bounds(i, i), Bounds(8, 8)) for i in range(2))
+    assert same_run(left, right)
+    assert not same_run(left, left)
+    assert not same_run(left, replace(right, window_us=Bounds(4, 7)))
+    assert not same_run(left, replace(right, qualified=False))
+    assert not same_run(left, replace(right, setup=replace(SETUP, traffic_mix="different")))
+    assert same_run(left, replace(right, window_us=Bounds(5, 7)))
