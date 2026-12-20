@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "evidence": "synthetic",
+  "design": {
+    "copper": {
+      "medium": "copper",
+      "link": "invented cable",
+      "left": {
+        "switch": "A",
+        "port": "cage1",
+        "kind": "cage",
+        "module": "Cu1"
+      },
+      "right": {
+        "switch": "B",
+        "port": "cage1",
+        "kind": "cage",
+        "module": "Cu2"
+      }
+    },
+    "fiber": {
+      "medium": "fiber",
+      "link": "invented fiber",
+      "left": {
+        "switch": "A",
+        "port": "cage1",
+        "kind": "cage",
+        "module": "Opt1"
+      },
+      "right": {
+        "switch": "B",
+        "port": "cage1",
+        "kind": "cage",
+        "module": "Opt2"
+      }
+    },
+    "fixed": {
+      "meter": "both AC switch inputs",
+      "access_a": "fixed host A",
+      "access_b": "fixed host B",
+      "traffic_profile": "same goodput target"
+    },
+    "pairing": "same_cages"
+  },
+  "slots": [
+    {
+      "capture": "C",
+      "medium": "copper",
+      "span_us": [
+        0,
+        10
+      ],
+      "epoch": "invented clock"
+    },
+    {
+      "capture": "F",
+      "medium": "fiber",
+      "span_us": [
+        20,
+        30
+      ],
+      "epoch": "invented clock"
+    },
+    {
+      "capture": "F2",
+      "medium": "fiber",
+      "span_us": [
+        40,
+        50
+      ],
+      "epoch": "invented clock"
+    }
+  ],
+  "witnesses": [
+    {
+      "witness": "fake export A",
+      "slot": {
+        "capture": "C",
+        "medium": "copper",
+        "span_us": [
+          0,
+          10
+        ],
+        "epoch": "invented clock"
+      },
+      "link": {
+        "medium": "copper",
+        "link": "invented cable",
+        "left": {
+          "switch": "A",
+          "port": "cage1",
+          "kind": "cage",
+          "module": "Cu1"
+        },
+        "right": {
+          "switch": "B",
+          "port": "cage1",
+          "kind": "cage",
+          "module": "Cu2"
+        }
+      },
+      "fixed": {
+        "meter": "both AC switch inputs",
+        "access_a": "fixed host A",
+        "access_b": "fixed host B",
+        "traffic_profile": "same goodput target"
+      }
+    },
+    {
+      "witness": "fake export B",
+      "slot": {
+        "capture": "F",
+        "medium": "fiber",
+        "span_us": [
+          20,
+          30
+        ],
+        "epoch": "invented clock"
+      },
+      "link": {
+        "medium": "fiber",
+        "link": "invented fiber",
+        "left": {
+          "switch": "A",
+          "port": "cage1",
+          "kind": "cage",
+          "module": "Opt1"
+        },
+        "right": {
+          "switch": "B",
+          "port": "cage1",
+          "kind": "cage",
+          "module": "Opt2 alternate"
+        }
+      },
+      "fixed": {
+        "meter": "both AC switch inputs",
+        "access_a": "fixed host A",
+        "access_b": "fixed host B",
+        "traffic_profile": "same goodput target"
+      }
+    }
+  ]
+}
