@@ -29,3 +29,6 @@ and withhold timing qualification instead of selecting a favorable timestamp.
 A time gap is not evidence that the switch actually settled. This diagnostic
 does not authenticate clocks, detect a physical transition, establish matched
 application service, or estimate power. No hardware was tested.
+
+For a joined analysis that requires both service and witnessed slots before
+using any power contrast, use the [timing-gated roster replay](pilot-timed-roster.md).
