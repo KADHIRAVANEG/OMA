@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from oma import meter_aperture_io, pilot_block_roster_io
+
 
 def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result: dict[str, object] = {}
@@ -95,3 +97,12 @@ def fixture_path(root: Path, name: str) -> Path:
     if path.parent != directory:
         raise ValueError("fixture must be inside the fixture directory")
     return path
+
+
+def dispatch(replay: str, value: object) -> dict[str, object]:
+    """Map stable names to known offline functions, never execute a manifest command."""
+    if replay == "meter-aperture":
+        return meter_aperture_io.replay(value)
+    if replay == "block-roster":
+        return pilot_block_roster_io.replay(value)
+    raise ValueError("unsupported replay: " + replay)

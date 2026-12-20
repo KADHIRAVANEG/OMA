@@ -33,3 +33,8 @@ def test_fixture_resolution_rejects_paths_and_outside_symlinks(tmp_path):
     (fixture / "a.json").symlink_to(tmp_path / "outside.json")
     with pytest.raises(ValueError, match="inside"):
         suite.fixture_path(fixture, "a.json")
+
+
+def test_dispatch_is_limited_to_known_offline_methods():
+    with pytest.raises(ValueError, match="unsupported replay"):
+        suite.dispatch("python", {})
