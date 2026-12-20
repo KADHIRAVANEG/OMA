@@ -152,3 +152,45 @@ def worst_pair_screen(
         "within" if high <= limit else "different" if low > limit else "unresolved",
         (low, high),
     )
+
+
+@dataclass(frozen=True)
+class AffineBound:
+    """External contextual slope, not fitted to the four comparison legs."""
+
+    plane: SupplyPlane
+    basis: str
+    domain_mv: Bounds
+    slope_uw_per_v: Bounds
+
+    def __post_init__(self) -> None:
+        if not self.basis.strip() or self.domain_mv.lower <= 0:
+            raise ValueError("an identified external basis and positive model domain are required")
+
+
+def affine_what_if(
+    block: Block, model: AffineBound, frequency_limit_mhz: int
+) -> tuple[Fraction, Fraction] | None:
+    """Remove only a common affine voltage term, conditional on the stated model."""
+    if (
+        model.plane != block.legs[0].plane
+        or model.basis in {x.supply_evidence for x in block.legs}
+        or model.basis in block.captures
+        or worst_pair_screen(block, "frequency", frequency_limit_mhz).status != "within"
+    ):
+        return None
+    voltage = mean_screen(block, "voltage", 0).difference
+    if voltage is None:
+        return None
+    for leg in block.legs:
+        value = leg.mean_rms_mv
+        assert value is not None
+        if not model.domain_mv.lower <= value.lower <= value.upper <= model.domain_mv.upper:
+            return None
+    p = contrast(block.order, tuple(x.power_uw for x in block.legs))
+    terms = [
+        dv * k / 1000
+        for dv in voltage
+        for k in (model.slope_uw_per_v.lower, model.slope_uw_per_v.upper)
+    ]
+    return p[0] - max(terms), p[1] - min(terms)

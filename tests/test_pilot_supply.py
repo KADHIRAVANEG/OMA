@@ -5,9 +5,11 @@ import pytest
 
 from oma.meter_aperture import Bounds
 from oma.pilot_supply import (
+    AffineBound,
     Block,
     Leg,
     SupplyPlane,
+    affine_what_if,
     contrast,
     mean_screen,
     midpoint_shift_us,
@@ -90,3 +92,26 @@ def test_mean_cancellation_does_not_certify_cross_leg_comparability() -> None:
     assert mean_screen(b, "voltage", 100).difference == (0, 0)
     assert worst_pair_screen(b, "voltage", 100).status == "different"
     assert worst_pair_screen(b, "voltage", 2000).difference == (2000, 2000)
+
+
+def reversed_fixture() -> Block:
+    return replace(
+        block(),
+        legs=(leg(0), leg(1, 234000, 8060000), leg(2, 234000, 8080000), leg(3, 230000, 8060000)),
+    )
+
+
+def test_common_affine_what_if_can_reverse_ranking_or_withhold_it() -> None:
+    b = reversed_fixture()
+    assert contrast(b.order, tuple(x.power_uw for x in b.legs)) == (40000, 40000)
+    m = AffineBound(PLANE, "invented separate basis", Bounds(230000, 234000), Bounds(20000, 20000))
+    assert affine_what_if(b, m, 0) == (-40000, -40000)
+    assert affine_what_if(b, replace(m, slope_uw_per_v=Bounds(-20000, 20000)), 0) == (
+        -40000,
+        120000,
+    )
+    assert affine_what_if(b, replace(m, basis="export-0"), 0) is None
+    assert affine_what_if(b, replace(m, domain_mv=Bounds(230000, 233999)), 0) is None
+    x, y, z, w = b.legs
+    shifted = replace(y, mean_freq_mhz=Bounds(50100, 50100))
+    assert affine_what_if(replace(b, legs=(x, shifted, z, w)), m, 0) is None
