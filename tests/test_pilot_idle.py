@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_idle import IdleWindow, LinkRecord, assess_links, covered_us
+from oma.pilot_idle import IdleWindow, LinkRecord, Workload, assess_links, covered_us
 
 WINDOW = IdleWindow(
     "idle-1", "epoch1", "copper path", ("switch A uplink", "switch B uplink"), 10, 20
@@ -61,3 +61,15 @@ def test_each_endpoint_needs_continuous_positive_evidence() -> None:
         assess_links(WINDOW, (a, a))
     with pytest.raises(ValueError, match="match the accepted"):
         assess_links(WINDOW, (a, replace(b, epoch="rebooted")))
+
+
+def workload() -> Workload:
+    return Workload("both app logs", WINDOW.capture, WINDOW.epoch, 10, 20, 0, 0, 0, 0)
+
+
+def test_no_delivery_does_not_establish_idle_if_traffic_was_offered() -> None:
+    w = workload()
+    assert w.classify(WINDOW) == "idle"
+    assert replace(w, offered_ba_b=1, delivered_ab_b=None).classify(WINDOW) == "active"
+    assert replace(w, offered_ba_b=None).classify(WINDOW) == "unknown"
+    assert replace(w, end_us=19).classify(WINDOW) == "unknown"

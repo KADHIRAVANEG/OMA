@@ -116,3 +116,46 @@ def assess_links(window: IdleWindow, records: tuple[LinkRecord, ...]) -> tuple[P
             state = "linked"
         out.append(PortStatus(endpoint, state, t_up, t_down, t_maybe))
     return tuple(out)
+
+
+@dataclass(frozen=True)
+class Workload:
+    """Caller-qualified workload accounting for the same accepted power window."""
+
+    evidence: str
+    capture: str
+    epoch: str
+    start_us: int
+    end_us: int
+    offered_ab_b: int | None
+    offered_ba_b: int | None
+    delivered_ab_b: int | None
+    delivered_ba_b: int | None
+
+    def __post_init__(self) -> None:
+        if any(not s.strip() for s in (self.evidence, self.capture, self.epoch)):
+            raise ValueError("workload identity is required")
+        if (
+            type(self.start_us) is not int
+            or type(self.end_us) is not int
+            or not 0 <= self.start_us < self.end_us
+        ):
+            raise ValueError("invalid workload support")
+        if any(x is not None and (type(x) is not int or x < 0) for x in self.counts):
+            raise ValueError("workload byte counts must be nonnegative or missing")
+
+    @property
+    def counts(self) -> tuple[int | None, ...]:
+        return self.offered_ab_b, self.offered_ba_b, self.delivered_ab_b, self.delivered_ba_b
+
+    def classify(self, window: IdleWindow) -> Literal["idle", "active", "unknown"]:
+        if (self.capture, self.epoch, self.start_us, self.end_us) != (
+            window.capture,
+            window.epoch,
+            window.start_us,
+            window.end_us,
+        ):
+            return "unknown"
+        if any(x is not None and x > 0 for x in self.counts):
+            return "active"
+        return "idle" if all(x == 0 for x in self.counts) else "unknown"
