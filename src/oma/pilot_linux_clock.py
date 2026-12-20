@@ -64,3 +64,40 @@ def nonnegative_growth(start: ClockRead, stop: ClockRead) -> tuple[int, int]:
     if upper < 0:
         raise ValueError("offset shrank beyond reading uncertainty")
     return max(0, lower), upper
+
+
+@dataclass(frozen=True)
+class ServiceWindow:
+    """Witnessed service endpoints in the named local MONOTONIC session."""
+
+    session: ClockSession
+    start_ns: int
+    stop_ns: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.start_ns) is not int
+            or type(self.stop_ns) is not int
+            or not 0 <= self.start_ns < self.stop_ns
+        ):
+            raise ValueError("service endpoints must be increasing nonnegative integer ns")
+
+
+@dataclass(frozen=True)
+class ReadPair:
+    start: ClockRead
+    stop: ClockRead
+
+
+def scoped_growth(window: ServiceWindow, pair: ReadPair, *, outer: bool) -> tuple[int, int]:
+    """Reject ties: MONOTONIC may be unchanged across a suspend."""
+    a, b = pair.start, pair.stop
+    if a.session != window.session or b.session != window.session:
+        raise ValueError("clock pair is not bound to the service capture")
+    if outer:
+        scoped = a.bracket.after_ns < window.start_ns < window.stop_ns < b.bracket.before_ns
+    else:
+        scoped = window.start_ns < a.bracket.before_ns <= b.bracket.after_ns < window.stop_ns
+    if not scoped:
+        raise ValueError("clock pair does not strictly bracket the requested scope")
+    return nonnegative_growth(a, b)

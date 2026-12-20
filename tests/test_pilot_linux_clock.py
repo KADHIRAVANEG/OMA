@@ -6,8 +6,11 @@ from oma.pilot_linux_clock import (
     ClockBracket,
     ClockRead,
     ClockSession,
+    ReadPair,
+    ServiceWindow,
     local_growth,
     nonnegative_growth,
+    scoped_growth,
 )
 
 
@@ -53,3 +56,25 @@ def test_growth_intersects_nonnegative_support_but_does_not_hide_shrinkage() -> 
     assert nonnegative_growth(a, b) == (0, 1)
     with pytest.raises(ValueError, match="offset shrank"):
         nonnegative_growth(a, c)
+
+
+def point(session: ClockSession, steady: int, offset: int) -> ClockRead:
+    return ClockRead(session, ClockBracket(steady, steady + offset, steady))
+
+
+def test_only_a_strict_pair_has_the_claimed_scope() -> None:
+    session = ClockSession("host", "boot", "ns", "trial")
+    window = ServiceWindow(session, 10, 90)
+    outer = ReadPair(point(session, 9, 0), point(session, 91, 20))
+    inner = ReadPair(point(session, 11, 0), point(session, 89, 20))
+    assert scoped_growth(window, outer, outer=True) == (20, 20)
+    assert scoped_growth(window, inner, outer=False) == (20, 20)
+    with pytest.raises(ValueError, match="strictly bracket"):
+        scoped_growth(window, outer, outer=False)
+    tied = ReadPair(point(session, 10, 0), point(session, 91, 0))
+    with pytest.raises(ValueError, match="strictly bracket"):
+        scoped_growth(window, tied, outer=True)
+    with pytest.raises(ValueError, match="service capture"):
+        scoped_growth(
+            replace(window, session=replace(session, capture="other")), inner, outer=False
+        )
