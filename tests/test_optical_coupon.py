@@ -9,6 +9,7 @@ from oma.optical_coupon import (
     CouponObservation,
     OpticsSetup,
     interpret,
+    minimum_spacing_mm,
     propagation_contrast,
     slope,
     verify_pair,
@@ -70,3 +71,11 @@ def test_intersection_with_passivity_does_not_manufacture_evidence() -> None:
         interpret((Fraction(0), Fraction(1)), assume_passive_slope=True).status
         == "positive_not_established"
     )
+
+
+def test_spacing_rounds_up_for_a_declared_loss_precision() -> None:
+    assert minimum_spacing_mm((100, 100), 150, Fraction(2)) == 175
+    assert minimum_spacing_mm((100, 100), 151, Fraction(2)) == 176
+    assert minimum_spacing_mm((0, 0), 0, Fraction(1)) == 1
+    with pytest.raises(ValueError, match="precision"):
+        minimum_spacing_mm((100, 100), 150, Fraction(0))

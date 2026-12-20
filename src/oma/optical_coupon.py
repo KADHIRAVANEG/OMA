@@ -112,3 +112,16 @@ def interpret(raw: Slope | None, *, assume_passive_slope: bool) -> SlopeDecision
     restricted = (max(Fraction(0), lower), upper) if assume_passive_slope else raw
     status = "strictly_positive" if lower > 0 else "positive_not_established"
     return SlopeDecision(raw, restricted, status)
+
+
+def minimum_spacing_mm(
+    reading_half_widths_mdb: tuple[int, int],
+    coupling_half_width_mdb: int,
+    target_mdb_per_mm: Fraction,
+) -> int:
+    """Plan exact spacing given fixed symmetric error bounds, not expected loss."""
+    widths = (*reading_half_widths_mdb, coupling_half_width_mdb)
+    if any(type(width) is not int or width < 0 for width in widths) or target_mdb_per_mm <= 0:
+        raise ValueError("nonnegative half-widths and positive target precision required")
+    required = sum(widths) / target_mdb_per_mm
+    return max(1, -(-required.numerator // required.denominator))
