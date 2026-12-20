@@ -144,3 +144,18 @@ def differences(planned: Link, fixed: Fixed, witness: Witness) -> tuple[str, ...
         if getattr(witness.fixed, name) != getattr(fixed, name):
             out.append(name + "_changed")
     return tuple(out)
+
+
+def span_state(slot: Slot, observed: Slot) -> Literal["covers", "partial", "foreign"]:
+    """Only an identity-bound interval containing the accepted window may qualify."""
+    if (slot.capture, slot.medium, slot.epoch) != (
+        observed.capture,
+        observed.medium,
+        observed.epoch,
+    ):
+        return "foreign"
+    if observed.start_us <= slot.start_us and observed.end_us >= slot.end_us:
+        return "covers"
+    if max(slot.start_us, observed.start_us) < min(slot.end_us, observed.end_us):
+        return "partial"
+    return "foreign"

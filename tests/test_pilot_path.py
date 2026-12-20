@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_path import Design, End, Fixed, Link, Slot, Witness, differences
+from oma.pilot_path import Design, End, Fixed, Link, Slot, Witness, differences, span_state
 
 COPPER = Link("copper", End("A", "u1", "cage", "CuA"), End("B", "u1", "cage", "CuB"), "cable1")
 FIBER = Link("fiber", End("A", "u1", "cage", "OptA"), End("B", "u1", "cage", "OptB"), "fiber1")
@@ -49,3 +49,10 @@ def test_same_model_label_would_not_mask_replaced_physical_module() -> None:
     swapped = replace(FIBER, left=replace(FIBER.left, module="second OptA serial"))
     w = replace(WF, link=swapped, fixed=replace(FIXED, access_b="replugged alternate port"))
     assert differences(FIBER, FIXED, w) == ("a_module_changed", "access_b_changed")
+
+
+def test_do_not_extrapolate_ports_from_edge_or_wrong_epoch() -> None:
+    assert span_state(C, replace(C, start_us=9, end_us=21)) == "covers"
+    assert span_state(C, replace(C, start_us=11)) == "partial"
+    assert span_state(C, replace(C, start_us=20, end_us=21)) == "foreign"
+    assert span_state(C, replace(C, epoch="after reboot")) == "foreign"
