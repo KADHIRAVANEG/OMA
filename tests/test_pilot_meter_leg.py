@@ -25,3 +25,30 @@ def test_surviving_observation_needs_a_defined_boundary_and_meter_record():
         mod.Boundary("two-switch AC input", True)
     with pytest.raises(ValueError, match="meter record"):
         mod.SurvivingMeterLeg(leg, mod.Boundary("AC", 10), " ", Bounds(8, 10))
+
+
+def lineage(*, switched=False, source="envelope-1", missing_plane="AC"):
+    retained_arm = "candidate" if switched else "reference"
+    missing_arm = "reference" if switched else "candidate"
+    return mod.Lineage(
+        mod.SurvivingMeterLeg(
+            mod.Leg("one", "lab", retained_arm, "capture-a"),
+            mod.Boundary("AC", 10),
+            "meter-a",
+            Bounds(8_000_000, 8_020_000),
+        ),
+        mod.MissingMeterLeg(
+            mod.Leg("one", "lab", missing_arm, "capture-b"),
+            mod.Boundary(missing_plane, 10),
+            source,
+            "independent synthetic bounds",
+            Bounds(8_150_000, 8_220_000),
+        ),
+    )
+
+
+def test_lineage_rejects_aliasing_and_power_boundary_mismatch():
+    with pytest.raises(ValueError, match="aliases"):
+        lineage(source="meter-a")
+    with pytest.raises(ValueError, match="boundaries"):
+        lineage(missing_plane="DC")

@@ -53,3 +53,39 @@ class SurvivingMeterLeg:
     def __post_init__(self) -> None:
         if not self.meter_record.strip() or self.power_uw.lower < 0:
             raise ValueError("retained meter record and absolute power bounds required")
+
+
+@dataclass(frozen=True)
+class MissingMeterLeg:
+    """Prespecified absolute bound for an unobserved meter leg, not a substitute reading."""
+
+    leg: Leg
+    boundary: Boundary
+    source: str
+    rationale: str
+    power_uw: Bounds
+
+    def __post_init__(self) -> None:
+        if not self.source.strip() or not self.rationale.strip() or self.power_uw.lower < 0:
+            raise ValueError("missing leg needs its own bound source and rationale")
+
+
+@dataclass(frozen=True)
+class Lineage:
+    surviving: SurvivingMeterLeg
+    missing: MissingMeterLeg
+
+    def __post_init__(self) -> None:
+        a, b = self.surviving.leg, self.missing.leg
+        if (a.block, a.scope) != (b.block, b.scope):
+            raise ValueError("legs must belong to one scoped block")
+        if a.arm == b.arm or a.service_capture == b.service_capture:
+            raise ValueError("legs need distinct arms and captures")
+        if self.surviving.boundary != self.missing.boundary:
+            raise ValueError("power boundaries or window durations do not match")
+        if self.missing.source in {
+            self.surviving.meter_record,
+            a.service_capture,
+            b.service_capture,
+        }:
+            raise ValueError("fallback source aliases captured evidence")
