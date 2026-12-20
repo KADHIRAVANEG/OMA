@@ -8,6 +8,7 @@ from oma.optical_coupon import (
     CouplingContrast,
     CouponObservation,
     OpticsSetup,
+    intermediate_check,
     interpret,
     minimum_spacing_mm,
     propagation_contrast,
@@ -79,3 +80,19 @@ def test_spacing_rounds_up_for_a_declared_loss_precision() -> None:
     assert minimum_spacing_mm((0, 0), 0, Fraction(1)) == 1
     with pytest.raises(ValueError, match="precision"):
         minimum_spacing_mm((100, 100), 150, Fraction(0))
+
+
+def test_intermediate_coupon_uses_one_shared_short_reading() -> None:
+    a, b = example()
+    h = CouponObservation(a.setup, "holdout", Bounds(100, 100), Bounds(1350, 1350))
+    ba = CouplingContrast(a.trace, b.trace, "control-ab", Bounds(0, 0))
+    ha = CouplingContrast(a.trace, h.trace, "control-ah", Bounds(0, 0))
+    # Shared short response has weight -(1-t) = -1/2, not two independent copies.
+    assert intermediate_check(a, h, b, ba, ha, 100).residual_mdb == (-100, 100)
+    assert intermediate_check(a, h, b, ba, ha, 100).status == "within_tolerance"
+    assert intermediate_check(a, h, b, ba, ha, 99).status == "unresolved"
+    larger = replace(h, loss_mdb=Bounds(1560, 1560))
+    assert intermediate_check(a, larger, b, ba, ha, 100).status == "outside_tolerance"
+    assert intermediate_check(a, h, b, ba, None, 100).status == "unavailable"
+    uncertain = replace(h, length_mm=Bounds(99, 101))
+    assert intermediate_check(a, uncertain, b, ba, ha, 100).status == "unavailable"

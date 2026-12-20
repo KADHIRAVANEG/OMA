@@ -125,3 +125,47 @@ def minimum_spacing_mm(
         raise ValueError("nonnegative half-widths and positive target precision required")
     required = sum(widths) / target_mdb_per_mm
     return max(1, -(-required.numerator // required.denominator))
+
+
+@dataclass(frozen=True)
+class Holdout:
+    residual_mdb: Slope | None
+    status: str
+
+
+def intermediate_check(
+    short: CouponObservation,
+    middle: CouponObservation,
+    long: CouponObservation,
+    long_coupling: CouplingContrast | None,
+    middle_coupling: CouplingContrast | None,
+    tolerance_mdb: int,
+) -> Holdout:
+    """Test a predesignated interior coupon against an affine end-to-end model."""
+    verify_pair(short, middle)
+    verify_pair(middle, long)
+    verify_pair(short, long)
+    if type(tolerance_mdb) is not int or tolerance_mdb < 0:
+        raise ValueError("holdout tolerance must be nonnegative integer mdB")
+    if long_coupling is None or middle_coupling is None:
+        return Holdout(None, "unavailable")
+    long_coupling.verify(short, long)
+    middle_coupling.verify(short, middle)
+    if any(c.length_mm.lower != c.length_mm.upper for c in (short, middle, long)):
+        return Holdout(None, "unavailable")
+    t = Fraction(
+        middle.length_mm.lower - short.length_mm.lower,
+        long.length_mm.lower - short.length_mm.lower,
+    )
+    # Form the residual once so the shared short reading is not counted twice.
+    a, h, b = short.loss_mdb, middle.loss_mdb, long.loss_mdb
+    ba, ha = long_coupling.contrast_mdb, middle_coupling.contrast_mdb
+    lower = h.lower - (1 - t) * a.upper - t * b.upper - ha.upper + t * ba.lower
+    upper = h.upper - (1 - t) * a.lower - t * b.lower - ha.lower + t * ba.upper
+    if upper < -tolerance_mdb or lower > tolerance_mdb:
+        status = "outside_tolerance"
+    elif lower >= -tolerance_mdb and upper <= tolerance_mdb:
+        status = "within_tolerance"
+    else:
+        status = "unresolved"
+    return Holdout((lower, upper), status)
