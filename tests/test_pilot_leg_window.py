@@ -5,7 +5,7 @@ import pytest
 import oma.pilot_leg_window as mod
 from oma.meter_aperture import Bounds
 from oma.meter_coverage import MeterInterval
-from oma.pilot_block_roster import BlockRecord
+from oma.pilot_block_roster import BlockRecord, Roster
 
 
 def w(a, b, c, d):
@@ -104,3 +104,13 @@ def test_time_classifiers_match_all_small_endpoint_realizations():
                     "qualified" if all(flags) else "unresolved" if any(flags) else "rejected",
                     Bounds(min(gaps), max(gaps)),
                 )
+
+
+def test_roster_keeps_unobserved_blocks_and_refuses_unlinked_witnesses():
+    p = plan()
+    roster = Roster("lab", (p.block,))
+    assert mod.audit_roster_windows(roster, (p,), (), ()) == {"a": None}
+    with pytest.raises(ValueError, match="one two-slot"):
+        mod.audit_roster_windows(roster, (), (), ())
+    with pytest.raises(ValueError, match="no roster outcome"):
+        mod.audit_roster_windows(roster, (p,), (), (mod.Witness("ref", "clock-1", w(0, 0, 5, 5)),))

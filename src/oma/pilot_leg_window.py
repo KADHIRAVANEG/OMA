@@ -5,7 +5,7 @@ from typing import Literal
 
 from oma.meter_aperture import Bounds
 from oma.meter_coverage import MeterInterval
-from oma.pilot_block_roster import BlockRecord, PlannedBlock
+from oma.pilot_block_roster import BlockRecord, PlannedBlock, Roster, bind_records
 
 State = Literal["qualified", "unresolved", "rejected"]
 
@@ -130,3 +130,31 @@ def assess(plan: TwoSlots, record: BlockRecord, witnesses: tuple[Witness, ...]) 
     elif all(s == "qualified" for s in states):
         overall = "qualified"
     return Check(ref_state, cand_state, gap_state, gap, overall)
+
+
+def audit_roster_windows(
+    roster: Roster,
+    plans: tuple[TwoSlots, ...],
+    outcomes: tuple[BlockRecord, ...],
+    witnesses: tuple[Witness, ...],
+) -> dict[str, Check | None]:
+    """Keep unobserved planned blocks visible, never reuse a capture across blocks."""
+    indexed = {p.block.block_id: p for p in plans}
+    if len(indexed) != len(plans) or set(indexed) != {b.block_id for b in roster.blocks}:
+        raise ValueError("exactly one two-slot plan required per roster block")
+    records = bind_records(roster, outcomes)
+    capture_ids = {k for r in outcomes for k in (r.capture_ids or ())}
+    if any(w.capture_id not in capture_ids for w in witnesses):
+        raise ValueError("witness has no roster outcome")
+    result: dict[str, Check | None] = {}
+    for b, outcome in zip(roster.blocks, records, strict=True):
+        plan = indexed[b.block_id]
+        if plan.block != b or plan.scope != roster.scope:
+            raise ValueError("two-slot plan does not match the frozen block")
+        evidence = (
+            tuple(w for w in witnesses if w.capture_id in (outcome.capture_ids or ()))
+            if outcome
+            else ()
+        )
+        result[b.block_id] = assess(plan, outcome, evidence) if outcome is not None else None
+    return result
