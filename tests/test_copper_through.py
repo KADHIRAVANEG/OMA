@@ -1,8 +1,9 @@
 from dataclasses import replace
+from fractions import Fraction
 
 import pytest
 
-from oma.copper_through import Evidence, PortMap, Sample, mode_entry, sdd21
+from oma.copper_through import Evidence, PortMap, Sample, mode_entry, sdd21, signature
 
 EVIDENCE = Evidence(
     "artifact",
@@ -50,3 +51,21 @@ def test_exact_control_demonstrates_mispair_and_reversed_polarity() -> None:
     assert sdd21(s, PortMap((1, 3), (2, 4))) == (0, 0)
     assert sdd21(s, PortMap((1, 2), (4, 3))) == (-1000000, 0)
     assert mode_entry(s, (3, 4), (1, 2), output="c", incident="d") == (0, 0)
+
+
+def test_direction_and_conversion_remain_separate_for_asymmetric_phasors() -> None:
+    s = Sample(
+        8,
+        (
+            ((40, 2), (0, 0), (0, 0), (0, 0)),
+            ((0, 0),) * 4,
+            ((93, -20), (0, 0), (0, 0), (0, 0)),
+            ((0, 0), (30, 1), (0, 0), (0, 0)),
+        ),
+    )
+    mapping = PortMap((1, 2), (3, 4))
+    out = signature(s, mapping)
+    assert out.sdd21 == (Fraction(123, 2), Fraction(-19, 2))
+    assert out.sdd11 == (20, 1)
+    assert out.scd21 == (Fraction(63, 2), Fraction(-21, 2))
+    assert sdd21(s, PortMap(mapping.far, mapping.near)) == (0, 0)

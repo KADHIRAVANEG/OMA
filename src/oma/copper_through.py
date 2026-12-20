@@ -103,3 +103,19 @@ def mode_entry(
 
 def sdd21(sample: Sample, mapping: PortMap) -> tuple[Fraction, Fraction]:
     return mode_entry(sample, mapping.far, mapping.near, output="d", incident="d")
+
+
+@dataclass(frozen=True)
+class Signature:
+    sdd21: tuple[Fraction, Fraction]
+    sdd11: tuple[Fraction, Fraction]
+    scd21: tuple[Fraction, Fraction]
+
+
+def signature(sample: Sample, mapping: PortMap) -> Signature:
+    """Separate forward differential, reflected differential, and converted common mode."""
+    return Signature(
+        sdd21(sample, mapping),
+        mode_entry(sample, mapping.near, mapping.near, output="d", incident="d"),
+        mode_entry(sample, mapping.far, mapping.near, output="c", incident="d"),
+    )
