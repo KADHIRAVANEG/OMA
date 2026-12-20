@@ -56,3 +56,11 @@ def local_growth(start: ClockRead, stop: ClockRead) -> tuple[int, int]:
     a_lo, a_hi = a.offset
     b_lo, b_hi = b.offset
     return b_lo - a_hi, b_hi - a_lo
+
+
+def nonnegative_growth(start: ClockRead, stop: ClockRead) -> tuple[int, int]:
+    """Intersect raw bounds with nondecreasing suspend accumulation."""
+    lower, upper = local_growth(start, stop)
+    if upper < 0:
+        raise ValueError("offset shrank beyond reading uncertainty")
+    return max(0, lower), upper

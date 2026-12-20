@@ -2,7 +2,13 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_linux_clock import ClockBracket, ClockRead, ClockSession, local_growth
+from oma.pilot_linux_clock import (
+    ClockBracket,
+    ClockRead,
+    ClockSession,
+    local_growth,
+    nonnegative_growth,
+)
 
 
 def test_offset_retains_read_uncertainty_and_can_be_negative() -> None:
@@ -37,3 +43,13 @@ def test_growth_rejects_overlapping_or_reversed_reads(stop) -> None:
     s = ClockSession("host", "boot", "ns", "trial")
     with pytest.raises(ValueError, match="out of order"):
         local_growth(ClockRead(s, ClockBracket(1, 2, 3)), ClockRead(s, stop))
+
+
+def test_growth_intersects_nonnegative_support_but_does_not_hide_shrinkage() -> None:
+    session = ClockSession("host", "boot", "ns", "trial")
+    a = ClockRead(session, ClockBracket(10, 20, 12))
+    b = ClockRead(session, ClockBracket(50, 59, 52))
+    c = ClockRead(session, ClockBracket(50, 55, 52))
+    assert nonnegative_growth(a, b) == (0, 1)
+    with pytest.raises(ValueError, match="offset shrank"):
+        nonnegative_growth(a, c)
