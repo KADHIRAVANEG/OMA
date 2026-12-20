@@ -1,5 +1,6 @@
 from dataclasses import replace
 from fractions import Fraction
+from itertools import product
 
 import pytest
 
@@ -115,3 +116,28 @@ def test_common_affine_what_if_can_reverse_ranking_or_withhold_it() -> None:
     x, y, z, w = b.legs
     shifted = replace(y, mean_freq_mhz=Bounds(50100, 50100))
     assert affine_what_if(replace(b, legs=(x, shifted, z, w)), m, 0) is None
+
+
+def test_interval_what_if_against_direct_enumeration() -> None:
+    ranges = ((230000, 230001), (230002, 230005), (230000, 230002), (230000, 230001))
+    powers = (8000001, 8000004, 8000002, 8000003)
+    a, b, c, d = tuple(
+        replace(leg(i, p=p), mean_rms_mv=Bounds(*q))
+        for i, (q, p) in enumerate(zip(ranges, powers, strict=True))
+    )
+    candidates = [(a, b, c, d), (a, b, c, replace(d, mean_rms_mv=Bounds(230004, 230005)))]
+    for legs, order in product(candidates, ("ABBA", "BAAB")):
+        bounds = [x.mean_rms_mv for x in legs]
+        assert all(x is not None for x in bounds)
+        volts = [range(x.lower, x.upper + 1) for x in bounds if x is not None]
+        residuals = []
+        for values, slope in product(product(*volts), range(-3, 5)):
+            point = [
+                Fraction(w) - Fraction((v - 230000) * slope, 1000)
+                for w, v in zip(powers, values, strict=True)
+            ]
+            delta = sum(p if side == "B" else -p for side, p in zip(order, point, strict=True)) / 2
+            residuals.append(delta)
+        observed = Block(order, ("0", "1", "2", "3"), legs)
+        model = AffineBound(PLANE, "synthetic oracle domain", Bounds(230000, 230005), Bounds(-3, 4))
+        assert affine_what_if(observed, model, 0) == (min(residuals), max(residuals))
