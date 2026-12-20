@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "kind": "synthetic",
+  "cases": [
+    {
+      "name": "update-cadence-is-not-meter-coverage",
+      "replay": "meter-aperture",
+      "fixture": "meter-aperture-synthetic.json",
+      "claims": {
+        "uncovered_us": [[1000, 20000], [100000, 101000]],
+        "full_window_mean_uw": [[4800000, 1], [6800000, 1]]
+      }
+    },
+    {
+      "name": "a-missing-block-can-change-the-ranking",
+      "replay": "block-roster",
+      "fixture": "pilot-block-roster-synthetic.json",
+      "claims": {
+        "observed_order": "candidate_lower",
+        "roster_mean_uw": null,
+        "conditional_mean_uw": [[10000, 1], [40000, 1]]
+      }
+    },
+    {
+      "name": "retained-meter-leg-is-not-a-measured-pair",
+      "replay": "block-roster",
+      "fixture": "pilot-meter-leg-lineage-synthetic.json",
+      "claims": {
+        "measured_blocks": ["a", "b"],
+        "missing_meter": ["c"],
+        "roster_order": "unavailable",
+        "conditional_mean_uw": [[10000, 1], [40000, 1]]
+      }
+    }
+  ]
+}
