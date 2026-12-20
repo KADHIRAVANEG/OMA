@@ -101,3 +101,31 @@ def scoped_growth(window: ServiceWindow, pair: ReadPair, *, outer: bool) -> tupl
     if not scoped:
         raise ValueError("clock pair does not strictly bracket the requested scope")
     return nonnegative_growth(a, b)
+
+
+@dataclass(frozen=True)
+class SuspendBounds:
+    """In-service interval; no outer evidence means no finite upper bound."""
+
+    lower_ns: int
+    upper_ns: int | None
+
+    def qualify(self, allowed_ns: int) -> str:
+        if type(allowed_ns) is not int or allowed_ns < 0:
+            raise ValueError("allowed suspend must be nonnegative integer ns")
+        if self.lower_ns > allowed_ns:
+            return "exceeds_allowance"
+        if self.upper_ns is not None and self.upper_ns <= allowed_ns:
+            return "within_allowance"
+        return "unknown"
+
+
+def service_bounds(
+    window: ServiceWindow, *, outer: ReadPair | None, inner: ReadPair | None
+) -> SuspendBounds:
+    """Covering reads bound from above; contained reads bound from below."""
+    upper = scoped_growth(window, outer, outer=True)[1] if outer is not None else None
+    lower = scoped_growth(window, inner, outer=False)[0] if inner is not None else 0
+    if upper is not None and lower > upper:
+        raise ValueError("inner suspend lower bound exceeds outer upper bound")
+    return SuspendBounds(lower, upper)

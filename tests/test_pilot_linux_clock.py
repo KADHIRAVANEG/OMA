@@ -11,6 +11,7 @@ from oma.pilot_linux_clock import (
     local_growth,
     nonnegative_growth,
     scoped_growth,
+    service_bounds,
 )
 
 
@@ -78,3 +79,14 @@ def test_only_a_strict_pair_has_the_claimed_scope() -> None:
         scoped_growth(
             replace(window, session=replace(session, capture="other")), inner, outer=False
         )
+
+
+def test_guard_band_excess_alone_does_not_reject_the_service_window() -> None:
+    session = ClockSession("host", "boot", "ns", "trial")
+    window = ServiceWindow(session, 10, 90)
+    inner = ReadPair(point(session, 11, 0), point(session, 89, 20))
+    outer = ReadPair(point(session, 9, 0), point(session, 91, 20))
+    assert service_bounds(window, outer=outer, inner=None).qualify(10) == "unknown"
+    assert service_bounds(window, outer=None, inner=inner).qualify(10) == "exceeds_allowance"
+    assert service_bounds(window, outer=outer, inner=inner).qualify(20) == "within_allowance"
+    assert service_bounds(window, outer=None, inner=None).qualify(20) == "unknown"
