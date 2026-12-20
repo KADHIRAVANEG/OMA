@@ -1,0 +1,24 @@
+{
+  "scope": "synthetic-10-ms-legs",
+  "epoch": "shared-synthetic-clock",
+  "block": "a",
+  "block_us": [0, 22000],
+  "reference_us": [0, 10000],
+  "candidate_us": [12000, 22000],
+  "gap_us": 2000,
+  "captures": ["ref-capture", "candidate-capture"],
+  "witnesses": [
+    {
+      "capture": "ref-capture",
+      "epoch": "shared-synthetic-clock",
+      "start_us": [0, 0],
+      "end_us": [9700, 10100]
+    },
+    {
+      "capture": "candidate-capture",
+      "epoch": "shared-synthetic-clock",
+      "start_us": [11900, 12300],
+      "end_us": [21800, 22000]
+    }
+  ]
+}
