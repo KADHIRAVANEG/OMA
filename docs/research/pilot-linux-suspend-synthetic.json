@@ -1,0 +1,71 @@
+{
+  "allowed_suspend_ns": 10000000,
+  "expected_sessions": [
+    {
+      "host": "synthetic-linux",
+      "boot": "example-boot",
+      "namespace": "example-namespace",
+      "capture": "example-block"
+    }
+  ],
+  "observations": [
+    {
+      "session": {
+        "host": "synthetic-linux",
+        "boot": "example-boot",
+        "namespace": "example-namespace",
+        "capture": "example-block"
+      },
+      "service_start_ns": 100000500000,
+      "service_stop_ns": 699999500000,
+      "outer": {
+        "start": {
+          "session": {
+            "host": "synthetic-linux",
+            "boot": "example-boot",
+            "namespace": "example-namespace",
+            "capture": "example-block"
+          },
+          "monotonic_before_ns": 100000000000,
+          "boottime_ns": 110000040000,
+          "monotonic_after_ns": 100000080000
+        },
+        "stop": {
+          "session": {
+            "host": "synthetic-linux",
+            "boot": "example-boot",
+            "namespace": "example-namespace",
+            "capture": "example-block"
+          },
+          "monotonic_before_ns": 700000000000,
+          "boottime_ns": 730000040000,
+          "monotonic_after_ns": 700000080000
+        }
+      },
+      "inner": {
+        "start": {
+          "session": {
+            "host": "synthetic-linux",
+            "boot": "example-boot",
+            "namespace": "example-namespace",
+            "capture": "example-block"
+          },
+          "monotonic_before_ns": 100001000000,
+          "boottime_ns": 110001040000,
+          "monotonic_after_ns": 100001080000
+        },
+        "stop": {
+          "session": {
+            "host": "synthetic-linux",
+            "boot": "example-boot",
+            "namespace": "example-namespace",
+            "capture": "example-block"
+          },
+          "monotonic_before_ns": 699999000000,
+          "boottime_ns": 729999040000,
+          "monotonic_after_ns": 699999080000
+        }
+      }
+    }
+  ]
+}
