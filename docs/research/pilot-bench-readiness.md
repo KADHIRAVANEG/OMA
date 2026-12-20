@@ -34,6 +34,7 @@ separate comparison.
 3. **Capture counterbalanced blocks.** Record actual timestamps and link
    transitions, not just the order planned on paper. Check [timing
    balance](pilot-timing.md) and [settling and link state](pilot-transition-history.md).
+   For a Linux traffic host, consider the optional [local suspend witness](pilot-linux-clock-continuity.md). It does not replace receiver or meter checks.
    A late window can defeat cancellation even with the correct order.
 4. **Qualify before estimating savings.** Reconcile [sender and receiver
    evidence](pilot-receiver-evidence.md) in each direction and
