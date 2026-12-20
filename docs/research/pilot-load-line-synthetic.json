@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "evidence": "synthetic",
+  "low": {
+    "capture": "linked-idle",
+    "setup": {
+      "link": "invented same fiber path",
+      "phy": "fixed 1G full duplex",
+      "pacing": "fixed schedule family",
+      "traffic_mix": "fixed symmetric UDP mix",
+      "meter_scope": "invented both-switch AC",
+      "clock_epoch": "run 1"
+    },
+    "window_us": [
+      0,
+      600000000
+    ],
+    "rate_bps": [
+      0,
+      0
+    ],
+    "power_uw": [
+      7990000,
+      8010000
+    ],
+    "qualified": true
+  },
+  "high": {
+    "capture": "loaded-anchor",
+    "setup": {
+      "link": "invented same fiber path",
+      "phy": "fixed 1G full duplex",
+      "pacing": "fixed schedule family",
+      "traffic_mix": "fixed symmetric UDP mix",
+      "meter_scope": "invented both-switch AC",
+      "clock_epoch": "run 1"
+    },
+    "window_us": [
+      1000000000,
+      1600000000
+    ],
+    "rate_bps": [
+      798000000,
+      802000000
+    ],
+    "power_uw": [
+      8390000,
+      8410000
+    ],
+    "qualified": true
+  },
+  "planned": [
+    "middle-1",
+    "middle-2",
+    "middle-missing"
+  ],
+  "observed": [
+    {
+      "capture": "middle-1",
+      "setup": {
+        "link": "invented same fiber path",
+        "phy": "fixed 1G full duplex",
+        "pacing": "fixed schedule family",
+        "traffic_mix": "fixed symmetric UDP mix",
+        "meter_scope": "invented both-switch AC",
+        "clock_epoch": "run 1"
+      },
+      "window_us": [
+        2000000000,
+        2600000000
+      ],
+      "rate_bps": [
+        398000000,
+        402000000
+      ],
+      "power_uw": [
+        8275000,
+        8285000
+      ],
+      "qualified": true
+    },
+    {
+      "capture": "middle-2",
+      "setup": {
+        "link": "invented same fiber path",
+        "phy": "fixed 1G full duplex",
+        "pacing": "fixed schedule family",
+        "traffic_mix": "fixed symmetric UDP mix",
+        "meter_scope": "invented both-switch AC",
+        "clock_epoch": "run 1"
+      },
+      "window_us": [
+        3000000000,
+        3600000000
+      ],
+      "rate_bps": [
+        398000000,
+        402000000
+      ],
+      "power_uw": [
+        8194000,
+        8206000
+      ],
+      "qualified": true
+    }
+  ],
+  "limit_uw": 25000
+}
