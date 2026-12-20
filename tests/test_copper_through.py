@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.copper_through import Evidence, PortMap, Sample
+from oma.copper_through import Evidence, PortMap, Sample, mode_entry, sdd21
 
 EVIDENCE = Evidence(
     "artifact",
@@ -42,3 +42,11 @@ def test_phasor_samples_are_complete_and_explicitly_complex() -> None:
     row = ((True, 0),) + s.matrix_ppm[0][1:]
     with pytest.raises(ValueError, match="integer pair"):
         replace(s, matrix_ppm=(row, *s.matrix_ppm[1:]))
+
+
+def test_exact_control_demonstrates_mispair_and_reversed_polarity() -> None:
+    s = ideal()
+    assert sdd21(s, PortMap((1, 2), (3, 4))) == (1000000, 0)
+    assert sdd21(s, PortMap((1, 3), (2, 4))) == (0, 0)
+    assert sdd21(s, PortMap((1, 2), (4, 3))) == (-1000000, 0)
+    assert mode_entry(s, (3, 4), (1, 2), output="c", incident="d") == (0, 0)

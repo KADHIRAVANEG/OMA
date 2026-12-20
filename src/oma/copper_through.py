@@ -1,6 +1,8 @@
 """Exact offline sanity checks for a declared equal-reference four-port control."""
 
 from dataclasses import dataclass
+from fractions import Fraction
+from typing import Literal
 
 
 @dataclass(frozen=True)
@@ -67,3 +69,37 @@ class Sample:
             for z in row
         ):
             raise ValueError("each matrix element is a real/imaginary integer pair")
+
+
+def mode_entry(
+    sample: Sample,
+    output_pair: tuple[int, int],
+    incident_pair: tuple[int, int],
+    *,
+    output: Literal["d", "c"],
+    incident: Literal["d", "c"],
+) -> tuple[Fraction, Fraction]:
+    """Bilinear orthonormal combination, in ppm; equal real references only."""
+    for pair in (output_pair, incident_pair):
+        if (
+            len(pair) != 2
+            or len(set(pair)) != 2
+            or any(type(p) is not int or not 1 <= p <= 4 for p in pair)
+        ):
+            raise ValueError("invalid physical pair")
+    if output not in ("d", "c") or incident not in ("d", "c"):
+        raise ValueError("invalid mode")
+    terms = [
+        (1 if i == 0 or output == "c" else -1) * (1 if j == 0 or incident == "c" else -1)
+        for i in range(2)
+        for j in range(2)
+    ]
+    entries = [sample.matrix_ppm[r - 1][c - 1] for r in output_pair for c in incident_pair]
+    return (
+        Fraction(sum(z[0] * w for z, w in zip(entries, terms, strict=True)), 2),
+        Fraction(sum(z[1] * w for z, w in zip(entries, terms, strict=True)), 2),
+    )
+
+
+def sdd21(sample: Sample, mapping: PortMap) -> tuple[Fraction, Fraction]:
+    return mode_entry(sample, mapping.far, mapping.near, output="d", incident="d")
