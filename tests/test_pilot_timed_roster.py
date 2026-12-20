@@ -1,10 +1,12 @@
 from dataclasses import replace
 
+import pytest
+
 from oma.meter_aperture import Bounds
 from oma.meter_coverage import MeterInterval
-from oma.pilot_block_roster import BlockRecord, PlannedBlock, Roster
+from oma.pilot_block_roster import BlockRecord, MissingMeterEnvelope, PlannedBlock, Roster
 from oma.pilot_leg_window import TwoSlots, Window, Witness
-from oma.pilot_timed_roster import compare, join_timing
+from oma.pilot_timed_roster import compare, conditional_power, join_timing
 
 
 def setup_case():
@@ -63,3 +65,16 @@ def test_unresolved_window_cannot_contribute_to_subset_or_roster_mean() -> None:
     assert report.roster_mean_uw is None
     timed = compare(roster, plans, (outcomes[0], contrast), stamps)
     assert timed.roster_mean_uw == (30, 85)
+
+
+def test_missing_meter_bound_never_stands_in_for_missing_time_evidence() -> None:
+    roster, plans, outcomes, stamps = setup_case()
+    outcomes = outcomes[0], replace(outcomes[1], delta_uw=None)
+    fallback = MissingMeterEnvelope("b1", "lab", Bounds(130, 220), "synthetic bound")
+    result = conditional_power(roster, plans, outcomes, stamps, (fallback,))
+    assert result.bound_uw == (30, 85)
+    assert result.tie_uw == (50, 70)
+    without = conditional_power(roster, plans, outcomes, stamps[:2], ())
+    assert without.bound_uw is without.tie_uw is None
+    with pytest.raises(ValueError, match="missing meter"):
+        conditional_power(roster, plans, outcomes, stamps[:2], (fallback,))

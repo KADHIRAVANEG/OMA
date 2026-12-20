@@ -2,7 +2,16 @@
 
 from dataclasses import dataclass
 
-from oma.pilot_block_roster import BlockRecord, RatioRange, Roster, audit, bind_records
+from oma.pilot_block_roster import (
+    BlockRecord,
+    MissingMeterEnvelope,
+    RatioRange,
+    Roster,
+    audit,
+    bind_records,
+    sensitivity,
+    tie_threshold,
+)
 from oma.pilot_leg_window import Check, TwoSlots, Witness, audit_roster_windows
 
 
@@ -61,4 +70,24 @@ def compare(
         result.missing_meter,
         result.observed_mean_uw,
         result.roster_mean_uw,
+    )
+
+
+@dataclass(frozen=True)
+class TimedSensitivity:
+    bound_uw: RatioRange | None
+    tie_uw: RatioRange | None
+
+
+def conditional_power(
+    roster: Roster,
+    plans: tuple[TwoSlots, ...],
+    outcomes: tuple[BlockRecord, ...],
+    witnesses: tuple[Witness, ...],
+    envelopes: tuple[MissingMeterEnvelope, ...],
+) -> TimedSensitivity:
+    measured_or_missing = qualified_records(join_timing(roster, plans, outcomes, witnesses))
+    return TimedSensitivity(
+        sensitivity(roster, measured_or_missing, envelopes) if envelopes else None,
+        tie_threshold(roster, measured_or_missing),
     )
