@@ -19,3 +19,12 @@ def test_unavailable_snapshot_is_not_explicit_zero():
         sample(0, 0, False)
     with pytest.raises(ValueError, match="physical hop"):
         mod.Stream("test", "same", "same", "rx", "scope-1")
+
+
+def test_witness_requires_scope_and_a_real_order():
+    with pytest.raises(ValueError, match="continuity"):
+        mod.Witness(stream(), True, "")
+    with pytest.raises(ValueError, match="direction"):
+        mod.validate(stream(), (sample(0, 0, 0, source=stream("rx")),))
+    with pytest.raises(ValueError, match="order"):
+        mod.validate(stream(), (sample(0, 3, 0), sample(2, 5, 0)))

@@ -34,3 +34,27 @@ class Snapshot:
     def __post_init__(self) -> None:
         if self.count is not None and (type(self.count) is not int or self.count < 0):
             raise ValueError("counter must be a nonnegative integer or unavailable")
+
+
+@dataclass(frozen=True)
+class Witness:
+    """Explicit interval-wide condition for using a counter as a monotone prefix."""
+
+    stream: Stream
+    continuous: bool
+    evidence: str
+
+    def __post_init__(self) -> None:
+        if type(self.continuous) is not bool or (self.continuous and not self.evidence.strip()):
+            raise ValueError("continuity requires an identified witness")
+
+
+def validate(source: Stream, snapshots: tuple[Snapshot, ...]) -> None:
+    """Require one stream and prospectively ordered non-overlapping read bounds."""
+    prev: Snapshot | None = None
+    for item in snapshots:
+        if item.stream != source:
+            raise ValueError("counter does not belong to this trial, port, direction and epoch")
+        if prev is not None and prev.time_us.upper >= item.time_us.lower:
+            raise ValueError("snapshot order must be strictly witnessed")
+        prev = item
