@@ -52,3 +52,17 @@ def test_lineage_rejects_aliasing_and_power_boundary_mismatch():
         lineage(source="meter-a")
     with pytest.raises(ValueError, match="boundaries"):
         lineage(missing_plane="DC")
+
+
+def test_derivation_is_directional_and_requires_exact_capture_order():
+    from oma.pilot_block_roster import BlockRecord
+
+    result = lineage()
+    forward = BlockRecord("one", "lab", "met", ("capture-a", "capture-b"), None)
+    reverse = BlockRecord("one", "lab", "met", ("capture-b", "capture-a"), None)
+    assert result.derive(forward).delta_uw == Bounds(130_000, 220_000)
+    assert lineage(switched=True).derive(reverse).delta_uw == Bounds(-220_000, -130_000)
+    with pytest.raises(ValueError, match="exact"):
+        result.derive(reverse)
+    with pytest.raises(ValueError, match="exact"):
+        result.derive(BlockRecord("one", "lab", "failed", None, None))

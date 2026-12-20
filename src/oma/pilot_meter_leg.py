@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from oma.meter_aperture import Bounds
+from oma.pilot_block_roster import BlockRecord, MissingMeterEnvelope
 
 Arm = Literal["reference", "candidate"]
 
@@ -89,3 +90,22 @@ class Lineage:
             b.service_capture,
         }:
             raise ValueError("fallback source aliases captured evidence")
+
+    def derive(self, outcome: BlockRecord) -> MissingMeterEnvelope:
+        """Bind the two arm IDs to the roster's reference/candidate capture order."""
+        a, b = self.surviving, self.missing
+        reference, candidate = (a, b) if a.leg.arm == "reference" else (b, a)
+        if (
+            outcome.block_id != a.leg.block
+            or outcome.scope != a.leg.scope
+            or outcome.service != "met"
+            or outcome.delta_uw is not None
+            or outcome.capture_ids != (reference.leg.service_capture, candidate.leg.service_capture)
+        ):
+            raise ValueError("lineage requires the exact matched-service missing contrast")
+        return MissingMeterEnvelope(
+            outcome.block_id,
+            outcome.scope,
+            candidate_minus_reference(reference.power_uw, candidate.power_uw),
+            b.rationale,
+        )
