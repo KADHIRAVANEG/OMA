@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_idle import IdleWindow, LinkRecord, covered_us
+from oma.pilot_idle import IdleWindow, LinkRecord, assess_links, covered_us
 
 WINDOW = IdleWindow(
     "idle-1", "epoch1", "copper path", ("switch A uplink", "switch B uplink"), 10, 20
@@ -46,3 +46,18 @@ def test_union_neither_double_counts_nor_fills_holes() -> None:
     assert covered_us(((7, 14), (10, 14), (16, 19), (19, 21), (15, 15)), 10, 20) == 8
     assert covered_us(((8, 15), (15, 21)), 10, 20) == 10
     assert covered_us(((3, 10), (20, 25)), 10, 20) == 0
+
+
+def test_each_endpoint_needs_continuous_positive_evidence() -> None:
+    a, b = record("a", 0, 9, 21), record("b", 1, 9, 21)
+    assert tuple(x.state for x in assess_links(WINDOW, (a, b))) == ("linked", "linked")
+    assert assess_links(WINDOW, (a,))[1].state == "unknown"
+    down = record("c", 1, 14, 16, down=True)
+    assert assess_links(WINDOW, (a, b, down))[1].state == "contradiction"
+    assert assess_links(WINDOW, (a, down))[1].state == "no_link"
+    fuzzy = replace(down, start_us=Bounds(14, 15), end_us=Bounds(15, 16))
+    assert assess_links(WINDOW, (a, b, fuzzy))[1].state == "unknown"
+    with pytest.raises(ValueError, match="reused"):
+        assess_links(WINDOW, (a, a))
+    with pytest.raises(ValueError, match="match the accepted"):
+        assess_links(WINDOW, (a, replace(b, epoch="rebooted")))

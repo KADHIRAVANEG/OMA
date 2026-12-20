@@ -79,3 +79,40 @@ def covered_us(spans: tuple[tuple[int, int], ...], start: int, end: int) -> int:
 
 def _overlaps(a: tuple[int, int], b: tuple[int, int], window: IdleWindow) -> bool:
     return max(a[0], b[0], window.start_us) < min(a[1], b[1], window.end_us)
+
+
+@dataclass(frozen=True)
+class PortStatus:
+    endpoint: str
+    state: Literal["linked", "no_link", "unknown", "contradiction"]
+    linked_us: int
+    no_link_us: int
+    possibly_no_link_us: int
+
+
+def assess_links(window: IdleWindow, records: tuple[LinkRecord, ...]) -> tuple[PortStatus, ...]:
+    """Require positive coverage at each endpoint; silence in a log is not link-up."""
+    if len({r.witness for r in records}) != len(records):
+        raise ValueError("link witness identity must not be reused")
+    if any(
+        (r.capture, r.epoch, r.profile) != (window.capture, window.epoch, window.profile)
+        or r.endpoint not in window.endpoints
+        for r in records
+    ):
+        raise ValueError("link evidence does not match the accepted capture")
+    span = window.start_us, window.end_us
+    out = []
+    for endpoint in window.endpoints:
+        linked = tuple(r.inner for r in records if r.endpoint == endpoint and r.state == "linked")
+        down = tuple(r.inner for r in records if r.endpoint == endpoint and r.state == "no_link")
+        maybe = tuple(r.outer for r in records if r.endpoint == endpoint and r.state == "no_link")
+        t_up, t_down, t_maybe = (covered_us(group, *span) for group in (linked, down, maybe))
+        state: Literal["linked", "no_link", "unknown", "contradiction"] = "unknown"
+        if any(_overlaps(a, b, window) for a in linked for b in down):
+            state = "contradiction"
+        elif t_down:
+            state = "no_link"
+        elif t_up == span[1] - span[0] and not t_maybe:
+            state = "linked"
+        out.append(PortStatus(endpoint, state, t_up, t_down, t_maybe))
+    return tuple(out)
