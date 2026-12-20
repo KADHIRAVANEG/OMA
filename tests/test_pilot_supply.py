@@ -1,9 +1,10 @@
 from dataclasses import replace
+from fractions import Fraction
 
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_supply import Block, Leg, SupplyPlane
+from oma.pilot_supply import Block, Leg, SupplyPlane, contrast, midpoint_shift_us
 
 PLANE = SupplyPlane("supply1", "meter1.element1", "epoch1", "rms-fixed")
 
@@ -43,3 +44,10 @@ def test_bind_actual_chronological_roster_and_supply_exports() -> None:
         replace(b, legs=(x, y, z, replace(w, supply_evidence=y.supply_evidence)))
     with pytest.raises(ValueError, match="chronological"):
         replace(b, legs=(x, y, z, replace(w, power_window_us=Bounds(20, 21))))
+
+
+def test_equal_midpoints_can_hide_a_supply_difference() -> None:
+    assert midpoint_shift_us(block()) == 0
+    x = (Bounds(230, 231), Bounds(234, 236), Bounds(234, 235), Bounds(229, 230))
+    assert contrast("ABBA", x) == (Fraction(7, 2), 6)
+    assert contrast("BAAB", x) == (-6, Fraction(-7, 2))

@@ -1,6 +1,7 @@
 """Offline AC supply evidence for one matched Gigabit pilot block."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Literal
 
 from oma.meter_aperture import Bounds
@@ -80,3 +81,27 @@ class Block:
     @property
     def same_plane(self) -> bool:
         return all(x.plane == self.legs[0].plane for x in self.legs)
+
+
+def contrast(order: str, values: tuple[Bounds, ...]) -> tuple[Fraction, Fraction]:
+    """Equal-leg-weight signed B-minus-A interval; not pooled energy."""
+    if order not in ("ABBA", "BAAB") or len(values) != 4:
+        raise ValueError("expected four values in ABBA or BAAB order")
+    a = [x for side, x in zip(order, values, strict=True) if side == "A"]
+    b = [x for side, x in zip(order, values, strict=True) if side == "B"]
+    return (
+        Fraction(sum(x.lower for x in b) - sum(x.upper for x in a), 2),
+        Fraction(sum(x.upper for x in b) - sum(x.lower for x in a), 2),
+    )
+
+
+def midpoint_shift_us(block: Block) -> Fraction:
+    """Difference of mean capture midpoints; not cancellation of other covariates."""
+    doubled = tuple(
+        Bounds(
+            x.power_window_us.lower + x.power_window_us.upper,
+            x.power_window_us.lower + x.power_window_us.upper,
+        )
+        for x in block.legs
+    )
+    return contrast(block.order, doubled)[0] / 2
