@@ -1,5 +1,6 @@
 from dataclasses import replace
 from fractions import Fraction
+from itertools import product
 
 import pytest
 
@@ -96,3 +97,33 @@ def test_intermediate_coupon_uses_one_shared_short_reading() -> None:
     assert intermediate_check(a, h, b, ba, None, 100).status == "unavailable"
     uncertain = replace(h, length_mm=Bounds(99, 101))
     assert intermediate_check(a, uncertain, b, ba, ha, 100).status == "unavailable"
+
+
+def test_small_full_enumeration_matches_slope_and_residual_bounds() -> None:
+    a, b = example()
+    a = replace(a, length_mm=Bounds(1, 2), loss_mdb=Bounds(2, 4))
+    b = replace(b, length_mm=Bounds(5, 7), loss_mdb=Bounds(3, 6))
+    ba = CouplingContrast(a.trace, b.trace, "control", Bounds(-2, 2))
+
+    def grid(*bounds: Bounds):
+        return product(*(range(x.lower, x.upper + 1) for x in bounds))
+
+    direct = [
+        Fraction(l2 - l1 - c, d2 - d1)
+        for l1, l2, c, d1, d2 in grid(
+            a.loss_mdb, b.loss_mdb, ba.contrast_mdb, a.length_mm, b.length_mm
+        )
+    ]
+    assert slope(a, b, ba) == (min(direct), max(direct))
+    a = replace(a, length_mm=Bounds(1, 1))
+    b = replace(b, length_mm=Bounds(5, 5))
+    h = CouponObservation(a.setup, "middle", Bounds(2, 2), Bounds(3, 5))
+    ha = CouplingContrast(a.trace, h.trace, "control-middle", Bounds(-1, 2))
+    residuals = [
+        Fraction(hh - aa - cc_ha) - Fraction(bb - aa - cc_ba, 4)
+        for aa, hh, bb, cc_ha, cc_ba in grid(
+            a.loss_mdb, h.loss_mdb, b.loss_mdb, ha.contrast_mdb, ba.contrast_mdb
+        )
+    ]
+    observed = intermediate_check(a, h, b, ba, ha, 0).residual_mdb
+    assert observed == (min(residuals), max(residuals))
