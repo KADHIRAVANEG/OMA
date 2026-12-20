@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "evidence": "synthetic",
+  "order": "ABBA",
+  "captures": [
+    "0",
+    "1",
+    "2",
+    "3"
+  ],
+  "legs": [
+    {
+      "capture": "0",
+      "plane": {
+        "source": "invented nominal 230V feed",
+        "input_id": "element A",
+        "epoch": "synthetic session",
+        "mode": "RMS"
+      },
+      "power_window_us": [
+        0,
+        120000000
+      ],
+      "power_uw": [
+        8000000,
+        8000000
+      ],
+      "supply_window_us": [
+        0,
+        120000000
+      ],
+      "supply_evidence": "mock-0",
+      "mean_rms_mv": [
+        230000,
+        230000
+      ],
+      "mean_freq_mhz": [
+        50000,
+        50000
+      ]
+    },
+    {
+      "capture": "1",
+      "plane": {
+        "source": "invented nominal 230V feed",
+        "input_id": "element A",
+        "epoch": "synthetic session",
+        "mode": "RMS"
+      },
+      "power_window_us": [
+        600000000,
+        720000000
+      ],
+      "power_uw": [
+        8060000,
+        8060000
+      ],
+      "supply_window_us": [
+        600000000,
+        720000000
+      ],
+      "supply_evidence": "mock-1",
+      "mean_rms_mv": [
+        234000,
+        234000
+      ],
+      "mean_freq_mhz": [
+        50000,
+        50000
+      ]
+    },
+    {
+      "capture": "2",
+      "plane": {
+        "source": "invented nominal 230V feed",
+        "input_id": "element A",
+        "epoch": "synthetic session",
+        "mode": "RMS"
+      },
+      "power_window_us": [
+        1200000000,
+        1320000000
+      ],
+      "power_uw": [
+        8080000,
+        8080000
+      ],
+      "supply_window_us": [
+        1200000000,
+        1320000000
+      ],
+      "supply_evidence": "mock-2",
+      "mean_rms_mv": [
+        234000,
+        234000
+      ],
+      "mean_freq_mhz": [
+        50000,
+        50000
+      ]
+    },
+    {
+      "capture": "3",
+      "plane": {
+        "source": "invented nominal 230V feed",
+        "input_id": "element A",
+        "epoch": "synthetic session",
+        "mode": "RMS"
+      },
+      "power_window_us": [
+        1800000000,
+        1920000000
+      ],
+      "power_uw": [
+        8060000,
+        8060000
+      ],
+      "supply_window_us": [
+        1800000000,
+        1920000000
+      ],
+      "supply_evidence": "mock-3",
+      "mean_rms_mv": [
+        230000,
+        230000
+      ],
+      "mean_freq_mhz": [
+        50000,
+        50000
+      ]
+    }
+  ],
+  "voltage_limit_mv": 500,
+  "frequency_limit_mhz": 50,
+  "affine": {
+    "basis": "invented independent slope bound",
+    "plane": {
+      "source": "invented nominal 230V feed",
+      "input_id": "element A",
+      "epoch": "synthetic session",
+      "mode": "RMS"
+    },
+    "domain_mv": [
+      230000,
+      234000
+    ],
+    "slope_uw_per_v": [
+      -20000,
+      20000
+    ]
+  }
+}
