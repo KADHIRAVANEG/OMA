@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from oma.meter_aperture import Bounds
+from oma.meter_coverage import MeterInterval
 
 Direction = Literal["tx", "rx"]
 
@@ -70,3 +71,25 @@ def monotone_prefixes(snapshots: tuple[Snapshot, ...]) -> tuple[tuple[Bounds, in
             raise ValueError("counter decreased; continuity is not established")
         known.append((row.time_us, row.count))
     return tuple(known)
+
+
+@dataclass(frozen=True)
+class CountEvidence:
+    lower: int | None
+    upper: int | None
+
+
+def count_window(
+    accepted: MeterInterval, witness: Witness, snapshots: tuple[Snapshot, ...]
+) -> CountEvidence:
+    """Use internal brackets for the lower bound and enclosing brackets for the upper."""
+    validate(witness.stream, snapshots)
+    if not witness.continuous:
+        return CountEvidence(None, None)
+    known = monotone_prefixes(snapshots)
+    before = [n for t, n in known if t.upper <= accepted.start_us]
+    after = [n for t, n in known if t.lower >= accepted.end_us]
+    inside = [n for t, n in known if accepted.start_us <= t.lower and t.upper <= accepted.end_us]
+    lower = inside[-1] - inside[0] if len(inside) >= 2 else 0
+    upper = after[0] - before[-1] if before and after else None
+    return CountEvidence(lower, upper)

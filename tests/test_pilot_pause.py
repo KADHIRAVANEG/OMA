@@ -2,6 +2,7 @@ import pytest
 
 import oma.pilot_pause as mod
 from oma.meter_aperture import Bounds
+from oma.meter_coverage import MeterInterval
 
 
 def stream(direction="tx"):
@@ -34,3 +35,15 @@ def test_rollback_is_rejected_even_across_a_missing_read():
     with pytest.raises(ValueError, match="decreased"):
         mod.monotone_prefixes((sample(0, 0, 8), sample(1, 1, None), sample(2, 2, 0)))
     assert mod.monotone_prefixes((sample(1, 1, None), sample(2, 2, 9))) == ((Bounds(2, 2), 9),)
+
+
+def test_window_uses_inner_lower_and_enclosing_upper_without_time_proration():
+    assumed = mod.Witness(stream(), True, "reset-free exact prefix evidence")
+    accepted = MeterInterval(10, 20)
+    rows = (sample(5, 5, 7), sample(10, 11, 9), sample(18, 20, 11), sample(21, 24, 12))
+    assert mod.count_window(accepted, assumed, rows) == mod.CountEvidence(2, 5)
+    assert mod.count_window(accepted, assumed, rows[1:3]) == mod.CountEvidence(2, None)
+    assert mod.count_window(accepted, assumed, rows[::3]) == mod.CountEvidence(0, 5)
+    assert mod.count_window(accepted, mod.Witness(stream(), False, ""), rows) == mod.CountEvidence(
+        None, None
+    )
