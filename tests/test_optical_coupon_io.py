@@ -31,3 +31,19 @@ def test_replay_does_not_conflate_unavailable_and_explicit_zero() -> None:
     with pytest.raises(ValueError, match="integer pair"):
         bad = {**case, "long": {**case["long"], "length_mm": [150, True]}}
         replay(bad)
+
+
+def test_nominal_positive_slope_and_assumed_passivity_are_not_evidence() -> None:
+    from fractions import Fraction
+    from pathlib import Path
+
+    from oma.pilot_replay_suite import load_json
+
+    fixture = Path("docs/research/optical-coupon-loss-synthetic.json")
+    out = replay(load_json(fixture))
+    assert out["propagation_contrast_mdb"] == [-50, 650]
+    assert out["slope"]["raw_mdb_per_mm"] == (Fraction(-1, 2), Fraction(13, 2))
+    assert out["slope"]["restricted_mdb_per_mm"] == (0, Fraction(13, 2))
+    assert out["slope"]["status"] == "positive_not_established"
+    assert out["minimum_spacing_mm"] == 175
+    assert out["intermediate_check"] == {"residual_mdb": (275, 925), "status": "outside_tolerance"}
