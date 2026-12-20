@@ -40,6 +40,8 @@ def join_timing(
     witnesses: tuple[Witness, ...],
 ) -> tuple[EvidenceRow, ...]:
     """Join on the fixed roster and each outcome's ordered capture identities."""
+    if len({plan.clock_epoch for plan in plans}) > 1:
+        raise ValueError("fixed roster needs a common clock epoch")
     timing = audit_roster_windows(roster, plans, outcomes, witnesses)
     by_block = {plan.block.block_id: plan for plan in plans}
     by_capture = {witness.capture_id: witness for witness in witnesses}

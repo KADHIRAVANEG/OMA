@@ -118,3 +118,11 @@ def test_declared_meter_duration_must_be_possible_for_both_arms() -> None:
         qualify_lineage(rows, (fixture_lineage(12),))
     with pytest.raises(ValueError, match="duration contradicts"):
         qualify_lineage(rows, (fixture_lineage(16),))
+
+
+def test_join_requires_one_roster_clock_even_if_local_checks_would_pass() -> None:
+    roster, plans, outcomes, stamps = setup_case()
+    plans = plans[0], replace(plans[1], clock_epoch="other-clock")
+    stamps = (*stamps[:2], *(replace(w, clock_epoch="other-clock") for w in stamps[2:]))
+    with pytest.raises(ValueError, match="common clock epoch"):
+        compare(roster, plans, outcomes, stamps)
