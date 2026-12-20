@@ -7,8 +7,26 @@
       "replay": "meter-aperture",
       "fixture": "meter-aperture-synthetic.json",
       "claims": {
-        "uncovered_us": [[1000, 20000], [100000, 101000]],
-        "full_window_mean_uw": [[4800000, 1], [6800000, 1]]
+        "uncovered_us": [
+          [
+            1000,
+            20000
+          ],
+          [
+            100000,
+            101000
+          ]
+        ],
+        "full_window_mean_uw": [
+          [
+            4800000,
+            1
+          ],
+          [
+            6800000,
+            1
+          ]
+        ]
       }
     },
     {
@@ -18,7 +36,16 @@
       "claims": {
         "observed_order": "candidate_lower",
         "roster_mean_uw": null,
-        "conditional_mean_uw": [[10000, 1], [40000, 1]]
+        "conditional_mean_uw": [
+          [
+            10000,
+            1
+          ],
+          [
+            40000,
+            1
+          ]
+        ]
       }
     },
     {
@@ -26,10 +53,37 @@
       "replay": "block-roster",
       "fixture": "pilot-meter-leg-lineage-synthetic.json",
       "claims": {
-        "measured_blocks": ["a", "b"],
-        "missing_meter": ["c"],
+        "measured_blocks": [
+          "a",
+          "b"
+        ],
+        "missing_meter": [
+          "c"
+        ],
         "roster_order": "unavailable",
-        "conditional_mean_uw": [[10000, 1], [40000, 1]]
+        "conditional_mean_uw": [
+          [
+            10000,
+            1
+          ],
+          [
+            40000,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "unbounded-gaps-withhold-full-window-results",
+      "replay": "meter-aperture",
+      "fixture": "meter-aperture-unknown-gaps.json",
+      "claims": {
+        "observed_pj": [
+          480000000000,
+          480000000000
+        ],
+        "full_window_pj": null,
+        "full_window_mean_uw": null
       }
     }
   ]
