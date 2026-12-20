@@ -1,5 +1,6 @@
 from dataclasses import replace
 from fractions import Fraction
+from itertools import product
 
 import pytest
 
@@ -96,3 +97,24 @@ def test_roster_never_drops_a_missing_or_reused_holdout() -> None:
         check_roster(low, high, ("3",), (mid,), 0)
     with pytest.raises(ValueError, match="reused capture time"):
         check_roster(low, high, ("2", "3"), (mid, replace(mid, capture="3")), 0)
+
+
+def test_interpolation_against_exhaustive_direct_values() -> None:
+    def values(lower: int, upper: int) -> range:
+        return range(lower, upper + 1)
+
+    for a, b, c, d in product(range(3), repeat=4):
+        low = point(0, Bounds(0, a), Bounds(8, 8 + b))
+        mid = point(1, Bounds(3, 3 + c), Bounds(9, 11))
+        high = point(2, Bounds(6, 8), Bounds(7, 7 + d))
+        predictions = [
+            Fraction(p * (z - y) + q * (y - x), z - x)
+            for x, y, z, p, q in product(
+                values(0, a), values(3, 3 + c), values(6, 8), values(8, 8 + b), values(7, 7 + d)
+            )
+        ]
+        pred = prediction(low, mid, high)
+        assert pred == (min(predictions), max(predictions))
+        result = check(low, mid, high, 1)
+        residuals = [m - v for m, v in product(range(9, 12), predictions)]
+        assert result.residual_uw == (min(residuals), max(residuals))
