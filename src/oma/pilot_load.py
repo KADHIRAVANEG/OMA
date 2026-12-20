@@ -75,3 +75,17 @@ def interior_weight(low: Bounds, middle: Bounds, high: Bounds) -> tuple[Fraction
         Fraction(middle.lower - low.upper, high.upper - low.upper),
         Fraction(middle.upper - low.lower, high.lower - low.lower),
     )
+
+
+def prediction(
+    low: Observation, middle: Observation, high: Observation
+) -> tuple[Fraction, Fraction] | None:
+    """Endpoint interpolation using positive weights and independent box bounds."""
+    if not same_run(low, middle, high):
+        return None
+    weights = interior_weight(low.rate_bps, middle.rate_bps, high.rate_bps)
+    if weights is None:
+        return None
+    lower = min((1 - w) * low.power_uw.lower + w * high.power_uw.lower for w in weights)
+    upper = max((1 - w) * low.power_uw.upper + w * high.power_uw.upper for w in weights)
+    return lower, upper

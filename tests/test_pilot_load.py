@@ -4,7 +4,7 @@ from fractions import Fraction
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_load import Observation, Setup, interior_weight, same_run
+from oma.pilot_load import Observation, Setup, interior_weight, prediction, same_run
 
 SETUP = Setup(
     "fiber pair 1", "1G fixed", "pacing A", "fixed split", "both switch inputs", "epoch 1"
@@ -43,3 +43,11 @@ def test_rate_uncertainty_changes_the_weight() -> None:
         Fraction(3, 5),
     )
     assert interior_weight(Bounds(10, 30), Bounds(30, 40), Bounds(60, 80)) is None
+
+
+def test_prediction_supports_decreasing_power() -> None:
+    low = point(0, Bounds(0, 0), Bounds(20, 25))
+    high = point(1, Bounds(100, 100), Bounds(5, 10))
+    mid = point(2, Bounds(20, 40), Bounds(0, 0))
+    assert prediction(low, mid, high) == (14, 22)
+    assert prediction(low, replace(mid, rate_bps=Bounds(99, 101)), high) is None
