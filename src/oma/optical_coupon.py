@@ -1,0 +1,44 @@
+"""Evidence and deterministic bounds for a planned optical coupon comparison."""
+
+from dataclasses import dataclass
+
+from oma.meter_aperture import Bounds
+
+
+@dataclass(frozen=True)
+class OpticsSetup:
+    regime: str
+    wavelength_pm: int
+    launch: str
+    collection: str
+    reference_planes: str
+
+    def __post_init__(self) -> None:
+        for label in (self.regime, self.launch, self.collection, self.reference_planes):
+            if type(label) is not str or not label.strip():
+                raise ValueError("all optical setup descriptions are required")
+        if type(self.wavelength_pm) is not int or self.wavelength_pm <= 0:
+            raise ValueError("positive integer wavelength in picometres required")
+
+
+@dataclass(frozen=True)
+class CouponObservation:
+    setup: OpticsSetup
+    trace: str
+    length_mm: int
+    loss_mdb: Bounds
+
+    def __post_init__(self) -> None:
+        if type(self.trace) is not str or not self.trace.strip():
+            raise ValueError("coupon needs a raw trace identifier")
+        if type(self.length_mm) is not int or self.length_mm <= 0:
+            raise ValueError("positive integer coupon length in millimetres required")
+
+
+def verify_pair(short: CouponObservation, long: CouponObservation) -> None:
+    if short.setup != long.setup:
+        raise ValueError("optical setup declarations do not match")
+    if short.trace == long.trace:
+        raise ValueError("coupon pair cannot reuse a raw trace")
+    if short.length_mm >= long.length_mm:
+        raise ValueError("coupon length order is not established")
