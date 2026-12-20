@@ -1,0 +1,54 @@
+from dataclasses import replace
+
+from oma.meter_aperture import Bounds
+from oma.meter_coverage import MeterInterval
+from oma.pilot_block_roster import BlockRecord, PlannedBlock, Roster
+from oma.pilot_leg_window import TwoSlots, Window, Witness
+from oma.pilot_timed_roster import join_timing
+
+
+def setup_case():
+    def make(i: int):
+        start = i * 100
+        name = f"b{i}"
+        planned = PlannedBlock(name, MeterInterval(start, start + 100))
+        slots = TwoSlots(
+            planned,
+            "lab",
+            "run-clock",
+            MeterInterval(start + 5, start + 40),
+            MeterInterval(start + 50, start + 95),
+            10,
+        )
+        rec = BlockRecord(name, "lab", "met", (f"ref{i}", f"cand{i}"), Bounds(-70, -50))
+        a = Witness(
+            f"ref{i}",
+            "run-clock",
+            Window(Bounds(start + 8, start + 9), Bounds(start + 20, start + 21)),
+        )
+        b = Witness(
+            f"cand{i}",
+            "run-clock",
+            Window(Bounds(start + 54, start + 55), Bounds(start + 70, start + 71)),
+        )
+        return planned, slots, rec, a, b
+
+    first, second = make(0), make(1)
+    return (
+        Roster("lab", (first[0], second[0])),
+        (first[1], second[1]),
+        (first[2], second[2]),
+        (*first[3:], *second[3:]),
+    )
+
+
+def test_join_retains_service_failure_and_absence_independently() -> None:
+    roster, plans, outcomes, stamps = setup_case()
+    failed = replace(outcomes[0], service="failed", delta_uw=None)
+    first, second = join_timing(roster, plans, (failed,), stamps[:2])
+    assert first.timing.overall == "qualified"
+    assert first.record.service == "failed" and not first.eligible
+    assert second.record is second.timing is None and not second.eligible
+    row = join_timing(roster, plans, outcomes, stamps[:2])[1]
+    assert row.record.service == "met" and row.timing.overall == "unresolved"
+    assert not row.eligible
