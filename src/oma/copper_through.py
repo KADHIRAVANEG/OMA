@@ -149,3 +149,24 @@ def error_squared_ppm(observed: tuple[Fraction, Fraction], expected: Expected) -
 def matches(observed: tuple[Fraction, Fraction], expected: Expected) -> bool:
     """Closed complex-plane tolerance, not magnitude-only insertion loss."""
     return error_squared_ppm(observed, expected) <= expected.tolerance_ppm**2
+
+
+@dataclass(frozen=True)
+class Expectation:
+    """Independent declared reference for the expected known-through response."""
+
+    basis: str
+    fixture: str
+    planes: str
+    reference_mohm: int
+
+    def require_compatible(self, evidence: Evidence) -> None:
+        if (
+            not self.basis.strip()
+            or self.basis == evidence.export
+            or self.fixture != evidence.fixture
+            or self.planes != evidence.planes
+            or type(self.reference_mohm) is not int
+            or self.reference_mohm != evidence.references_mohm[0]
+        ):
+            raise ValueError("expected phasors need a separate basis and matching reference setup")

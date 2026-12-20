@@ -5,6 +5,7 @@ import pytest
 
 from oma.copper_through import (
     Evidence,
+    Expectation,
     Expected,
     PortMap,
     Sample,
@@ -86,3 +87,16 @@ def test_known_delay_checks_the_complex_value_not_only_magnitude() -> None:
     assert not matches((Fraction(0), Fraction(850000)), e)
     with pytest.raises(ValueError, match="reject a zero"):
         replace(e, tolerance_ppm=850000)
+
+
+def test_control_cannot_define_its_own_expectation_or_move_reference_planes() -> None:
+    e = Expectation("independent predicted response", "through", "declared planes", 50000)
+    e.require_compatible(EVIDENCE)
+    for bad in (
+        replace(e, basis=EVIDENCE.export),
+        replace(e, planes="shifted"),
+        replace(e, fixture="other"),
+        replace(e, reference_mohm=75000),
+    ):
+        with pytest.raises(ValueError, match="separate basis"):
+            bad.require_compatible(EVIDENCE)
