@@ -137,3 +137,27 @@ def service_bounds(
         if upper is not None and lower > upper:
             raise ValueError("inner suspend lower bound exceeds outer upper bound")
     return SuspendBounds(lower, upper)
+
+
+def combine_hosts(
+    expected: tuple[ClockSession, ...],
+    evidence: dict[ClockSession, SuspendBounds],
+    allowed_ns: int,
+) -> tuple[str, dict[str, str]]:
+    """Require every predeclared traffic host for a positive diagnostic."""
+    if not expected or len({session.host for session in expected}) != len(expected):
+        raise ValueError("expected distinct traffic hosts in a nonempty roster")
+    if not evidence.keys() <= set(expected):
+        raise ValueError("clock evidence is outside the declared roster")
+    by_host = {
+        session.host: evidence.get(session, SuspendBounds(0, None)).qualify(allowed_ns)
+        for session in expected
+    }
+    statuses = set(by_host.values())
+    if "exceeds_allowance" in statuses:
+        overall = "exceeds_allowance"
+    elif statuses == {"within_allowance"}:
+        overall = "within_allowance"
+    else:
+        overall = "unknown"
+    return overall, by_host

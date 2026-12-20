@@ -8,6 +8,8 @@ from oma.pilot_linux_clock import (
     ClockSession,
     ReadPair,
     ServiceWindow,
+    SuspendBounds,
+    combine_hosts,
     local_growth,
     nonnegative_growth,
     scoped_growth,
@@ -101,3 +103,20 @@ def test_overlapping_individual_bounds_do_not_hide_inconsistent_guard() -> None:
     assert service_bounds(window, outer=None, inner=inner).lower_ns == 10
     with pytest.raises(ValueError, match="offset shrank"):
         service_bounds(window, outer=outer, inner=inner)
+
+
+def test_predeclared_roster_cannot_qualify_on_surviving_host_alone() -> None:
+    a = ClockSession("a", "boot", "ns", "trial-a")
+    b = ClockSession("b", "boot", "ns", "trial-b")
+    clean = SuspendBounds(0, 4)
+    excess = SuspendBounds(11, None)
+    assert combine_hosts((a, b), {a: clean}, 10) == (
+        "unknown",
+        {"a": "within_allowance", "b": "unknown"},
+    )
+    assert combine_hosts((a, b), {a: clean, b: clean}, 10)[0] == "within_allowance"
+    assert combine_hosts((a, b), {b: excess}, 10)[0] == "exceeds_allowance"
+    with pytest.raises(ValueError, match="outside"):
+        combine_hosts((a, b), {replace(b, boot="other"): clean}, 10)
+    with pytest.raises(ValueError, match="distinct"):
+        combine_hosts((a, replace(a, capture="other")), {}, 10)
