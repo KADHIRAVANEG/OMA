@@ -30,3 +30,44 @@ def test_replay_preserves_absent_block_and_rejects_schema_drift() -> None:
     assert replay(data)["roster_order"] == "unavailable"
     with pytest.raises(ValueError, match="expected fields"):
         replay({**data, "untrusted_classification": "qualified"})
+
+
+def test_exact_lineage_bound_is_conditional_and_keeps_both_operands() -> None:
+    data = absent()
+    data["outcomes"] = [
+        {"id": "p", "scope": "lab", "service": "met", "captures": ["a", "b"], "delta_uw": None}
+    ]
+    data["witnesses"] = [
+        {"capture": "a", "epoch": "capture-clock", "start_us": [10, 11], "end_us": [20, 21]},
+        {"capture": "b", "epoch": "capture-clock", "start_us": [60, 61], "end_us": [70, 71]},
+    ]
+    boundary = {"plane": "both-switches", "duration_us": 10}
+    data["lineage"] = [
+        {
+            "id": "p",
+            "scope": "lab",
+            "retained": {
+                "arm": "reference",
+                "capture": "a",
+                "boundary": boundary,
+                "record": "meter-a",
+                "power_uw": [800, 820],
+            },
+            "missing": {
+                "arm": "candidate",
+                "capture": "b",
+                "boundary": boundary,
+                "source": "limit-not-meter",
+                "rationale": "synthetic",
+                "power_uw": [950, 1020],
+            },
+        }
+    ]
+    result = replay(data)
+    assert result["conditional_mean_uw"] == (130, 220)
+    assert result["roster_mean_uw"] is None
+    assert result["lineage"][0]["retained_meter"]["record"] == "meter-a"
+    assert result["lineage"][0]["conditional_bound"]["source"] == "limit-not-meter"
+    data["witnesses"].pop()
+    with pytest.raises(ValueError, match="timing-qualified"):
+        replay(data)
