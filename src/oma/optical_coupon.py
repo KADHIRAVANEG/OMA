@@ -42,3 +42,33 @@ def verify_pair(short: CouponObservation, long: CouponObservation) -> None:
         raise ValueError("coupon pair cannot reuse a raw trace")
     if short.length_mm >= long.length_mm:
         raise ValueError("coupon length order is not established")
+
+
+@dataclass(frozen=True)
+class CouplingContrast:
+    """Conservative long-minus-short fixed coupling difference, in mdB."""
+
+    short_trace: str
+    long_trace: str
+    basis: str
+    contrast_mdb: Bounds
+
+    def verify(self, short: CouponObservation, long: CouponObservation) -> None:
+        if (self.short_trace, self.long_trace) != (short.trace, long.trace):
+            raise ValueError("coupling bound does not identify the ordered coupon pair")
+        if not self.basis.strip() or self.basis in {short.trace, long.trace}:
+            raise ValueError("coupling difference needs separately justified evidence")
+
+
+def propagation_contrast(
+    short: CouponObservation, long: CouponObservation, coupling: CouplingContrast | None
+) -> Bounds | None:
+    """Subtract the signed fixed contrast; unknown is not zero."""
+    verify_pair(short, long)
+    if coupling is None:
+        return None
+    coupling.verify(short, long)
+    return Bounds(
+        long.loss_mdb.lower - short.loss_mdb.upper - coupling.contrast_mdb.upper,
+        long.loss_mdb.upper - short.loss_mdb.lower - coupling.contrast_mdb.lower,
+    )
