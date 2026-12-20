@@ -1,0 +1,31 @@
+{
+  "trial": "synthetic-hop-1",
+  "accepted_us": [1000, 1001000],
+  "transmitter": {
+    "port": "left/uplink",
+    "peer": "right/uplink",
+    "direction": "tx",
+    "epoch": "left-reset-free-example",
+    "continuous": true,
+    "evidence": "Invented continuous monotone prefix acquisition for this example only.",
+    "snapshots": [
+      {"time_us": [0, 100], "count": 10},
+      {"time_us": [2000, 2100], "count": 10},
+      {"time_us": [999900, 1000000], "count": 11},
+      {"time_us": [1002000, 1002100], "count": 11}
+    ]
+  },
+  "receiver": {
+    "port": "right/uplink",
+    "peer": "left/uplink",
+    "direction": "rx",
+    "epoch": "right-reset-free-example",
+    "continuous": true,
+    "evidence": "Invented continuous monotone prefix acquisition for this example only.",
+    "snapshots": [
+      {"time_us": [0, 100], "count": 4},
+      {"time_us": [2000, 2100], "count": null},
+      {"time_us": [1002000, 1002100], "count": 5}
+    ]
+  }
+}
