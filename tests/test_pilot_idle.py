@@ -2,7 +2,8 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_idle import IdleWindow
+from oma.meter_aperture import Bounds
+from oma.pilot_idle import IdleWindow, LinkRecord
 
 WINDOW = IdleWindow(
     "idle-1", "epoch1", "copper path", ("switch A uplink", "switch B uplink"), 10, 20
@@ -16,3 +17,26 @@ def test_declared_path_and_power_window() -> None:
         replace(WINDOW, epoch="")
     with pytest.raises(ValueError, match="half-open"):
         replace(WINDOW, start_us=20)
+
+
+def record(i: str, endpoint: int, a: int, b: int, *, down: bool = False) -> LinkRecord:
+    return LinkRecord(
+        i,
+        WINDOW.capture,
+        WINDOW.endpoints[endpoint],
+        WINDOW.epoch,
+        WINDOW.profile,
+        "no_link" if down else "linked",
+        Bounds(a, a),
+        Bounds(b, b),
+    )
+
+
+def test_link_boundaries_do_not_turn_points_into_spans() -> None:
+    row = replace(record("a", 0, 8, 22), start_us=Bounds(8, 11), end_us=Bounds(19, 22))
+    assert row.inner == (11, 19)
+    assert row.outer == (8, 22)
+    with pytest.raises(ValueError, match="zero-support"):
+        record("a", 0, 10, 10)
+    with pytest.raises(ValueError, match="ordered"):
+        replace(row, end_us=Bounds(10, 22))
