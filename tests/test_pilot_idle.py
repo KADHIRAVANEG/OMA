@@ -1,4 +1,5 @@
 from dataclasses import replace
+from itertools import combinations, product
 
 import pytest
 
@@ -86,3 +87,10 @@ def test_power_eligibility_is_an_explicit_conjunction() -> None:
     assert qualify(WINDOW, (a, b, down), workload()).state == "contradiction"
     with pytest.raises(ValueError, match="collides"):
         qualify(WINDOW, (a, b), replace(workload(), evidence="a"))
+
+
+def test_interval_union_matches_exhaustive_integer_oracle() -> None:
+    spans = tuple(combinations(range(6), 2))
+    for rows in product(spans, repeat=3):
+        want = sum(any(a <= t < b for a, b in rows) for t in range(1, 4))
+        assert covered_us(rows, 1, 4) == want
