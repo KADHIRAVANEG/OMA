@@ -66,3 +66,17 @@ def test_derivation_is_directional_and_requires_exact_capture_order():
         result.derive(reverse)
     with pytest.raises(ValueError, match="exact"):
         result.derive(BlockRecord("one", "lab", "failed", None, None))
+
+
+def test_provenance_keeps_observed_and_conditional_operands_distinct():
+    from oma.pilot_block_roster import BlockRecord
+
+    r = lineage()
+    out = r.provenance(BlockRecord("one", "lab", "met", ("capture-a", "capture-b"), None))
+    assert out["retained_meter"] == {
+        "arm": "reference",
+        "record": "meter-a",
+        "service_capture": "capture-a",
+        "power_uw": [8_000_000, 8_020_000],
+    }
+    assert out["conditional_delta_uw"] == [130_000, 220_000]

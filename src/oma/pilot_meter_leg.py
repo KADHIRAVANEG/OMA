@@ -109,3 +109,28 @@ class Lineage:
             candidate_minus_reference(reference.power_uw, candidate.power_uw),
             b.rationale,
         )
+
+    def provenance(self, outcome: BlockRecord) -> dict[str, object]:
+        """Show both original operands, not just the signed fallback interval."""
+        envelope = self.derive(outcome)
+        a, b = self.surviving, self.missing
+        return {
+            "id": envelope.block_id,
+            "scope": envelope.scope,
+            "plane": a.boundary.plane,
+            "duration_us": a.boundary.duration_us,
+            "retained_meter": {
+                "arm": a.leg.arm,
+                "service_capture": a.leg.service_capture,
+                "record": a.meter_record,
+                "power_uw": [a.power_uw.lower, a.power_uw.upper],
+            },
+            "conditional_bound": {
+                "arm": b.leg.arm,
+                "service_capture": b.leg.service_capture,
+                "source": b.source,
+                "rationale": b.rationale,
+                "power_uw": [b.power_uw.lower, b.power_uw.upper],
+            },
+            "conditional_delta_uw": [envelope.delta_uw.lower, envelope.delta_uw.upper],
+        }
