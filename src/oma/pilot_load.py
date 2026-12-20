@@ -1,6 +1,7 @@
 """Offline admission checks for a single fixed-profile power versus load line."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 
 from oma.meter_aperture import Bounds
 
@@ -63,4 +64,14 @@ def same_run(*readings: Observation) -> bool:
     ordered = sorted(readings, key=lambda reading: reading.window_us.lower)
     return all(
         a.window_us.upper <= b.window_us.lower for a, b in zip(ordered, ordered[1:], strict=False)
+    )
+
+
+def interior_weight(low: Bounds, middle: Bounds, high: Bounds) -> tuple[Fraction, Fraction] | None:
+    """Exact weight limits over separated rate intervals, never extrapolating."""
+    if not low.upper < middle.lower <= middle.upper < high.lower:
+        return None
+    return (
+        Fraction(middle.lower - low.upper, high.upper - low.upper),
+        Fraction(middle.upper - low.lower, high.lower - low.lower),
     )

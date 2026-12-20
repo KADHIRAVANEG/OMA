@@ -1,9 +1,10 @@
 from dataclasses import replace
+from fractions import Fraction
 
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_load import Observation, Setup, same_run
+from oma.pilot_load import Observation, Setup, interior_weight, same_run
 
 SETUP = Setup(
     "fiber pair 1", "1G fixed", "pacing A", "fixed split", "both switch inputs", "epoch 1"
@@ -34,3 +35,11 @@ def test_capture_scope_and_nonreuse() -> None:
     assert not same_run(left, replace(right, qualified=False))
     assert not same_run(left, replace(right, setup=replace(SETUP, traffic_mix="different")))
     assert same_run(left, replace(right, window_us=Bounds(5, 7)))
+
+
+def test_rate_uncertainty_changes_the_weight() -> None:
+    assert interior_weight(Bounds(10, 20), Bounds(30, 40), Bounds(60, 80)) == (
+        Fraction(1, 6),
+        Fraction(3, 5),
+    )
+    assert interior_weight(Bounds(10, 30), Bounds(30, 40), Bounds(60, 80)) is None
