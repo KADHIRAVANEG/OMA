@@ -105,3 +105,24 @@ def observation(evidence: CountEvidence) -> Observation:
     if evidence.upper == 0:
         return "zero_increments"
     return "unresolved"
+
+
+@dataclass(frozen=True)
+class PeerReports:
+    """Two vantage points on one direction; intentionally no summed event count."""
+
+    transmit: CountEvidence
+    receive: CountEvidence
+
+
+def peer_reports(
+    tx: Stream, tx_count: CountEvidence, rx: Stream, rx_count: CountEvidence
+) -> PeerReports:
+    if (
+        tx.direction != "tx"
+        or rx.direction != "rx"
+        or tx.trial != rx.trial
+        or (tx.port, tx.peer) != (rx.peer, rx.port)
+    ):
+        raise ValueError("reports are not opposite views of one directed hop")
+    return PeerReports(tx_count, rx_count)

@@ -54,3 +54,13 @@ def test_positive_outer_delta_does_not_locate_an_increment_inside():
     assert mod.observation(mod.CountEvidence(0, 0)) == "zero_increments"
     assert mod.observation(mod.CountEvidence(1, None)) == "observed_in_window"
     assert mod.observation(mod.CountEvidence(None, None)) == "unresolved"
+
+
+def test_peer_counters_are_not_added_or_required_to_equal():
+    tx = stream()
+    rx = mod.Stream("test", "right/1", "left/1", "rx", "peer-counter-epoch")
+    result = mod.peer_reports(tx, mod.CountEvidence(1, 1), rx, mod.CountEvidence(0, 1))
+    assert result.transmit == mod.CountEvidence(1, 1)
+    assert result.receive == mod.CountEvidence(0, 1)
+    with pytest.raises(ValueError, match="directed hop"):
+        mod.peer_reports(tx, result.transmit, stream("rx"), result.receive)
