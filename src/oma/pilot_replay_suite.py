@@ -4,6 +4,7 @@ import json
 import math
 import re
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 from oma import meter_aperture_io, pilot_block_roster_io
@@ -106,3 +107,23 @@ def dispatch(replay: str, value: object) -> dict[str, object]:
     if replay == "block-roster":
         return pilot_block_roster_io.replay(value)
     raise ValueError("unsupported replay: " + replay)
+
+
+def _encode_extra(value: object) -> list[int]:
+    if isinstance(value, Fraction):
+        return [value.numerator, value.denominator]
+    raise TypeError(f"unsupported replay output: {type(value).__name__}")
+
+
+def stable_json(value: object) -> str:
+    """An exact common representation for structured and rational payloads."""
+    return json.dumps(value, sort_keys=True, allow_nan=False, default=_encode_extra)
+
+
+def compare_claims(result: dict[str, object], expected: dict[str, object]) -> tuple[str, ...]:
+    """A missing key is not null, and booleans are not integer measurements."""
+    return tuple(
+        key
+        for key, value in sorted(expected.items())
+        if key not in result or stable_json(result[key]) != stable_json(value)
+    )

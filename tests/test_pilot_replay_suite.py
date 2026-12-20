@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import pytest
 
 import oma.pilot_replay_suite as suite
@@ -38,3 +40,9 @@ def test_fixture_resolution_rejects_paths_and_outside_symlinks(tmp_path):
 def test_dispatch_is_limited_to_known_offline_methods():
     with pytest.raises(ValueError, match="unsupported replay"):
         suite.dispatch("python", {})
+
+
+def test_claims_preserve_exact_rationals_and_missing_is_not_null():
+    actual = {"power": (Fraction(2, 3), Fraction(5)), "ok": True}
+    expected = {"power": [[2, 3], [5, 1]], "unknown": None, "ok": 1}
+    assert suite.compare_claims(actual, expected) == ("ok", "unknown")
