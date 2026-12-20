@@ -1,4 +1,5 @@
 from dataclasses import replace
+from itertools import permutations
 
 import pytest
 
@@ -73,3 +74,23 @@ def test_roster_preserves_missing_and_internal_change() -> None:
         audit(DESIGN, (C, F), (replace(WC, slot=replace(C, epoch="bad")), WF))
     with pytest.raises(ValueError, match="unique"):
         audit(DESIGN, (C, F), (WC, WC))
+
+
+def test_reference_identity_oracle_across_module_permutations() -> None:
+    tokens = ("CuA", "CuB", "OptA", "OptB")
+    for a, b, c, d in permutations(tokens):
+        w = replace(
+            WC,
+            link=replace(
+                COPPER, left=replace(COPPER.left, module=a), right=replace(COPPER.right, module=b)
+            ),
+        )
+        y = replace(
+            WF,
+            link=replace(
+                FIBER, left=replace(FIBER.left, module=c), right=replace(FIBER.right, module=d)
+            ),
+        )
+        outcomes = audit(DESIGN, (C, F), (y, w))
+        assert (outcomes[0].state == "compatible") == ((a, b) == tokens[:2])
+        assert (outcomes[1].state == "compatible") == ((c, d) == tokens[2:])
