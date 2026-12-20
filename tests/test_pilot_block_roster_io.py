@@ -2,7 +2,9 @@ import json
 import subprocess
 import sys
 
-from oma.pilot_block_roster_io import replay
+import pytest
+
+from oma.pilot_block_roster_io import parse_lineage, replay
 
 
 def test_empty_outcomes_leave_the_planned_block_explicit():
@@ -51,3 +53,50 @@ def test_fixture_exhibits_opposite_conditional_and_complete_case_orderings():
     assert payload["tie_threshold_uw"] == [[100000, 1], [100000, 1]]
     assert payload["observed_order"] == "candidate_lower"
     assert payload["conditional_order"] == "reference_lower"
+
+
+def test_lineage_replay_does_not_infer_boundary_for_an_unlabeled_meter_row():
+    with pytest.raises(ValueError, match="boundary"):
+        parse_lineage(
+            {
+                "id": "a",
+                "scope": "bench",
+                "retained": {"arm": "reference", "capture": "c", "record": "m", "power_uw": [1, 2]},
+                "missing": {},
+            }
+        )
+
+
+def test_paired_meter_lineage_reproduces_the_roster_result_without_measuring_missing_leg():
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "oma.pilot_block_roster_io",
+            "docs/research/fixtures/pilot-meter-leg-lineage-synthetic.json",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    data = json.loads(result.stdout)
+    assert data["missing_meter"] == ["c"]
+    assert data["measured_blocks"] == ["a", "b"]
+    assert data["roster_mean_uw"] is None
+    assert data["conditional_mean_uw"] == [[10000, 1], [40000, 1]]
+    derived = data["lineage"][0]
+    assert derived["retained_meter"]["record"] == "synthetic-reference-meter-c"
+    assert derived["conditional_bound"]["source"] == "synthetic-prespecified-candidate-bound-c"
+    assert derived["conditional_delta_uw"] == [130000, 220000]
+
+
+def test_replay_rejects_raw_and_derived_fallback_for_same_block():
+    from pathlib import Path
+
+    fixture = Path("docs/research/fixtures/pilot-meter-leg-lineage-synthetic.json")
+    data = json.loads(fixture.read_text(encoding="utf-8"))
+    data["envelopes"] = [
+        {"id": "c", "scope": data["scope"], "delta_uw": [0, 0], "rationale": "duplicate"}
+    ]
+    with pytest.raises(ValueError, match="duplicate envelope"):
+        replay(data)

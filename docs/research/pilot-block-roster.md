@@ -43,3 +43,32 @@ The third block met service but lacks meter data. A missing contrast of
 mean is +10 to +40 mW and favors the reference instead. Remove the envelope
 and the full-roster contrast is unknown. The reversal is a counterexample,
 not a result from a meter, OMA hardware, or the main model.
+
+## When one meter leg survives
+
+A missing block contrast does not necessarily imply that both meter records
+were lost. If **both service legs already qualified**, keep the valid meter
+record and its capture ID. Only use an absolute bound for the other leg if
+it was independently justified and predeclared for that exact block, arm,
+electrical plane, service profile and accepted duration. Capture IDs must
+be ordered reference then candidate. The optional lineage replay keeps the
+meter record, the fallback source and both intervals visible. It checks
+identity alignment and duplicated evidence, not the truth or declaration
+date of the sources. A generic vendor rating or the other leg's reading
+does not qualify as a replacement.
+
+For reference [Rlo,Rhi] and candidate [Clo,Chi], the candidate-minus-reference
+contrast is [Clo−Rhi,Chi−Rlo]. This does not assume cancellation of meter
+calibration. The missing leg remains hypothetical; the complete-case
+estimate is unchanged and no full-roster measured mean is inferred.
+
+```sh
+PYTHONPATH=src python -m oma.pilot_block_roster_io \
+  docs/research/fixtures/pilot-meter-leg-lineage-synthetic.json
+```
+
+The invented retained reference is [8.00,8.02] W; the predeclared candidate
+envelope is [8.15,8.22] W. The conditional contrast is +130 to +220 mW and
+the conditional roster result remains +10 to +40 mW. This is the same
+counterexample as above with explicit operand provenance, not a second
+experiment or an observed advantage.

@@ -18,6 +18,15 @@ from oma.pilot_block_roster import (
     sensitivity,
     tie_threshold,
 )
+from oma.pilot_meter_leg import (
+    Arm,
+    Boundary,
+    Leg,
+    Lineage,
+    MissingMeterLeg,
+    SurvivingMeterLeg,
+    bind_lineage,
+)
 
 
 def _items(value: object) -> list[object]:
@@ -46,6 +55,44 @@ def _text(value: object) -> str:
     if not isinstance(value, str):
         raise ValueError("expected text identity or rationale")
     return value
+
+
+def _arm(value: object) -> Arm:
+    if value == "candidate":
+        return "candidate"
+    if value == "reference":
+        return "reference"
+    raise ValueError("invalid comparison arm")
+
+
+def _boundary(value: object) -> Boundary:
+    data = _fields(value, "plane duration_us")
+    duration = data["duration_us"]
+    if type(duration) is not int:
+        raise ValueError("expected integer boundary duration")
+    return Boundary(_text(data["plane"]), duration)
+
+
+def parse_lineage(value: object) -> Lineage:
+    row = _fields(value, "id scope retained missing")
+    block, scope = _text(row["id"]), _text(row["scope"])
+    a = _fields(row["retained"], "arm capture boundary record power_uw")
+    b = _fields(row["missing"], "arm capture boundary source rationale power_uw")
+    return Lineage(
+        SurvivingMeterLeg(
+            Leg(block, scope, _arm(a["arm"]), _text(a["capture"])),
+            _boundary(a["boundary"]),
+            _text(a["record"]),
+            Bounds(*_pair(a["power_uw"])),
+        ),
+        MissingMeterLeg(
+            Leg(block, scope, _arm(b["arm"]), _text(b["capture"])),
+            _boundary(b["boundary"]),
+            _text(b["source"]),
+            _text(b["rationale"]),
+            Bounds(*_pair(b["power_uw"])),
+        ),
+    )
 
 
 def _planned(value: object) -> PlannedBlock:
@@ -81,21 +128,34 @@ def _envelope(value: object) -> MissingMeterEnvelope:
 
 
 def replay(value: object) -> dict[str, object]:
-    data = _fields(value, "scope planned outcomes envelopes")
+    with_lineage = isinstance(value, dict) and "lineage" in value
+    fields = "scope planned outcomes envelopes"
+    data = _fields(value, fields + (" lineage" if with_lineage else ""))
     scope = _text(data["scope"])
     roster = Roster(scope, tuple(_planned(row) for row in _items(data["planned"])))
     outcomes = tuple(_record(row, scope) for row in _items(data["outcomes"]))
     envelopes = tuple(_envelope(row) for row in _items(data["envelopes"]))
     summary = audit(roster, outcomes)
-    hypothetical = sensitivity(roster, outcomes, envelopes)
+    pairs = (
+        bind_lineage(outcomes, tuple(parse_lineage(e) for e in _items(data["lineage"])))
+        if with_lineage
+        else ()
+    )
+    supplied = (*envelopes, *(entry.derive(outcome) for entry, outcome in pairs))
+    hypothetical = sensitivity(roster, outcomes, supplied)
     return {
         **asdict(summary),
+        **(
+            {"lineage": [entry.provenance(outcome) for entry, outcome in pairs]}
+            if with_lineage
+            else {}
+        ),
         "planned_count": len(roster.blocks),
-        "conditional_mean_uw": hypothetical if envelopes else None,
+        "conditional_mean_uw": hypothetical if supplied else None,
         "tie_threshold_uw": tie_threshold(roster, outcomes),
         "observed_order": ordering(summary.observed_mean_uw),
         "roster_order": ordering(summary.roster_mean_uw),
-        "conditional_order": ordering(hypothetical) if envelopes else "unavailable",
+        "conditional_order": ordering(hypothetical) if supplied else "unavailable",
     }
 
 
