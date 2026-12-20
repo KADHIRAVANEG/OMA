@@ -47,3 +47,23 @@ class Evidence:
             or any(type(x) is not int or x <= 0 for x in self.references_mohm)
         ):
             raise ValueError("control requires equal positive real reference impedances")
+
+
+@dataclass(frozen=True)
+class Sample:
+    """One untransformed single-ended matrix: output row, incident column, ppm."""
+
+    frequency_hz: int
+    matrix_ppm: tuple[tuple[tuple[int, int], ...], ...]
+
+    def __post_init__(self) -> None:
+        if type(self.frequency_hz) is not int or self.frequency_hz <= 0:
+            raise ValueError("frequency must be positive integer hertz")
+        if len(self.matrix_ppm) != 4 or any(len(row) != 4 for row in self.matrix_ppm):
+            raise ValueError("require a complete complex 4x4 matrix")
+        if any(
+            len(z) != 2 or any(type(x) is not int for x in z)
+            for row in self.matrix_ppm
+            for z in row
+        ):
+            raise ValueError("each matrix element is a real/imaginary integer pair")

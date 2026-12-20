@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.copper_through import Evidence, PortMap
+from oma.copper_through import Evidence, PortMap, Sample
 
 EVIDENCE = Evidence(
     "artifact",
@@ -24,3 +24,21 @@ def test_declared_port_identity_and_reference_plane() -> None:
         replace(EVIDENCE, references_mohm=(50000, 50000, 50000, 75000))
     with pytest.raises(ValueError, match="identities"):
         replace(EVIDENCE, port_map_source="")
+
+
+def ideal() -> Sample:
+    matrix = tuple(
+        tuple((1_000_000, 0) if (r - c) % 4 == 2 else (0, 0) for c in range(4)) for r in range(4)
+    )
+    return Sample(100_000_000, matrix)
+
+
+def test_phasor_samples_are_complete_and_explicitly_complex() -> None:
+    s = ideal()
+    with pytest.raises(ValueError, match="matrix"):
+        replace(s, matrix_ppm=s.matrix_ppm[:3])
+    with pytest.raises(ValueError, match="integer"):
+        replace(s, frequency_hz=False)
+    row = ((True, 0),) + s.matrix_ppm[0][1:]
+    with pytest.raises(ValueError, match="integer pair"):
+        replace(s, matrix_ppm=(row, *s.matrix_ppm[1:]))
