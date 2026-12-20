@@ -57,3 +57,18 @@ def test_capture_binding_is_not_roster_order_and_does_not_assume_missing_is_vali
         mod.bind(plan(), r, (mod.Witness("cand", "clock-2", c.span),))
     with pytest.raises(ValueError, match="duplicate"):
         mod.bind(plan(), r, (c, c))
+
+
+def test_assessment_keeps_candidate_first_order_and_independent_failure_reasons():
+    row = BlockRecord("a", "lab", "met", ("ref", "cand"), Bounds(-2, -1))
+    a = mod.Witness("cand", "clock-1", w(0, 0, 9, 10))
+    b = mod.Witness("ref", "clock-1", w(12, 13, 21, 22))
+    assert mod.assess(plan(reverse=True), row, (b, a)).overall == "qualified"
+    assert mod.assess(plan(reverse=True), row, (b,)).overall == "unresolved"
+    off = mod.Witness("ref", "clock-1", w(11, 12, 21, 22))
+    partial = mod.assess(plan(reverse=True), row, (off, a))
+    assert (partial.reference, partial.separation, partial.overall) == (
+        "unresolved",
+        "unresolved",
+        "unresolved",
+    )

@@ -100,3 +100,33 @@ def bind(
             raise ValueError("duplicate clock witness")
         index[witness.capture_id] = witness
     return (None, None) if ids is None else (index.get(ids[0]), index.get(ids[1]))
+
+
+@dataclass(frozen=True)
+class Check:
+    reference: State
+    candidate: State
+    separation: State
+    gap_us: Bounds | None
+    overall: State
+
+
+def assess(plan: TwoSlots, record: BlockRecord, witnesses: tuple[Witness, ...]) -> Check:
+    """An unresolved time witness can never promote a roster outcome."""
+    ref, cand = bind(plan, record, witnesses)
+    ref_state = containment(ref.span, plan.reference) if ref is not None else "unresolved"
+    cand_state = containment(cand.span, plan.candidate) if cand is not None else "unresolved"
+    gap_state: State = "unresolved"
+    gap = None
+    if ref is not None and cand is not None:
+        first, second = (
+            (ref, cand) if plan.reference.start_us < plan.candidate.start_us else (cand, ref)
+        )
+        gap_state, gap = separation(first.span, second.span, plan.minimum_gap_us)
+    states = (ref_state, cand_state, gap_state)
+    overall: State = "unresolved"
+    if "rejected" in states:
+        overall = "rejected"
+    elif all(s == "qualified" for s in states):
+        overall = "qualified"
+    return Check(ref_state, cand_state, gap_state, gap, overall)
