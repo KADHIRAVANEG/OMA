@@ -1,6 +1,7 @@
 """Read-only evidence about hop-local Ethernet PAUSE counts, not timer occupancy."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Literal
 
 from oma.meter_aperture import Bounds
@@ -126,3 +127,12 @@ def peer_reports(
     ):
         raise ValueError("reports are not opposite views of one directed hop")
     return PeerReports(tx_count, rx_count)
+
+
+def nominal_timer_s(quanta: int, line_bps: int) -> Fraction:
+    """Illustrative decoded PAUSE operand, never derived from a counter delta."""
+    if type(quanta) is not int or not 0 <= quanta <= 65535:
+        raise ValueError("expected an unsigned 16-bit PAUSE operand")
+    if type(line_bps) is not int or line_bps <= 0:
+        raise ValueError("line rate must be positive")
+    return Fraction(512 * quanta, line_bps)

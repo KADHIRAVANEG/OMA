@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import pytest
 
 import oma.pilot_pause as mod
@@ -64,3 +66,12 @@ def test_peer_counters_are_not_added_or_required_to_equal():
     assert result.receive == mod.CountEvidence(0, 1)
     with pytest.raises(ValueError, match="directed hop"):
         mod.peer_reports(tx, result.transmit, stream("rx"), result.receive)
+
+
+def test_nominal_timer_depends_on_operand_not_count_or_average_service():
+    large = mod.nominal_timer_s(65535, 1_000_000_000)
+    assert mod.nominal_timer_s(0, 1_000_000_000) == 0
+    assert large == Fraction(3355392, 100_000_000)
+    assert 800_000_000 < Fraction(800_000_000) / (1 - large) < 828_000_000
+    with pytest.raises(ValueError, match="16-bit"):
+        mod.nominal_timer_s(65536, 1_000_000_000)
