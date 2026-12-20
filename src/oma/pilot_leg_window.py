@@ -5,7 +5,7 @@ from typing import Literal
 
 from oma.meter_aperture import Bounds
 from oma.meter_coverage import MeterInterval
-from oma.pilot_block_roster import PlannedBlock
+from oma.pilot_block_roster import BlockRecord, PlannedBlock
 
 State = Literal["qualified", "unresolved", "rejected"]
 
@@ -70,3 +70,33 @@ def separation(first: Window, second: Window, minimum_us: int) -> tuple[State, B
     elif gap.upper < minimum_us:
         status = "rejected"
     return status, gap
+
+
+@dataclass(frozen=True)
+class Witness:
+    """Capture ID with independently validated time evidence."""
+
+    capture_id: str
+    clock_epoch: str
+    span: Window
+
+    def __post_init__(self) -> None:
+        if not self.capture_id.strip() or not self.clock_epoch.strip():
+            raise ValueError("witness requires capture and clock identity")
+
+
+def bind(
+    plan: TwoSlots, record: BlockRecord, witnesses: tuple[Witness, ...]
+) -> tuple[Witness | None, Witness | None]:
+    """Check the same scope and bind in reference/candidate order."""
+    if (record.block_id, record.scope) != (plan.block.block_id, plan.scope):
+        raise ValueError("outcome must belong to this planned block")
+    ids = record.capture_ids
+    index: dict[str, Witness] = {}
+    for witness in witnesses:
+        if ids is None or witness.capture_id not in ids or witness.clock_epoch != plan.clock_epoch:
+            raise ValueError("foreign capture or clock epoch")
+        if witness.capture_id in index:
+            raise ValueError("duplicate clock witness")
+        index[witness.capture_id] = witness
+    return (None, None) if ids is None else (index.get(ids[0]), index.get(ids[1]))

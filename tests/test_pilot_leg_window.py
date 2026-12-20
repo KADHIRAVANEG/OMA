@@ -3,6 +3,7 @@ import pytest
 import oma.pilot_leg_window as mod
 from oma.meter_aperture import Bounds
 from oma.meter_coverage import MeterInterval
+from oma.pilot_block_roster import BlockRecord
 
 
 def w(a, b, c, d):
@@ -46,3 +47,13 @@ def test_separation_holds_at_equality_but_not_on_an_uncertain_overlap():
     assert mod.separation(first, w(13, 13, 19, 20), 2) == ("qualified", Bounds(2, 4))
     assert mod.separation(first, w(10, 12, 19, 20), 2) == ("unresolved", Bounds(-1, 3))
     assert mod.separation(first, w(6, 8, 19, 20), 0) == ("rejected", Bounds(-5, -1))
+
+
+def test_capture_binding_is_not_roster_order_and_does_not_assume_missing_is_valid():
+    r = BlockRecord("a", "lab", "met", ("ref", "cand"), None)
+    c = mod.Witness("cand", "clock-1", w(12, 12, 22, 22))
+    assert mod.bind(plan(), r, (c,)) == (None, c)
+    with pytest.raises(ValueError, match="foreign"):
+        mod.bind(plan(), r, (mod.Witness("cand", "clock-2", c.span),))
+    with pytest.raises(ValueError, match="duplicate"):
+        mod.bind(plan(), r, (c, c))
