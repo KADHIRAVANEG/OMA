@@ -159,3 +159,26 @@ class Workload:
         if any(x is not None and x > 0 for x in self.counts):
             return "active"
         return "idle" if all(x == 0 for x in self.counts) else "unknown"
+
+
+@dataclass(frozen=True)
+class IdleResult:
+    state: Literal["qualified_linked_idle", "not_linked_idle", "unresolved", "contradiction"]
+    ports: tuple[PortStatus, ...]
+    workload: Literal["idle", "active", "unknown"]
+
+
+def qualify(
+    window: IdleWindow, records: tuple[LinkRecord, ...], workload: Workload | None
+) -> IdleResult:
+    if workload is not None and workload.evidence in {r.witness for r in records}:
+        raise ValueError("workload record ID collides with a link record")
+    ports = assess_links(window, records)
+    traffic = "unknown" if workload is None else workload.classify(window)
+    if any(p.state == "contradiction" for p in ports):
+        return IdleResult("contradiction", ports, traffic)
+    if any(p.state == "no_link" for p in ports) or traffic == "active":
+        return IdleResult("not_linked_idle", ports, traffic)
+    if traffic == "idle" and all(p.state == "linked" for p in ports):
+        return IdleResult("qualified_linked_idle", ports, traffic)
+    return IdleResult("unresolved", ports, traffic)

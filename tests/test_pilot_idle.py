@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from oma.meter_aperture import Bounds
-from oma.pilot_idle import IdleWindow, LinkRecord, Workload, assess_links, covered_us
+from oma.pilot_idle import IdleWindow, LinkRecord, Workload, assess_links, covered_us, qualify
 
 WINDOW = IdleWindow(
     "idle-1", "epoch1", "copper path", ("switch A uplink", "switch B uplink"), 10, 20
@@ -73,3 +73,16 @@ def test_no_delivery_does_not_establish_idle_if_traffic_was_offered() -> None:
     assert replace(w, offered_ba_b=1, delivered_ab_b=None).classify(WINDOW) == "active"
     assert replace(w, offered_ba_b=None).classify(WINDOW) == "unknown"
     assert replace(w, end_us=19).classify(WINDOW) == "unknown"
+
+
+def test_power_eligibility_is_an_explicit_conjunction() -> None:
+    a, b = record("a", 0, 9, 21), record("b", 1, 9, 21)
+    assert qualify(WINDOW, (a, b), workload()).state == "qualified_linked_idle"
+    assert qualify(WINDOW, (a, b), None).state == "unresolved"
+    assert qualify(WINDOW, (a,), workload()).state == "unresolved"
+    assert qualify(WINDOW, (a, b), replace(workload(), offered_ab_b=1)).state == "not_linked_idle"
+    down = record("c", 1, 14, 16, down=True)
+    assert qualify(WINDOW, (a, down), workload()).state == "not_linked_idle"
+    assert qualify(WINDOW, (a, b, down), workload()).state == "contradiction"
+    with pytest.raises(ValueError, match="collides"):
+        qualify(WINDOW, (a, b), replace(workload(), evidence="a"))
