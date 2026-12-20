@@ -1,0 +1,98 @@
+{
+  "scope": "synthetic-same-service-power",
+  "planned": [
+    {
+      "id": "a",
+      "span_us": [
+        0,
+        1200000000
+      ]
+    },
+    {
+      "id": "b",
+      "span_us": [
+        1210000000,
+        2410000000
+      ]
+    },
+    {
+      "id": "c",
+      "span_us": [
+        2420000000,
+        3620000000
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "a",
+      "scope": "synthetic-same-service-power",
+      "service": "met",
+      "captures": [
+        "a-ref",
+        "a-candidate"
+      ],
+      "delta_uw": [
+        -60000,
+        -60000
+      ]
+    },
+    {
+      "id": "b",
+      "scope": "synthetic-same-service-power",
+      "service": "met",
+      "captures": [
+        "b-ref",
+        "b-candidate"
+      ],
+      "delta_uw": [
+        -40000,
+        -40000
+      ]
+    },
+    {
+      "id": "c",
+      "scope": "synthetic-same-service-power",
+      "service": "met",
+      "captures": [
+        "c-ref",
+        "c-candidate"
+      ],
+      "delta_uw": null
+    }
+  ],
+  "envelopes": [],
+  "lineage": [
+    {
+      "id": "c",
+      "scope": "synthetic-same-service-power",
+      "retained": {
+        "arm": "reference",
+        "capture": "c-ref",
+        "boundary": {
+          "plane": "both switches at the AC input",
+          "duration_us": 600000000
+        },
+        "record": "synthetic-reference-meter-c",
+        "power_uw": [
+          8000000,
+          8020000
+        ]
+      },
+      "missing": {
+        "arm": "candidate",
+        "capture": "c-candidate",
+        "boundary": {
+          "plane": "both switches at the AC input",
+          "duration_us": 600000000
+        },
+        "source": "synthetic-prespecified-candidate-bound-c",
+        "rationale": "Invented independent envelope; not a measured leg or device specification.",
+        "power_uw": [
+          8150000,
+          8220000
+        ]
+      }
+    }
+  ]
+}
