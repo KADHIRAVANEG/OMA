@@ -1,0 +1,117 @@
+{
+  "scope": "synthetic-two-switch-ac",
+  "clock_epoch": "bench-clock",
+  "planned": [
+    {
+      "id": "b0",
+      "block_us": [
+        0,
+        100000
+      ],
+      "reference_us": [
+        1000,
+        40000
+      ],
+      "candidate_us": [
+        50000,
+        95000
+      ],
+      "min_gap_us": 10000
+    },
+    {
+      "id": "b1",
+      "block_us": [
+        100000,
+        200000
+      ],
+      "reference_us": [
+        101000,
+        140000
+      ],
+      "candidate_us": [
+        150000,
+        195000
+      ],
+      "min_gap_us": 10000
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "b0",
+      "scope": "synthetic-two-switch-ac",
+      "service": "met",
+      "captures": [
+        "reference-0",
+        "candidate-0"
+      ],
+      "delta_uw": [
+        -70000,
+        -50000
+      ]
+    },
+    {
+      "id": "b1",
+      "scope": "synthetic-two-switch-ac",
+      "service": "met",
+      "captures": [
+        "reference-1",
+        "candidate-1"
+      ],
+      "delta_uw": [
+        130000,
+        220000
+      ]
+    }
+  ],
+  "witnesses": [
+    {
+      "capture": "reference-0",
+      "epoch": "bench-clock",
+      "start_us": [
+        2000,
+        3000
+      ],
+      "end_us": [
+        30000,
+        33000
+      ]
+    },
+    {
+      "capture": "candidate-0",
+      "epoch": "bench-clock",
+      "start_us": [
+        51000,
+        52000
+      ],
+      "end_us": [
+        80000,
+        81000
+      ]
+    },
+    {
+      "capture": "reference-1",
+      "epoch": "bench-clock",
+      "start_us": [
+        102000,
+        103000
+      ],
+      "end_us": [
+        130000,
+        133000
+      ]
+    },
+    {
+      "capture": "candidate-1",
+      "epoch": "bench-clock",
+      "start_us": [
+        151000,
+        152000
+      ],
+      "end_us": [
+        180000,
+        181000
+      ]
+    }
+  ],
+  "envelopes": []
+}

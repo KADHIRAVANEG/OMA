@@ -71,3 +71,25 @@ def test_exact_lineage_bound_is_conditional_and_keeps_both_operands() -> None:
     data["witnesses"].pop()
     with pytest.raises(ValueError, match="timing-qualified"):
         replay(data)
+
+
+@pytest.mark.parametrize(
+    ("case", "timing", "mean", "order"),
+    [
+        ("qualified", "qualified", (30000, 85000), "reference_lower"),
+        ("rejected", "rejected", None, "unavailable"),
+    ],
+)
+def test_only_clock_evidence_changes_the_full_roster_result(case, timing, mean, order) -> None:
+    from pathlib import Path
+
+    from oma.pilot_replay_suite import load_json
+
+    path = Path(f"docs/research/pilot-timed-roster-{case}-synthetic.json")
+    result = replay(load_json(path))
+    assert result["blocks"][1]["timing"]["overall"] == timing
+    assert result["blocks"][1]["service"] == "met"
+    assert result["roster_mean_uw"] == mean
+    assert result["roster_order"] == order
+    if case == "rejected":
+        assert result["observed_mean_uw"] == (-70000, -50000)
