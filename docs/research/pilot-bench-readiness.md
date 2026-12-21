@@ -31,7 +31,8 @@ separate comparison.
    reconnect variation can swamp the declared useful difference. Replay the
    [quantitative reconnect screen](pilot-reconnect-readiness.md) against
    the fixed plan before treating those controls as acceptable.
-3. **Capture counterbalanced blocks.** Record actual timestamps and link
+3. **Capture counterbalanced blocks.** Draft a [run sheet](pilot-run-sheet.md)
+   that fits setup and swap time. Record actual timestamps and link
    transitions, not just the order planned on paper. Check [timing
    balance](pilot-timing.md) and [settling and link state](pilot-transition-history.md).
    For a Linux traffic host, consider the optional [local suspend witness](pilot-linux-clock-continuity.md). It does not replace receiver or meter checks.
