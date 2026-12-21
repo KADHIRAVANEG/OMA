@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -76,3 +78,31 @@ def test_syntactically_coherent_report_must_match_file_rows(tmp_path: Path) -> N
     path.write_text(json.dumps(report))
     with pytest.raises(ValueError, match="row count"):
         replay_bundle(directory)
+
+
+def test_cli_rejects_a_swapped_whole_bundle(tmp_path: Path) -> None:
+    expected = tmp_path / "right"
+    other = tmp_path / "wrong"
+    write_bundle(expected, _SCOPE, _sample())
+    write_bundle(other, ReceiptScope("synthetic-02", "forward", "synthetic-clock", 7, 2), _sample())
+    identity = [
+        "--capture",
+        "synthetic-01",
+        "--direction",
+        "forward",
+        "--epoch",
+        "synthetic-clock",
+        "--stream-id",
+        "7",
+    ]
+    command = [sys.executable, "-m", "oma.pilot_receipt_bundle_io"]
+    good = subprocess.run(
+        [*command, str(expected), *identity], capture_output=True, check=True, text=True
+    )
+    assert "synthetic-01,forward,synthetic-clock,7,8,100,4,pass" in good.stdout
+    bad = subprocess.run(
+        [*command, str(other), *identity], capture_output=True, check=False, text=True
+    )
+    assert bad.returncode == 2
+    assert not bad.stdout
+    assert "independent replay plan" in bad.stderr
