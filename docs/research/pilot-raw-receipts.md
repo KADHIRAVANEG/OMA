@@ -67,3 +67,30 @@ verify file close, durable retention or capture coverage and never authorizes
 the audit's `--complete-capture` option. Budget CSV hex at two characters per
 saved datagram octet plus other fields and coexisting files using the
 [storage screen](pilot-capture-storage.md).
+
+## Keep report and raw file together
+
+For a small file-backed shakedown, wrap the adapter's bounded observations
+in `RawObservation` and use `write_bundle` from
+`oma.pilot_receipt_bundle`. Supply a new directory, the independently frozen
+`ReceiptScope`, and the application observations. The writer does not replace
+an existing directory. It records the report only after the raw file closes;
+a partial run without a valid report remains a failed artifact. Keep
+`raw-receipts.csv` and `writer-report.json` together.
+
+Replay a retained bundle against the independent run sheet, not values copied
+from the report:
+
+```sh
+PYTHONPATH=src python -m oma.pilot_receipt_bundle_io /path/to/retained-bundle \
+  --capture run-01-a --direction forward --epoch common-clock-v1 --stream-id 7
+```
+
+The replay checks byte length, digest, row count, writer counters, and the
+expected identity before emitting normalized CSV. Retain the report with
+any output and review exclusions; the output itself contains only rows that
+were written. The raw input is limited to 16 MiB at readback, so use this
+path for a small acquisition check rather than an entire high-load run.
+A digest is a consistency check, not a signature or independent capture
+witness. Neither it nor a clean close proves durability, accepted service,
+or a complete receive window.
