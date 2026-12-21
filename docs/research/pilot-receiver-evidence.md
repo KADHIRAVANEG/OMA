@@ -56,3 +56,7 @@ prediction of network loss, or a requirement for the first throughput run.
 If a workload explicitly requires timely delivery, apply the separate
 [one-way deadline screen](pilot-deadline-service.md). A throughput-only
 run does not acquire a deadline by using this receiver accounting.
+
+For a small OMA1 shakedown, the optional [application offer audit](pilot-sender-offer.md)
+can build the sender ranges from independently scoped attempt results. It
+withholds them rather than silently changing the frozen roster when offers fail.
