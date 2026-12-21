@@ -1,5 +1,7 @@
 from dataclasses import replace
 
+import pytest
+
 from oma.meter_aperture import Bounds
 from oma.pilot_baseline import (
     IdleInput,
@@ -109,3 +111,28 @@ def test_pair_uses_both_bound_inputs_and_keeps_sign() -> None:
     pending = pair_baselines(DESIGN, (SC, SF), (WC, WF), (idle(SC),), (MC, MF))
     assert pending.fiber_minus_copper_uw is None
     assert pending.legs[0].admitted_power_uw == MC.mean_uw
+
+
+def test_no_relabeling_or_shared_witness_across_independent_legs() -> None:
+    a, b = idle(SC), idle(SF)
+    reversed_time = (replace(SF, start_us=0, end_us=10), SC)
+    fslot = reversed_time[0]
+    result = pair_baselines(
+        DESIGN,
+        reversed_time,
+        (WC, replace(WF, slot=fslot)),
+        (idle(fslot), a),
+        (replace(MF, slot=fslot), MC),
+    )
+    assert result.fiber_minus_copper_uw == Bounds(-100000, -50000)
+    bad = replace(MF, witness=MC.witness)
+    with pytest.raises(ValueError, match="reused"):
+        pair_baselines(DESIGN, (SC, SF), (WC, WF), (a, b), (MC, bad))
+    with pytest.raises(ValueError, match="unique frozen"):
+        pair_baselines(
+            DESIGN,
+            (SC, SF),
+            (WC, WF),
+            (a, replace(b, window=replace(b.window, capture="stale"))),
+            (MC, MF),
+        )
