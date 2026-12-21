@@ -21,7 +21,7 @@ def _count(v: object) -> int | None:
     return None if v is None else _int(v)
 
 
-def _link(v: object) -> LinkRecord:
+def parse_link(v: object) -> LinkRecord:
     r = fields(v, "witness capture endpoint epoch profile state start_us end_us")
     state = r["state"]
     if state != "linked" and state != "no_link":
@@ -38,7 +38,7 @@ def _link(v: object) -> LinkRecord:
     )
 
 
-def _workload(v: object) -> Workload | None:
+def parse_workload(v: object) -> Workload | None:
     if v is None:
         return None
     w = fields(
@@ -58,16 +58,13 @@ def _workload(v: object) -> Workload | None:
     )
 
 
-def replay(v: object) -> dict[str, object]:
-    x = fields(v, "schema evidence window links workload")
-    if _int(x["schema"]) != 1 or x["evidence"] != "synthetic":
-        raise ValueError("only synthetic schema 1 is supported")
-    w = fields(x["window"], "capture epoch profile endpoints span_us")
-    ports, links = w["endpoints"], x["links"]
-    if not isinstance(ports, list) or len(ports) != 2 or not isinstance(links, list):
-        raise ValueError("expected exactly two endpoints and a link record array")
+def parse_window(value: object) -> IdleWindow:
+    w = fields(value, "capture epoch profile endpoints span_us")
+    ports = w["endpoints"]
+    if not isinstance(ports, list) or len(ports) != 2:
+        raise ValueError("expected exactly two endpoints")
     start, end = pair(w["span_us"])
-    window = IdleWindow(
+    return IdleWindow(
         label(w["capture"]),
         label(w["epoch"]),
         label(w["profile"]),
@@ -75,7 +72,17 @@ def replay(v: object) -> dict[str, object]:
         start,
         end,
     )
-    result = qualify(window, tuple(_link(row) for row in links), _workload(x["workload"]))
+
+
+def replay(v: object) -> dict[str, object]:
+    x = fields(v, "schema evidence window links workload")
+    if _int(x["schema"]) != 1 or x["evidence"] != "synthetic":
+        raise ValueError("only synthetic schema 1 is supported")
+    window = parse_window(x["window"])
+    links = x["links"]
+    if not isinstance(links, list):
+        raise ValueError("expected a link record array")
+    result = qualify(window, tuple(parse_link(row) for row in links), parse_workload(x["workload"]))
     return {"schema": 1, "evidence": "synthetic", "capture": window.capture, **asdict(result)}
 
 

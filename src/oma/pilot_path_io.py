@@ -44,35 +44,41 @@ def _fixed(v: object) -> Fixed:
     )
 
 
-def _slot(v: object) -> Slot:
+def parse_slot(v: object) -> Slot:
     z = fields(v, "capture medium span_us epoch")
     start, end = pair(z["span_us"])
     return Slot(label(z["capture"]), _medium(z["medium"]), start, end, label(z["epoch"]))
 
 
-def _w(v: object) -> Witness:
+def parse_witness(v: object) -> Witness:
     z = fields(v, "witness slot link fixed")
-    return Witness(label(z["witness"]), _slot(z["slot"]), _link(z["link"]), _fixed(z["fixed"]))
+    return Witness(label(z["witness"]), parse_slot(z["slot"]), _link(z["link"]), _fixed(z["fixed"]))
+
+
+def parse_design(value: object) -> Design:
+    spec = fields(value, "copper fiber fixed pairing")
+    mode = spec["pairing"]
+    if mode not in ("same_cages", "configured_systems"):
+        raise ValueError("unknown comparison basis")
+    return Design(
+        _link(spec["copper"]),
+        _link(spec["fiber"]),
+        _fixed(spec["fixed"]),
+        "same_cages" if mode == "same_cages" else "configured_systems",
+    )
 
 
 def replay(v: object) -> dict[str, object]:
     d = fields(v, "schema evidence design slots witnesses")
     if type(d["schema"]) is not int or d["schema"] != 1 or d["evidence"] != "synthetic":
         raise ValueError("only synthetic schema 1 is supported")
-    spec = fields(d["design"], "copper fiber fixed pairing")
-    mode = spec["pairing"]
-    if mode not in ("same_cages", "configured_systems"):
-        raise ValueError("unknown comparison basis")
-    design = Design(
-        _link(spec["copper"]),
-        _link(spec["fiber"]),
-        _fixed(spec["fixed"]),
-        "same_cages" if mode == "same_cages" else "configured_systems",
-    )
+    design = parse_design(d["design"])
     slots, rows = d["slots"], d["witnesses"]
     if not isinstance(slots, list) or not isinstance(rows, list):
         raise ValueError("expected explicit slot and witness arrays")
-    result = audit(design, tuple(_slot(s) for s in slots), tuple(_w(w) for w in rows))
+    result = audit(
+        design, tuple(parse_slot(s) for s in slots), tuple(parse_witness(w) for w in rows)
+    )
     return {
         "evidence": "synthetic",
         "schema": 1,
