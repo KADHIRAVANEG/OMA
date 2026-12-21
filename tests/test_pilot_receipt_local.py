@@ -1,5 +1,8 @@
+import json
 import socket
+import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -39,3 +42,41 @@ def test_control_truncation_and_unknown_flags_do_not_qualify_a_boundary() -> Non
     assert _boundary(socket.MSG_CTRUNC, socket.MSG_TRUNC) == "unresolved"
     assert _boundary(1 << 30, socket.MSG_TRUNC) == "unresolved"
     assert _boundary(socket.MSG_CTRUNC | socket.MSG_TRUNC, socket.MSG_TRUNC) == "truncated"
+
+
+def test_local_shakedown_cli_emits_a_replayable_but_unqualified_bundle(tmp_path: Path) -> None:
+    path = tmp_path / "local-only"
+    run = subprocess.run(
+        [sys.executable, "-m", "oma.pilot_local_shakedown", str(path)],
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    review = json.loads(run.stdout)
+    assert review["classification"] == "linux_local_software_only"
+    assert (review["writer"]["observed"], review["writer"]["written"]) == (2, 1)
+    assert review["writer"]["truncated"] == 1
+    assert review["capture_complete"] is False
+    assert review["service_qualified"] is False
+    replay = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "oma.pilot_receipt_bundle_io",
+            str(path),
+            "--capture",
+            "local-shakedown",
+            "--direction",
+            "forward",
+            "--epoch",
+            "local-monotonic",
+            "--stream-id",
+            "7",
+        ],
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    header, row = replay.stdout.splitlines()
+    assert header.endswith("seq,useful_octets,integrity")
+    assert row.endswith(",100,1448,pass")
