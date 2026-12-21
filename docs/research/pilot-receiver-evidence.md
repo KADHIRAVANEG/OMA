@@ -19,7 +19,8 @@ claim of RFC metric compliance or necessarily wire-level reordering.
    Use already unwrapped, non-reused sequence numbers; verify integrity by a
    documented method and exclude test metadata from useful byte counts. The
    tool does not unwrap sequence spaces, resolve capture mixups or infer
-   integrity from a counter.
+   integrity from a counter. If window membership is uncertain, first use the
+   [timestamped receipt audit](pilot-receiver-window.md), not a guessed filter.
 3. Count each once if verified. Keep out-of-range, invalid, wrong-length,
    duplicate and reordered records distinct. Use
    `--complete-receiver-capture` only with independent evidence that all
