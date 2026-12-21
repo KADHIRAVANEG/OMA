@@ -41,5 +41,9 @@ Widening with the illustrative envelope gives 4784–4816 J and
 support a ranking. Without the optional cap the CLI reports unknown total
 energy. These are synthetic software fixtures, not hardware measurements.
 
+Use the [cumulative display export screen](pilot-meter-display-export.md) to
+normalize two independently witnessed counter readings and plan a resolution
+budget without treating it as qualified energy.
+
 Even a meter-owned counter needs a separately qualified
 [integration provenance record](pilot-meter-integration-provenance.md).

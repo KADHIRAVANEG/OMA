@@ -8,6 +8,7 @@ import pytest
 from oma.meter_counter import (
     CounterReading,
     counter_energy,
+    minimum_equal_duration_us,
     paired_display_resolution_w,
     rounded_wh_bounds,
 )
@@ -57,3 +58,27 @@ def test_resolution_alone_can_exceed_a_preregistered_tenth_watt_difference():
         fiber_duration_us=1_200_000_000,
     )
     assert unequal == result
+
+
+def test_resolution_duration_is_the_first_eligible_microsecond():
+    step = Fraction(1, 100)
+    allowance = Fraction(1, 40)
+    count = minimum_equal_duration_us(step, step, max_rounding_w=allowance)
+    assert count == 2_880_000_000
+    assert (
+        paired_display_resolution_w(step, step, copper_duration_us=count, fiber_duration_us=count)
+        == allowance
+    )
+    assert (
+        paired_display_resolution_w(
+            step, step, copper_duration_us=count - 1, fiber_duration_us=count - 1
+        )
+        > allowance
+    )
+
+
+def test_duration_rounds_up_from_fractional_microseconds():
+    step = Fraction(1, 3_600_000_000)
+    assert minimum_equal_duration_us(step, step, max_rounding_w=Fraction(3, 4)) == 3
+    with pytest.raises(ValueError, match="positive"):
+        minimum_equal_duration_us(step, step, max_rounding_w=Fraction(0))
