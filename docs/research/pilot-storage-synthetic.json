@@ -1,0 +1,28 @@
+{
+  "pools": [
+    {"pool_id": "shared", "writable_bytes": 700000000, "reserve_bytes": 50000000}
+  ],
+  "files": [
+    {
+      "file_id": "receiver-A-all-slots",
+      "pool_id": "shared",
+      "fixed_bytes": 4096,
+      "bytes_per_record_max": 96,
+      "records_max": 3600000
+    },
+    {
+      "file_id": "receiver-B-all-slots",
+      "pool_id": "shared",
+      "fixed_bytes": 4096,
+      "bytes_per_record_max": 96,
+      "records_max": 3600000
+    },
+    {
+      "file_id": "meter-all-slots",
+      "pool_id": "shared",
+      "fixed_bytes": 4096,
+      "bytes_per_record_max": 128,
+      "records_max": 10000
+    }
+  ]
+}

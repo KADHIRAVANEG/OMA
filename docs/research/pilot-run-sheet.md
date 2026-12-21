@@ -22,7 +22,9 @@ a timer, qualify service, or produce accepted measurement windows.
    and capture IDs separately, with a distinct identity for any authorized
    repeat. Do not copy plan offsets into a measured timing input or replace
    a rejected run by overwriting its row.
-4. Use [timing and drift checks](pilot-timing.md) on the accepted measured
+4. Before acquisition, [budget the retained receiver and meter exports](pilot-capture-storage.md).
+   A roster can fit the time limit and still exceed available capture storage.
+5. Use [timing and drift checks](pilot-timing.md) on the accepted measured
    epochs. The run sheet's planned first moments are zero, and the two
    planned second-moment terms are opposite in the identical mirrored design.
    This geometry does not establish actual settling, equal timing,
