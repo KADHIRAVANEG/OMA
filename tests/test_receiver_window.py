@@ -3,7 +3,7 @@ from itertools import product
 import pytest
 
 from oma.meter_coverage import MeterInterval
-from oma.paired_link import IntegerBounds
+from oma.paired_link import IntegerBounds, Observation, qualification
 from oma.pilot_deadline import TimeBounds
 from oma.receiver_evidence import Receipt, ReceiverPlan, SequenceSpan
 from oma.receiver_window import TimedReceipt, classify, delivery_bounds
@@ -58,4 +58,25 @@ def test_empty_incomplete_capture_cannot_prove_zero_delivery():
     )
     assert delivery_bounds(plan, window, (), capture_complete=False).useful_bits == IntegerBounds(
         0, 960
+    )
+
+
+def test_point_assignment_can_false_pass_the_directional_service_floor():
+    plan = ReceiverPlan(SequenceSpan(0, 3), 40)
+    window = MeterInterval(100, 1100)
+    timed = (
+        TimedReceipt(TimeBounds(100, 100), Receipt(0, 40, True)),
+        TimedReceipt(TimeBounds(400, 400), Receipt(1, 40, True)),
+        TimedReceipt(TimeBounds(1099, 1100), Receipt(2, 40, True)),
+    )
+    fiber = delivery_bounds(plan, window, timed, capture_complete=True)
+    exact = IntegerBounds(960, 960)
+    copper = Observation(1000, exact, exact, True)
+    accepted_point = Observation(1000, exact, exact, True)
+    bounded = Observation(1000, fiber.useful_bits, exact, True)
+    limits = {"minimum_bps": 800_000, "tolerance_ppm": 5000}
+    assert qualification(copper, accepted_point, **limits) == ()
+    assert qualification(copper, bounded, **limits) == (
+        "forward_below_minimum_rate",
+        "forward_rates_not_matched",
     )

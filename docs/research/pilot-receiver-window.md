@@ -43,3 +43,9 @@ second copy of 102 adds nothing, 103 is at the excluded end, 104 fails
 integrity and 105 is absent. Removing the completeness witness widens the
 upper bound to 1920 bits. The intervals are conservative deterministic
 bounds, not confidence intervals, loss attribution, or bench evidence.
+
+In the separate 1 ms service regression, assigning all 960 bits to the
+window appears to meet an invented 800 kb/s directional floor. The full
+timestamp interval allows only 640 confirmed bits, or 640 kb/s, so a
+matched-service comparison is withheld. No nominal timestamp at the edge
+can decide the result by itself.
