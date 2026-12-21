@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "evidence": "synthetic",
+  "profile": {
+    "capture": "invented receiver capture",
+    "socket": "mock UDP socket",
+    "flow": "test-flow",
+    "direction": "ab",
+    "gro": "on",
+    "header_bytes": 8
+  },
+  "sent": [
+    [
+      1,
+      64
+    ],
+    [
+      2,
+      64
+    ],
+    [
+      3,
+      32
+    ]
+  ],
+  "messages": [
+    {
+      "witness": "good-aggregate",
+      "profile": {
+        "capture": "invented receiver capture",
+        "socket": "mock UDP socket",
+        "flow": "test-flow",
+        "direction": "ab",
+        "gro": "on",
+        "header_bytes": 8
+      },
+      "copied_bytes": 160,
+      "reported_bytes": 160,
+      "payload_truncated": false,
+      "control_truncated": false,
+      "stride_bytes": 64,
+      "decoded_sequences": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "witness": "duplicate",
+      "profile": {
+        "capture": "invented receiver capture",
+        "socket": "mock UDP socket",
+        "flow": "test-flow",
+        "direction": "ab",
+        "gro": "on",
+        "header_bytes": 8
+      },
+      "copied_bytes": 64,
+      "reported_bytes": 64,
+      "payload_truncated": false,
+      "control_truncated": false,
+      "stride_bytes": null,
+      "decoded_sequences": [
+        1
+      ]
+    },
+    {
+      "witness": "ambiguous-short-copy",
+      "profile": {
+        "capture": "invented receiver capture",
+        "socket": "mock UDP socket",
+        "flow": "test-flow",
+        "direction": "ab",
+        "gro": "on",
+        "header_bytes": 8
+      },
+      "copied_bytes": 96,
+      "reported_bytes": 160,
+      "payload_truncated": true,
+      "control_truncated": false,
+      "stride_bytes": 64,
+      "decoded_sequences": [
+        1,
+        3
+      ]
+    }
+  ],
+  "collection_complete": true
+}
