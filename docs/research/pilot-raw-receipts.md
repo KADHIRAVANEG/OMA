@@ -94,3 +94,29 @@ path for a small acquisition check rather than an entire high-load run.
 A digest is a consistency check, not a signature or independent capture
 witness. Neither it nor a clean close proves durability, accepted service,
 or a complete receive window.
+
+## Linux-local receive-path shakedown
+
+Before connecting any bench apparatus, exercise the file path on Linux with
+an anonymous Unix-domain datagram socket pair. The command takes no network
+address, sends exactly two messages inside the local process, and writes to
+a new directory. It uses [Python's recvmsg](https://docs.python.org/3/library/socket.html#socket.socket.recvmsg)
+and the kernel's [receive flags](https://man7.org/linux/man-pages/man2/recvmsg.2.html)
+to distinguish a whole datagram from a truncated one.
+
+```sh
+export PYTHONPATH=src
+scratch=$(mktemp -d)
+python -m oma.pilot_local_shakedown "$scratch/bundle"
+python -m oma.pilot_receipt_bundle_io "$scratch/bundle" \
+  --capture local-shakedown --direction forward --epoch local-monotonic --stream-id 7
+```
+
+One message is a full 1472-octet pilot frame. The other is the same valid
+prefix followed by an extra octet. The buffer returns identical bytes for
+both, but only the intact message becomes a receipt. The report should show
+two observations, one row, and one truncation. The row records 1448 useful
+octets; the local timestamp bounds bracket the application read, not wire
+arrival or the meter's time reference. This software check exercises a real
+kernel API and file round trip, not any Ethernet port, PHY, throughput or
+power. It does not qualify capture completeness or service.
