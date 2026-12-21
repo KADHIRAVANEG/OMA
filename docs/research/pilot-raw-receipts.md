@@ -44,3 +44,26 @@ The duplicate adds no bits. The result is 32–64 useful bits. Leave off
 `--complete-capture` for an export without independent positive coverage
 evidence; the same example then gives 32–128 useful bits. Neither result
 qualifies service or records physical evidence.
+
+## Record the export's own exclusions
+
+A small shakedown adapter can write this raw schema using
+`oma.pilot_receipt_writer.RawReceiptWriter` around an already opened text
+destination. It must provide application-delivered bytes with justified
+timestamp bounds and explicitly label each record as one logical datagram,
+truncated, or unresolved. The writer does not infer that state from length,
+reconstruct coalesced datagrams, or launch a receiver.
+
+Retain the recorder report with the raw CSV and the run identity, boundary
+source, clock evidence and host drop diagnostics. The report accounts for
+written observations, truncation, unresolved boundaries, incompatible
+length, records beyond the row cap, and a failed row write. It sees only
+calls to the writer, not observations lost before those calls. Exactly
+filling the cap is not evidence of an extra record being discarded.
+
+A short write or flush error leaves the export faulted even when earlier
+rows look complete. Preserve it as a failed artifact. Flush success does not
+verify file close, durable retention or capture coverage and never authorizes
+the audit's `--complete-capture` option. Budget CSV hex at two characters per
+saved datagram octet plus other fields and coexisting files using the
+[storage screen](pilot-capture-storage.md).
