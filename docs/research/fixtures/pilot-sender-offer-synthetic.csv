@@ -1,0 +1,6 @@
+capture,direction,stream_id,sequence,submitted_octets,outcome,returned_octets
+synthetic,forward,7,100,28,returned,28
+synthetic,forward,7,101,28,returned,27
+synthetic,forward,7,102,28,error,
+synthetic,forward,7,103,28,unknown,
+synthetic,forward,7,105,29,returned,29
