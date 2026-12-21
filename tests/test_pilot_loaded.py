@@ -3,6 +3,7 @@ from fractions import Fraction
 
 import pytest
 
+from oma.energy_margin import practical_for_pair
 from oma.meter_coverage import EnergyBin, MeterInterval
 from oma.paired_link import IntegerBounds
 from oma.pilot_loaded import Delivered, Direction, Integrated, Plan, evaluate
@@ -106,3 +107,29 @@ def test_overlapping_or_separate_epoch_plans_refused():
         replace(plan, fiber=replace(plan.fiber, start_us=1999))
     with pytest.raises(ValueError, match="common clock"):
         replace(plan, fiber=replace(plan.fiber, epoch="rebooted-clock"))
+
+
+def test_strict_order_does_not_resolve_a_predeclared_three_percent_saving():
+    plan, deliveries, meters = setup_pair()
+    decision = evaluate(plan, deliveries, meters)
+    assert decision.outcome == "optical_lower"
+    practical = practical_for_pair(
+        decision, candidate="optical", minimum_ppm=30_000, minimum_pj_per_bit=100
+    )
+    assert practical is not None
+    assert (practical.relative, practical.absolute, practical.together) == (
+        "unresolved",
+        "established",
+        "unresolved",
+    )
+
+
+def test_touching_loaded_intervals_remain_unresolved():
+    plan, deliveries, meters = setup_pair()
+    wide = replace(meters[1].bins[0], energy_uj=IntegerBounds(15_600, 16_000))
+    decision = evaluate(plan, deliveries, (meters[0], replace(meters[1], bins=(wide,))))
+    assert decision.outcome == "unresolved"
+    assert decision.reasons == ()
+    assert decision.copper_pj_per_bit is not None
+    assert decision.optical_pj_per_bit is not None
+    assert decision.copper_pj_per_bit[0] == decision.optical_pj_per_bit[1]

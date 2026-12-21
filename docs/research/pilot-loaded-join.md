@@ -39,7 +39,10 @@ A stale receiver record and a one-microsecond gap both withhold the
 ranking. Equal total useful bits with opposite directional mismatches
 also withhold it.
 
-A qualified strict ordering is not yet a practical saving. Apply the
+A qualified strict ordering is not yet a practical saving: the fixture
+resolves an absolute 100 pJ/bit floor, but not a relative 3% floor.
+Increasing the fiber upper bound to 16.000 mJ makes the energy intervals
+touch, withholding even a strict ordering. Apply the
 [predeclared practical threshold](pilot-practical-savings.md) and repeat
 independently in the [fixed roster](pilot-block-roster.md) before making
 a comparative claim. Retain raw sources, exact commands, analysis version,
