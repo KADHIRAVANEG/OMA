@@ -91,3 +91,39 @@ def split(record: Receive) -> Pieces:
     if any(not record.profile.header_bytes < x <= 65507 for x in sizes):
         return Pieces(None, "outside_test_payload_profile")
     return Pieces(sizes, None)
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Frozen offered packet identities and expected UDP payload lengths for one stream."""
+
+    profile: Profile
+    sent: tuple[tuple[int, int], ...]
+
+    def __post_init__(self) -> None:
+        if len({seq for seq, _ in self.sent}) != len(self.sent):
+            raise ValueError("planned sequence IDs must be unique")
+        if any(
+            type(seq) is not int
+            or seq < 0
+            or type(n) is not int
+            or not self.profile.header_bytes < n <= 65507
+            for seq, n in self.sent
+        ):
+            raise ValueError("malformed planned datagram")
+
+
+@dataclass(frozen=True)
+class Message:
+    record: Receive
+    decoded_sequences: tuple[int, ...] | None
+
+    def require_profile(self, plan: Plan) -> None:
+        if self.record.profile != plan.profile:
+            raise ValueError("record cannot be used for another capture, socket, flow or profile")
+
+    def __post_init__(self) -> None:
+        if self.decoded_sequences is not None and any(
+            type(x) is not int or x < 0 for x in self.decoded_sequences
+        ):
+            raise ValueError("invalid decoded packet sequence")

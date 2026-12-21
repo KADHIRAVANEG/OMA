@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_datagram import Profile, Receive, incomplete, split
+from oma.pilot_datagram import Message, Plan, Profile, Receive, incomplete, split
 
 PROFILE = Profile("capture1", "socket1", "flow1", "ab", "on", 8)
 ROW = Receive("r1", PROFILE, 160, 160, False, False, 64)
@@ -49,3 +49,16 @@ def test_segments_keep_tail_and_complete_single_record() -> None:
         split(replace(ROW, copied_bytes=4160, reported_bytes=4160)).issue
         == "unsupported_aggregate_shape"
     )
+
+
+PLAN = Plan(PROFILE, ((1, 64), (2, 64), (3, 32)))
+
+
+def test_stream_identity_and_manifest_are_frozen() -> None:
+    Message(ROW, (1, 2, 3)).require_profile(PLAN)
+    with pytest.raises(ValueError, match="unique"):
+        replace(PLAN, sent=((1, 64), (1, 32)))
+    with pytest.raises(ValueError, match="another capture"):
+        Message(replace(ROW, profile=replace(PROFILE, flow="other-flow")), (1,)).require_profile(
+            PLAN
+        )
