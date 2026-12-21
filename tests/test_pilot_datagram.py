@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_datagram import Message, Plan, Profile, Receive, incomplete, split
+from oma.pilot_datagram import Message, Plan, Profile, Receive, check, incomplete, split
 
 PROFILE = Profile("capture1", "socket1", "flow1", "ab", "on", 8)
 ROW = Receive("r1", PROFILE, 160, 160, False, False, 64)
@@ -62,3 +62,10 @@ def test_stream_identity_and_manifest_are_frozen() -> None:
         Message(replace(ROW, profile=replace(PROFILE, flow="other-flow")), (1,)).require_profile(
             PLAN
         )
+
+
+def test_lengths_alone_never_become_delivered_useful_bytes() -> None:
+    assert check(PLAN, Message(ROW, None)).issue == "unbound_datagram_identities"
+    assert check(PLAN, Message(ROW, (1, 2))).issue == "unbound_datagram_identities"
+    assert check(PLAN, Message(ROW, (1, 2, 2))).issue == "planned_payload_mismatch"
+    assert check(PLAN, Message(ROW, (1, 2, 3))).useful == ((1, 56), (2, 56), (3, 24))

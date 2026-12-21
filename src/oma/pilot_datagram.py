@@ -127,3 +127,29 @@ class Message:
             type(x) is not int or x < 0 for x in self.decoded_sequences
         ):
             raise ValueError("invalid decoded packet sequence")
+
+
+@dataclass(frozen=True)
+class Checked:
+    useful: tuple[tuple[int, int], ...] | None
+    issue: str | None
+
+
+def check(plan: Plan, message: Message) -> Checked:
+    """Admit every decoded segment against the offered roster or withhold the record."""
+    message.require_profile(plan)
+    parts = split(message.record)
+    if parts.lengths is None:
+        return Checked(None, parts.issue)
+    seqs = message.decoded_sequences
+    if seqs is None or len(seqs) != len(parts.lengths):
+        return Checked(None, "unbound_datagram_identities")
+    n_by_id = dict(plan.sent)
+    if any(n_by_id.get(i) != n for i, n in zip(seqs, parts.lengths, strict=True)):
+        return Checked(None, "planned_payload_mismatch")
+    return Checked(
+        tuple(
+            (seq, n - plan.profile.header_bytes) for seq, n in zip(seqs, parts.lengths, strict=True)
+        ),
+        None,
+    )
