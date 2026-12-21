@@ -50,3 +50,18 @@ class Receive:
             type(self.stride_bytes) is not int or not 1 <= self.stride_bytes <= 65507
         ):
             raise ValueError("invalid received UDP segment stride")
+
+
+def incomplete(record: Receive) -> str | None:
+    """Why this observation cannot witness complete datagram identities."""
+    if record.payload_truncated is True or record.copied_bytes != record.reported_bytes:
+        return "incomplete_payload"
+    if record.control_truncated is True:
+        return "incomplete_control"
+    if record.payload_truncated is None or record.control_truncated is None:
+        return "missing_truncation_evidence"
+    if record.profile.gro == "unknown":
+        return "unknown_socket_mode"
+    if record.profile.gro == "off" and record.stride_bytes is not None:
+        return "inconsistent_socket_mode"
+    return None
