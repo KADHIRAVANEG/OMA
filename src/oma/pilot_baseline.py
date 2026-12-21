@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from oma.meter_aperture import Bounds
 from oma.pilot_idle import IdleResult, IdleWindow, LinkRecord, Workload, qualify
-from oma.pilot_path import Design, End, Outcome, Slot
+from oma.pilot_path import Design, End, Outcome, Slot, Witness, audit
 
 
 def endpoint_id(end: End) -> str:
@@ -94,3 +94,48 @@ def evaluate(
         else None
     )
     return Leg(slot.capture, path.state, path.issues, idle_status, measurement, admitted)
+
+
+@dataclass(frozen=True)
+class Report:
+    pairing: str
+    legs: tuple[Leg, ...]
+    fiber_minus_copper_uw: Bounds | None
+
+
+def pair_baselines(
+    design: Design,
+    slots: tuple[Slot, Slot],
+    paths: tuple[Witness, ...],
+    idle_inputs: tuple[IdleInput, ...],
+    meters: tuple[Meter, ...],
+) -> Report:
+    if len(slots) != 2 or {s.medium for s in slots} != {"copper", "fiber"}:
+        raise ValueError("expected exactly one capture per medium")
+    outcomes = audit(design, slots, paths)
+    accepted = {s.capture for s in slots}
+    ii = {x.window.capture: x for x in idle_inputs}
+    mi = {x.slot.capture: x for x in meters}
+    if (
+        len(ii) != len(idle_inputs)
+        or len(mi) != len(meters)
+        or not ii.keys() <= accepted
+        or not mi.keys() <= accepted
+    ):
+        raise ValueError("idle and meter records must match the unique frozen capture roster")
+    witnesses = (
+        [x.witness for x in paths]
+        + [x.witness for x in meters]
+        + [row.witness for x in idle_inputs for row in x.links]
+        + [x.workload.evidence for x in idle_inputs if x.workload is not None]
+    )
+    if len(set(witnesses)) != len(witnesses):
+        raise ValueError("evidence witness IDs may not be reused across capture legs or roles")
+    legs = tuple(
+        evaluate(design, s, o, ii.get(s.capture), mi.get(s.capture))
+        for s, o in zip(slots, outcomes, strict=True)
+    )
+    by_medium = {s.medium: out.admitted_power_uw for s, out in zip(slots, legs, strict=True)}
+    c, f = by_medium["copper"], by_medium["fiber"]
+    contrast = None if c is None or f is None else Bounds(f.lower - c.upper, f.upper - c.lower)
+    return Report(design.pairing, legs, contrast)

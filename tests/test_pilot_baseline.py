@@ -9,6 +9,7 @@ from oma.pilot_baseline import (
     examine_idle,
     expected_window,
     meter_state,
+    pair_baselines,
 )
 from oma.pilot_idle import LinkRecord, Workload
 from oma.pilot_path import Design, End, Fixed, Link, Outcome, Slot, Witness
@@ -100,3 +101,11 @@ def test_local_gate_is_a_conjunction_not_a_vote() -> None:
     assert result.idle_state == "qualified_linked_idle"
     assert evaluate(DESIGN, SC, path, None, MC).admitted_power_uw is None
     assert evaluate(DESIGN, SC, path, idle(SC), None).admitted_power_uw is None
+
+
+def test_pair_uses_both_bound_inputs_and_keeps_sign() -> None:
+    good = pair_baselines(DESIGN, (SC, SF), (WC, WF), (idle(SC), idle(SF)), (MC, MF))
+    assert good.fiber_minus_copper_uw == Bounds(-100000, -50000)
+    pending = pair_baselines(DESIGN, (SC, SF), (WC, WF), (idle(SC),), (MC, MF))
+    assert pending.fiber_minus_copper_uw is None
+    assert pending.legs[0].admitted_power_uw == MC.mean_uw
