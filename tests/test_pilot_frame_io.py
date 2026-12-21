@@ -1,4 +1,8 @@
 import io
+import json
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -49,3 +53,48 @@ def test_row_budget_and_invalid_hex_reject_entire_export() -> None:
         _convert(_row(100) * 2, 1)
     with pytest.raises(ValueError, match="contiguous byte-pair"):
         _convert("c,reverse,e,100,101,12 34\n")
+
+
+def test_documented_offline_replay(tmp_path: Path) -> None:
+    fixture = Path(__file__).parents[1] / "docs/research/fixtures/pilot-frame-synthetic.csv"
+    identity = ["--capture", "synthetic", "--direction", "forward", "--epoch", "sim"]
+    converted = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "oma.pilot_frame_io",
+            str(fixture),
+            *identity,
+            "--stream-id",
+            "7",
+            "--max-rows",
+            "10",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    tmp = tmp_path / "normalized.csv"
+    tmp.write_text(converted.stdout)
+    command = [
+        sys.executable,
+        "-m",
+        "oma.receiver_window_io",
+        str(tmp),
+        *identity,
+        "--start-us",
+        "1000",
+        "--end-us",
+        "2000",
+        "--first-seq",
+        "100",
+        "--end-seq",
+        "104",
+        "--useful-octets",
+        "4",
+    ]
+    for completeness, expected in [([], [32, 128]), (["--complete-capture"], [32, 64])]:
+        report = subprocess.run(command + completeness, capture_output=True, text=True, check=True)
+        output = json.loads(report.stdout)
+        assert output["unique_payload_bits"] == expected
+        assert output["service_qualified"] is False
