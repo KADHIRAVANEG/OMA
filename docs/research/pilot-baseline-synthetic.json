@@ -1,0 +1,297 @@
+{
+  "schema": 1,
+  "evidence": "synthetic",
+  "design": {
+    "copper": {
+      "medium": "copper",
+      "link": "invented cable",
+      "left": {
+        "switch": "A",
+        "port": "cage1",
+        "kind": "cage",
+        "module": "Cu1"
+      },
+      "right": {
+        "switch": "B",
+        "port": "cage1",
+        "kind": "cage",
+        "module": "Cu2"
+      }
+    },
+    "fiber": {
+      "medium": "fiber",
+      "link": "invented fiber",
+      "left": {
+        "switch": "A",
+        "port": "cage1",
+        "kind": "cage",
+        "module": "Opt1"
+      },
+      "right": {
+        "switch": "B",
+        "port": "cage1",
+        "kind": "cage",
+        "module": "Opt2"
+      }
+    },
+    "fixed": {
+      "meter": "both AC switch inputs",
+      "access_a": "fixed host A",
+      "access_b": "fixed host B",
+      "traffic_profile": "same goodput target"
+    },
+    "pairing": "same_cages"
+  },
+  "slots": [
+    {
+      "capture": "C",
+      "medium": "copper",
+      "span_us": [
+        0,
+        10
+      ],
+      "epoch": "invented clock"
+    },
+    {
+      "capture": "F",
+      "medium": "fiber",
+      "span_us": [
+        20,
+        30
+      ],
+      "epoch": "invented clock"
+    }
+  ],
+  "paths": [
+    {
+      "witness": "path0",
+      "slot": {
+        "capture": "C",
+        "medium": "copper",
+        "span_us": [
+          0,
+          10
+        ],
+        "epoch": "invented clock"
+      },
+      "link": {
+        "medium": "copper",
+        "link": "invented cable",
+        "left": {
+          "switch": "A",
+          "port": "cage1",
+          "kind": "cage",
+          "module": "Cu1"
+        },
+        "right": {
+          "switch": "B",
+          "port": "cage1",
+          "kind": "cage",
+          "module": "Cu2"
+        }
+      },
+      "fixed": {
+        "meter": "both AC switch inputs",
+        "access_a": "fixed host A",
+        "access_b": "fixed host B",
+        "traffic_profile": "same goodput target"
+      }
+    },
+    {
+      "witness": "path1",
+      "slot": {
+        "capture": "F",
+        "medium": "fiber",
+        "span_us": [
+          20,
+          30
+        ],
+        "epoch": "invented clock"
+      },
+      "link": {
+        "medium": "fiber",
+        "link": "invented fiber",
+        "left": {
+          "switch": "A",
+          "port": "cage1",
+          "kind": "cage",
+          "module": "Opt1"
+        },
+        "right": {
+          "switch": "B",
+          "port": "cage1",
+          "kind": "cage",
+          "module": "Opt2"
+        }
+      },
+      "fixed": {
+        "meter": "both AC switch inputs",
+        "access_a": "fixed host A",
+        "access_b": "fixed host B",
+        "traffic_profile": "same goodput target"
+      }
+    }
+  ],
+  "idle": [
+    {
+      "window": {
+        "capture": "C",
+        "epoch": "invented clock",
+        "profile": "invented cable",
+        "endpoints": [
+          "1:A:cage1",
+          "1:B:cage1"
+        ],
+        "span_us": [
+          0,
+          10
+        ]
+      },
+      "links": [
+        {
+          "capture": "C",
+          "epoch": "invented clock",
+          "witness": "link0-0",
+          "endpoint": "1:A:cage1",
+          "profile": "invented cable",
+          "state": "linked",
+          "start_us": [
+            0,
+            0
+          ],
+          "end_us": [
+            10,
+            10
+          ]
+        },
+        {
+          "capture": "C",
+          "epoch": "invented clock",
+          "witness": "link0-1",
+          "endpoint": "1:B:cage1",
+          "profile": "invented cable",
+          "state": "linked",
+          "start_us": [
+            0,
+            0
+          ],
+          "end_us": [
+            10,
+            10
+          ]
+        }
+      ],
+      "workload": {
+        "capture": "C",
+        "epoch": "invented clock",
+        "evidence": "app0",
+        "span_us": [
+          0,
+          10
+        ],
+        "offered_ab_b": 0,
+        "offered_ba_b": 0,
+        "delivered_ab_b": 0,
+        "delivered_ba_b": 0
+      }
+    },
+    {
+      "window": {
+        "capture": "F",
+        "epoch": "invented clock",
+        "profile": "invented fiber",
+        "endpoints": [
+          "1:A:cage1",
+          "1:B:cage1"
+        ],
+        "span_us": [
+          20,
+          30
+        ]
+      },
+      "links": [
+        {
+          "capture": "F",
+          "epoch": "invented clock",
+          "witness": "link1-0",
+          "endpoint": "1:A:cage1",
+          "profile": "invented fiber",
+          "state": "linked",
+          "start_us": [
+            20,
+            20
+          ],
+          "end_us": [
+            30,
+            30
+          ]
+        },
+        {
+          "capture": "F",
+          "epoch": "invented clock",
+          "witness": "link1-1",
+          "endpoint": "1:B:cage1",
+          "profile": "invented fiber",
+          "state": "linked",
+          "start_us": [
+            20,
+            20
+          ],
+          "end_us": [
+            30,
+            30
+          ]
+        }
+      ],
+      "workload": {
+        "capture": "F",
+        "epoch": "invented clock",
+        "evidence": "app1",
+        "span_us": [
+          20,
+          30
+        ],
+        "offered_ab_b": 0,
+        "offered_ba_b": 0,
+        "delivered_ab_b": 0,
+        "delivered_ba_b": 0
+      }
+    }
+  ],
+  "meters": [
+    {
+      "witness": "meter0",
+      "boundary": "both AC switch inputs",
+      "slot": {
+        "capture": "C",
+        "medium": "copper",
+        "span_us": [
+          0,
+          10
+        ],
+        "epoch": "invented clock"
+      },
+      "mean_uw": [
+        8000000,
+        8020000
+      ]
+    },
+    {
+      "witness": "meter1",
+      "boundary": "both AC switch inputs",
+      "slot": {
+        "capture": "F",
+        "medium": "fiber",
+        "span_us": [
+          20,
+          30
+        ],
+        "epoch": "invented clock"
+      },
+      "mean_uw": [
+        7920000,
+        7950000
+      ]
+    }
+  ]
+}
