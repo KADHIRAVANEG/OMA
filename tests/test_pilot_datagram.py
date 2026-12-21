@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from oma.pilot_datagram import Profile, Receive, incomplete
+from oma.pilot_datagram import Profile, Receive, incomplete, split
 
 PROFILE = Profile("capture1", "socket1", "flow1", "ab", "on", 8)
 ROW = Receive("r1", PROFILE, 160, 160, False, False, 64)
@@ -33,4 +33,19 @@ def test_plausible_short_tail_is_not_complete_payload() -> None:
     )
     assert (
         incomplete(replace(ROW, profile=replace(PROFILE, gro="unknown"))) == "unknown_socket_mode"
+    )
+
+
+def test_segments_keep_tail_and_complete_single_record() -> None:
+    assert split(ROW).lengths == (64, 64, 32)
+    single = replace(ROW, copied_bytes=32, reported_bytes=32, stride_bytes=None)
+    assert split(single).lengths == (32,)
+    assert split(replace(ROW, copied_bytes=128, reported_bytes=128)).lengths == (64, 64)
+    assert (
+        split(replace(ROW, copied_bytes=129, reported_bytes=129)).issue
+        == "outside_test_payload_profile"
+    )
+    assert (
+        split(replace(ROW, copied_bytes=4160, reported_bytes=4160)).issue
+        == "unsupported_aggregate_shape"
     )

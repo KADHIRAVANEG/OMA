@@ -65,3 +65,29 @@ def incomplete(record: Receive) -> str | None:
     if record.profile.gro == "off" and record.stride_bytes is not None:
         return "inconsistent_socket_mode"
     return None
+
+
+@dataclass(frozen=True)
+class Pieces:
+    lengths: tuple[int, ...] | None
+    issue: str | None
+
+
+def split(record: Receive) -> Pieces:
+    """Split an attested logical message while retaining the actual shorter tail."""
+    cause = incomplete(record)
+    if cause:
+        return Pieces(None, cause)
+    n = record.copied_bytes
+    stride = record.stride_bytes
+    sizes: tuple[int, ...]
+    if stride is None:
+        sizes = (n,)
+    else:
+        if not 1 <= n or n > 64 * stride or n <= stride:
+            return Pieces(None, "unsupported_aggregate_shape")
+        full, tail = divmod(n, stride)
+        sizes = (stride,) * full + ((tail,) if tail else ())
+    if any(not record.profile.header_bytes < x <= 65507 for x in sizes):
+        return Pieces(None, "outside_test_payload_profile")
+    return Pieces(sizes, None)
