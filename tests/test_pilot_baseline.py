@@ -5,11 +5,13 @@ from oma.pilot_baseline import (
     IdleInput,
     Meter,
     endpoint_id,
+    evaluate,
     examine_idle,
     expected_window,
     meter_state,
 )
-from oma.pilot_path import Design, End, Fixed, Link, Slot
+from oma.pilot_idle import LinkRecord, Workload
+from oma.pilot_path import Design, End, Fixed, Link, Outcome, Slot, Witness
 
 C = Link("copper", End("A", "u1", "cage", "Cu1"), End("B", "u1", "cage", "Cu2"), "copper-installed")
 F = Link("fiber", End("A", "u1", "cage", "Opt1"), End("B", "u1", "cage", "Opt2"), "fiber-installed")
@@ -60,3 +62,41 @@ def test_meter_boundary_is_not_inferred_from_id_or_nominal_power() -> None:
         meter_state(DESIGN, SC, replace(MC, slot=replace(SC, start_us=9)))
         == "capture_join_mismatch"
     )
+
+
+def idle(s: Slot) -> IdleInput:
+    w = expected_window(DESIGN, s)
+    rows = tuple(
+        LinkRecord(
+            f"{s.capture}-link-{i}",
+            w.capture,
+            e,
+            w.epoch,
+            w.profile,
+            "linked",
+            Bounds(w.start_us, w.start_us),
+            Bounds(w.end_us, w.end_us),
+        )
+        for i, e in enumerate(w.endpoints)
+    )
+    return IdleInput(
+        w,
+        rows,
+        Workload(f"{s.capture}-traffic", s.capture, s.epoch, s.start_us, s.end_us, 0, 0, 0, 0),
+    )
+
+
+WC = Witness("p1", SC, C, FIXED)
+WF = Witness("p2", SF, F, FIXED)
+
+
+def test_local_gate_is_a_conjunction_not_a_vote() -> None:
+    path = Outcome(SC.capture, "compatible", ())
+    assert evaluate(DESIGN, SC, path, idle(SC), MC).admitted_power_uw == MC.mean_uw
+    bad = replace(path, state="mismatch", issues=("a_module_changed",))
+    result = evaluate(DESIGN, SC, bad, idle(SC), MC)
+    assert result.admitted_power_uw is None
+    assert result.path_issues == ("a_module_changed",)
+    assert result.idle_state == "qualified_linked_idle"
+    assert evaluate(DESIGN, SC, path, None, MC).admitted_power_uw is None
+    assert evaluate(DESIGN, SC, path, idle(SC), None).admitted_power_uw is None

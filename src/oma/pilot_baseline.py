@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from oma.meter_aperture import Bounds
 from oma.pilot_idle import IdleResult, IdleWindow, LinkRecord, Workload, qualify
-from oma.pilot_path import Design, End, Slot
+from oma.pilot_path import Design, End, Outcome, Slot
 
 
 def endpoint_id(end: End) -> str:
@@ -66,3 +66,31 @@ def meter_state(design: Design, slot: Slot, meter: Meter | None) -> str:
     if meter.boundary != design.fixed.meter or meter.slot != slot:
         return "capture_join_mismatch"
     return "bound"
+
+
+@dataclass(frozen=True)
+class Leg:
+    capture: str
+    path_state: str
+    path_issues: tuple[str, ...]
+    idle_state: str
+    meter_state: str
+    admitted_power_uw: Bounds | None
+
+
+def evaluate(
+    design: Design, slot: Slot, path: Outcome, idle: IdleInput | None, meter: Meter | None
+) -> Leg:
+    if path.capture != slot.capture:
+        raise ValueError("physical outcome does not belong to the capture")
+    idle_status, _ = examine_idle(design, slot, idle)
+    measurement = meter_state(design, slot, meter)
+    admitted = (
+        meter.mean_uw
+        if meter is not None
+        and path.state == "compatible"
+        and idle_status == "qualified_linked_idle"
+        and measurement == "bound"
+        else None
+    )
+    return Leg(slot.capture, path.state, path.issues, idle_status, measurement, admitted)
