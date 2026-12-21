@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "capture": "synthetic-copper-slot",
+  "boundary": "synthetic-both-switches-ac",
+  "start_us": 0,
+  "end_us": 600000000,
+  "start": {
+    "time_us": 0,
+    "channel": "synthetic-input",
+    "epoch": "synthetic-epoch",
+    "reading": "1.230",
+    "increment": "0.001",
+    "unit": "Wh",
+    "quantization": "nearest"
+  },
+  "stop": {
+    "time_us": 600000000,
+    "channel": "synthetic-input",
+    "epoch": "synthetic-epoch",
+    "reading": "2.550E3",
+    "increment": "1",
+    "unit": "mWh",
+    "quantization": "nearest"
+  },
+  "continuity_witness": "synthetic-established-continuity"
+}
