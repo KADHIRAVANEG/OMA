@@ -22,10 +22,14 @@ class RunPlan:
     session_limit_us: int
 
     def __post_init__(self) -> None:
-        if not self.run_prefix or any(
-            not (x.isascii() and (x.isalnum() or x in "-_")) for x in self.run_prefix
+        if (
+            not self.run_prefix
+            or not self.run_prefix[0].isalnum()
+            or any(not (x.isascii() and (x.isalnum() or x in "-_")) for x in self.run_prefix)
         ):
-            raise ValueError("use a nonempty ASCII run prefix with letters, numbers, - or _")
+            raise ValueError(
+                "run prefix must start alphanumeric and use ASCII letters, numbers, - or _"
+            )
         if self.first not in ("copper", "fiber"):
             raise ValueError("first medium must be copper or fiber")
         if type(self.pairs) is not int or not 1 <= self.pairs <= 100:

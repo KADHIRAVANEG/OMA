@@ -57,7 +57,7 @@ def test_booking_cut_never_emits_unpaired_prefix_of_roster():
         replace(plan, between_blocks_us=24 * S)
 
 
-@pytest.mark.parametrize("bad", ["../run", "=SHELL", " space", ""])
+@pytest.mark.parametrize("bad", ["../run", "=SHELL", "-b001", "_marker", " space", ""])
 def test_prefix_cannot_escape_capture_naming_or_be_spreadsheet_formula(bad):
     with pytest.raises(ValueError, match="run prefix"):
         replace(planned(), run_prefix=bad)
