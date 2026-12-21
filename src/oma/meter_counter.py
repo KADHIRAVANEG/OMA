@@ -77,3 +77,26 @@ def paired_display_resolution_w(
             raise ValueError("window duration must be positive integer microseconds")
         error += step * MICROJOULES_PER_WATT_HOUR / duration
     return error
+
+
+def minimum_equal_duration_us(
+    copper_increment_wh: Fraction,
+    fiber_increment_wh: Fraction,
+    *,
+    max_rounding_w: Fraction,
+) -> int:
+    """Invert the paired four-reading nearest-rounding budget for equal windows.
+
+    Applies to one fixed increment per medium. The real window may need to be
+    longer for settling, service or independently bounded uncertainty terms.
+    """
+    if not isinstance(max_rounding_w, Fraction) or max_rounding_w <= 0:
+        raise ValueError("maximum rounding contribution must be positive exact watts")
+    at_one_microsecond = paired_display_resolution_w(
+        copper_increment_wh,
+        fiber_increment_wh,
+        copper_duration_us=1,
+        fiber_duration_us=1,
+    )
+    ratio = at_one_microsecond / max_rounding_w
+    return -(-ratio.numerator // ratio.denominator)
