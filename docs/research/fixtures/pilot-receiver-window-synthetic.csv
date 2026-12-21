@@ -1,0 +1,7 @@
+capture,direction,epoch,arrival_lo_us,arrival_hi_us,seq,useful_octets,integrity
+synthetic-a,forward,synthetic-common,990,1000,101,40,pass
+synthetic-a,forward,synthetic-common,1000,1000,100,40,pass
+synthetic-a,forward,synthetic-common,1500,1500,104,40,fail
+synthetic-a,forward,synthetic-common,1700,1700,102,40,pass
+synthetic-a,forward,synthetic-common,1999,2000,102,40,pass
+synthetic-a,forward,synthetic-common,2000,2000,103,40,pass
