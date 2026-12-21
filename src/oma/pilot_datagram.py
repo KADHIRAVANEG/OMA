@@ -153,3 +153,44 @@ def check(plan: Plan, message: Message) -> Checked:
         ),
         None,
     )
+
+
+@dataclass(frozen=True)
+class Receipt:
+    accepted_observations: int
+    verified_datagrams: int
+    verified_unique_datagrams: int
+    verified_useful_bytes: int
+    duplicate_datagrams: int
+    unresolved: tuple[tuple[str, str], ...]
+    coverage: Literal["complete_declared", "unresolved"]
+
+
+def receipt(plan: Plan, messages: tuple[Message, ...], *, collection_complete: bool) -> Receipt:
+    """Summarize admitted records; partial counts are not a complete delivery total."""
+    if type(collection_complete) is not bool:
+        raise ValueError("explicit capture coverage is required")
+    ids = [m.record.witness for m in messages]
+    if len(set(ids)) != len(ids):
+        raise ValueError("receive record identity must be unique")
+    seen: dict[int, int] = {}
+    unresolved = []
+    accepted = datagrams = 0
+    for m in messages:
+        result = check(plan, m)
+        if result.useful is None:
+            assert result.issue is not None
+            unresolved.append((m.record.witness, result.issue))
+            continue
+        accepted += 1
+        datagrams += len(result.useful)
+        seen.update(result.useful)
+    return Receipt(
+        accepted,
+        datagrams,
+        len(seen),
+        sum(seen.values()),
+        datagrams - len(seen),
+        tuple(unresolved),
+        "complete_declared" if collection_complete and not unresolved else "unresolved",
+    )
