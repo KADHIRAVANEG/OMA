@@ -43,6 +43,8 @@ separate comparison.
    not to adjust the receiver count or qualify the link.
    Use [the paired comparison rules](paired-link-measurements.md) and
    [the practical savings threshold](pilot-practical-savings.md).
+   The [loaded single-pair replay](pilot-loaded-join.md) gives exact positive
+   and withhold controls without requiring instrument access.
    Report separately a service failure, missing/invalid evidence, an
    unresolved energy difference, and a qualified saving; none are interchangeable.
 
