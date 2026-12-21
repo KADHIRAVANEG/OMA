@@ -1,0 +1,52 @@
+"""Optional synthetic intake for logical UDP receive records, not live sockets."""
+
+from dataclasses import dataclass
+from typing import Literal
+
+
+@dataclass(frozen=True)
+class Profile:
+    """A declared receive stream and its observed socket mode."""
+
+    capture: str
+    socket: str
+    flow: str
+    direction: Literal["ab", "ba"]
+    gro: Literal["off", "on", "unknown"]
+    header_bytes: int
+
+    def __post_init__(self) -> None:
+        if any(not x.strip() for x in (self.capture, self.socket, self.flow)):
+            raise ValueError("capture, socket and flow must be identified")
+        if self.direction not in ("ab", "ba") or self.gro not in ("off", "on", "unknown"):
+            raise ValueError("unexpected direction or socket mode")
+        if type(self.header_bytes) is not int or not 0 <= self.header_bytes < 65507:
+            raise ValueError("invalid test-application header size")
+
+
+@dataclass(frozen=True)
+class Receive:
+    """One logical recvmsg record, not a syscall or one physical packet."""
+
+    witness: str
+    profile: Profile
+    copied_bytes: int
+    reported_bytes: int
+    payload_truncated: bool | None
+    control_truncated: bool | None
+    stride_bytes: int | None
+
+    def __post_init__(self) -> None:
+        if not self.witness.strip():
+            raise ValueError("receive record identity is required")
+        if any(type(x) is not int or x < 0 for x in (self.copied_bytes, self.reported_bytes)):
+            raise ValueError("byte lengths must be nonnegative integers")
+        if any(
+            x is not None and type(x) is not bool
+            for x in (self.payload_truncated, self.control_truncated)
+        ):
+            raise ValueError("truncation witnesses must be boolean or unknown")
+        if self.stride_bytes is not None and (
+            type(self.stride_bytes) is not int or not 1 <= self.stride_bytes <= 65507
+        ):
+            raise ValueError("invalid received UDP segment stride")
