@@ -1,5 +1,7 @@
 import io
 
+import pytest
+
 from oma.pilot_deadline import TimeBounds
 from oma.pilot_frame import PilotFrame
 from oma.pilot_frame_io import normalize
@@ -46,3 +48,52 @@ def test_exact_capacity_without_extra_observations_is_not_recorded_as_exclusion(
     writer.record(TimeBounds(1, 1), PilotFrame(78, 4, b"test").encode(), boundary="one_datagram")
     assert writer.report().over_row_limit == 0
     assert writer.flush_and_seal().written == 1
+
+
+class _Partial(io.StringIO):
+    def write(self, value: str) -> int:
+        if len(self.getvalue().splitlines()) >= 2:
+            return super().write(value[:20])
+        return super().write(value)
+
+
+class _CannotFlush(io.StringIO):
+    def flush(self) -> None:
+        raise OSError("synthetic flush failure")
+
+
+def test_short_write_marks_partial_export_and_prevents_sealing() -> None:
+    destination = _Partial()
+    writer = RawReceiptWriter(
+        destination, capture="obs", direction="forward", epoch="local", max_rows=2
+    )
+    frame = PilotFrame(5, 4, b"data").encode()
+    writer.record(TimeBounds(1, 1), frame, boundary="one_datagram")
+    with pytest.raises(OSError, match="short write"):
+        writer.record(TimeBounds(2, 2), frame, boundary="one_datagram")
+    report = writer.report()
+    assert (report.state, report.observed, report.written, report.write_failed_records) == (
+        "write_fault",
+        2,
+        1,
+        1,
+    )
+    assert not destination.getvalue().endswith("\n")
+    with pytest.raises(ValueError, match="not open"):
+        writer.flush_and_seal()
+    with pytest.raises(ValueError, match="not open"):
+        writer.record(TimeBounds(3, 3), frame, boundary="one_datagram")
+
+
+def test_flush_failure_invalidates_clean_looking_full_rows() -> None:
+    destination = _CannotFlush()
+    writer = RawReceiptWriter(
+        destination, capture="obs", direction="forward", epoch="local", max_rows=2
+    )
+    writer.record(TimeBounds(1, 1), PilotFrame(5, 4, b"x").encode(), boundary="one_datagram")
+    assert destination.getvalue().endswith("\n")
+    with pytest.raises(OSError, match="synthetic flush failure"):
+        writer.flush_and_seal()
+    assert writer.report().state == "write_fault"
+    assert writer.report().written == 1
+    assert writer.report().write_failed_records == 0
