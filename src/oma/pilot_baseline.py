@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from oma.meter_aperture import Bounds
 from oma.pilot_idle import IdleResult, IdleWindow, LinkRecord, Workload, qualify
 from oma.pilot_path import Design, End, Slot
 
@@ -43,3 +44,25 @@ def examine_idle(
         return "capture_join_mismatch", None
     result = qualify(record.window, record.links, record.workload)
     return result.state, result
+
+
+@dataclass(frozen=True)
+class Meter:
+    """An externally qualified total-input mean power bound."""
+
+    witness: str
+    boundary: str
+    slot: Slot
+    mean_uw: Bounds
+
+    def __post_init__(self) -> None:
+        if not self.witness.strip() or not self.boundary.strip() or self.mean_uw.lower < 0:
+            raise ValueError("meter evidence requires identity, boundary and nonnegative power")
+
+
+def meter_state(design: Design, slot: Slot, meter: Meter | None) -> str:
+    if meter is None:
+        return "missing"
+    if meter.boundary != design.fixed.meter or meter.slot != slot:
+        return "capture_join_mismatch"
+    return "bound"

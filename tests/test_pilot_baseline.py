@@ -1,6 +1,14 @@
 from dataclasses import replace
 
-from oma.pilot_baseline import IdleInput, endpoint_id, examine_idle, expected_window
+from oma.meter_aperture import Bounds
+from oma.pilot_baseline import (
+    IdleInput,
+    Meter,
+    endpoint_id,
+    examine_idle,
+    expected_window,
+    meter_state,
+)
 from oma.pilot_path import Design, End, Fixed, Link, Slot
 
 C = Link("copper", End("A", "u1", "cage", "Cu1"), End("B", "u1", "cage", "Cu2"), "copper-installed")
@@ -36,3 +44,19 @@ def test_equal_durations_and_ids_do_not_license_window_or_port_swaps() -> None:
             "capture_join_mismatch",
             None,
         )
+
+
+MC = Meter("m1", FIXED.meter, SC, Bounds(8000000, 8020000))
+MF = Meter("m2", FIXED.meter, SF, Bounds(7920000, 7950000))
+
+
+def test_meter_boundary_is_not_inferred_from_id_or_nominal_power() -> None:
+    assert meter_state(DESIGN, SC, MC) == "bound"
+    assert meter_state(DESIGN, SC, None) == "missing"
+    assert (
+        meter_state(DESIGN, SC, replace(MC, boundary="one switch only")) == "capture_join_mismatch"
+    )
+    assert (
+        meter_state(DESIGN, SC, replace(MC, slot=replace(SC, start_us=9)))
+        == "capture_join_mismatch"
+    )
