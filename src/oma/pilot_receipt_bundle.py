@@ -82,9 +82,11 @@ def write_bundle(
         "raw_sha256": hashlib.sha256(data).hexdigest(),
         "writer": asdict(report),
     }
-    with (directory / REPORT_NAME).open("x", encoding="utf-8", newline="\n") as destination:
+    staging = directory / (REPORT_NAME + ".pending")
+    with staging.open("x", encoding="utf-8", newline="\n") as destination:
         json.dump(manifest, destination, indent=2, sort_keys=True)
         destination.write("\n")
+    staging.rename(directory / REPORT_NAME)
     return report
 
 

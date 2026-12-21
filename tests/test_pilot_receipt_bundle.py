@@ -106,3 +106,22 @@ def test_cli_rejects_a_swapped_whole_bundle(tmp_path: Path) -> None:
     assert bad.returncode == 2
     assert not bad.stdout
     assert "independent replay plan" in bad.stderr
+
+
+def test_failed_report_publication_does_not_expose_a_complete_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = tmp_path / "no-report"
+
+    def fail_rename(self: Path, target: Path) -> Path:
+        assert self.name == REPORT_NAME + ".pending"
+        assert target.name == REPORT_NAME
+        raise OSError("synthetic report rename failure")
+
+    monkeypatch.setattr(Path, "rename", fail_rename)
+    with pytest.raises(OSError, match="report rename failure"):
+        write_bundle(directory, _SCOPE, _sample())
+    assert (directory / RAW_NAME).is_file()
+    assert (directory / (REPORT_NAME + ".pending")).is_file()
+    with pytest.raises(FileNotFoundError):
+        replay_bundle(directory)
