@@ -11,8 +11,8 @@ from typing import TextIO
 from oma.pilot_deadline import TimeBounds
 from oma.pilot_frame import MAX_DATAGRAM, inspect_frame
 
-_SOURCE = ["capture", "direction", "epoch", "arrival_lo_us", "arrival_hi_us", "datagram_hex"]
-_OUTPUT = [*_SOURCE[:-1], "seq", "useful_octets", "integrity"]
+RAW_COLUMNS = ["capture", "direction", "epoch", "arrival_lo_us", "arrival_hi_us", "datagram_hex"]
+_OUTPUT = [*RAW_COLUMNS[:-1], "seq", "useful_octets", "integrity"]
 _HEX = re.compile(r"[0-9a-fA-F]+")
 
 
@@ -28,7 +28,7 @@ def normalize(
     if type(stream_id) is not int or not 0 <= stream_id < 2**64:
         raise ValueError("stream ID must be an unsigned 64-bit integer")
     reader = csv.reader(source, strict=True)
-    if next(reader, None) != _SOURCE:
+    if next(reader, None) != RAW_COLUMNS:
         raise ValueError("expected raw datagram export header")
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
@@ -36,7 +36,7 @@ def normalize(
     for index, row in enumerate(reader, start=1):
         if index > max_rows:
             raise ValueError("raw export exceeds the declared row limit")
-        if len(row) != len(_SOURCE) or row[:3] != scope:
+        if len(row) != len(RAW_COLUMNS) or row[:3] != scope:
             raise ValueError(f"raw record {index} does not match the declared capture scope")
         low, high, wire = row[3:]
         try:
