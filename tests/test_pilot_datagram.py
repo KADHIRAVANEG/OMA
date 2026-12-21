@@ -90,3 +90,20 @@ def test_duplicates_and_unqualified_records_are_accounted_differently() -> None:
     assert receipt(PLAN, (), collection_complete=False).coverage == "unresolved"
     with pytest.raises(ValueError, match="identity"):
         receipt(PLAN, (Message(ROW, None), Message(ROW, None)), collection_complete=True)
+
+
+def test_grouping_changes_observation_counts_not_datagram_receipt() -> None:
+    aggregated = receipt(PLAN, (Message(ROW, (1, 2, 3)),), collection_complete=True)
+    singles = tuple(
+        Message(
+            replace(ROW, witness=str(seq), copied_bytes=n, reported_bytes=n, stride_bytes=None),
+            (seq,),
+        )
+        for seq, n in PLAN.sent
+    )
+    separately = receipt(PLAN, singles, collection_complete=True)
+    assert separately.accepted_observations == 3
+    assert aggregated.accepted_observations == 1
+    assert aggregated.verified_datagrams == separately.verified_datagrams == 3
+    assert aggregated.verified_useful_bytes == separately.verified_useful_bytes == 136
+    assert not hasattr(aggregated, "timestamps")
