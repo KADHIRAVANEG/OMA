@@ -1,0 +1,78 @@
+import json
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from oma.pilot_deadline import TimeBounds
+from oma.pilot_frame import PilotFrame
+from oma.pilot_receipt_bundle import (
+    RAW_NAME,
+    REPORT_NAME,
+    RawObservation,
+    ReceiptScope,
+    replay_bundle,
+    write_bundle,
+)
+
+_SCOPE = ReceiptScope("synthetic-01", "forward", "synthetic-clock", 7, 2)
+
+
+def _sample() -> tuple[RawObservation, ...]:
+    frame = PilotFrame(7, 100, b"test").encode()
+    return (
+        RawObservation(TimeBounds(7, 8), frame, "one_datagram"),
+        RawObservation(TimeBounds(8, 9), frame, "truncated"),
+    )
+
+
+def test_roundtrip_retains_exclusions_and_declared_identity(tmp_path: Path) -> None:
+    directory = tmp_path / "one"
+    report = write_bundle(directory, _SCOPE, _sample())
+    replay = replay_bundle(directory)
+    assert replay.scope == _SCOPE
+    assert replay.writer == report
+    assert (report.observed, report.written, report.truncated) == (2, 1, 1)
+    assert replay.csv.splitlines()[1] == "synthetic-01,forward,synthetic-clock,7,8,100,4,pass"
+    with pytest.raises(FileExistsError):
+        write_bundle(directory, _SCOPE, _sample())
+    assert replay_bundle(directory) == replay
+
+
+def test_interrupted_observations_are_not_replayable_as_a_bundle(tmp_path: Path) -> None:
+    directory = tmp_path / "failed"
+
+    def bad() -> Iterator[RawObservation]:
+        yield _sample()[0]
+        raise OSError("synthetic input adapter failure")
+
+    with pytest.raises(OSError, match="input adapter"):
+        write_bundle(directory, _SCOPE, bad())
+    assert (directory / RAW_NAME).is_file()
+    assert not (directory / REPORT_NAME).exists()
+    with pytest.raises(FileNotFoundError):
+        replay_bundle(directory)
+
+
+def test_same_size_replacement_of_raw_file_is_refused(tmp_path: Path) -> None:
+    directory = tmp_path / "test"
+    write_bundle(directory, _SCOPE, _sample())
+    raw = directory / RAW_NAME
+    data = raw.read_bytes()
+    modified = data.replace(b",7,8,", b",7,9,")
+    assert modified != data and len(modified) == len(data)
+    raw.write_bytes(modified)
+    with pytest.raises(ValueError, match="do not match writer report"):
+        replay_bundle(directory)
+
+
+def test_syntactically_coherent_report_must_match_file_rows(tmp_path: Path) -> None:
+    directory = tmp_path / "test"
+    write_bundle(directory, _SCOPE, _sample())
+    path = directory / REPORT_NAME
+    report = json.loads(path.read_text())
+    report["writer"]["written"] = 2
+    report["writer"]["truncated"] = 0
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="row count"):
+        replay_bundle(directory)
