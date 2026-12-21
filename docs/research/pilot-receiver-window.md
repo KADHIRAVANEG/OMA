@@ -49,3 +49,7 @@ window appears to meet an invented 800 kb/s directional floor. The full
 timestamp interval allows only 640 confirmed bits, or 640 kb/s, so a
 matched-service comparison is withheld. No nominal timestamp at the edge
 can decide the result by itself.
+
+For the optional OMA1 workload, the [raw receipt normalizer](pilot-raw-receipts.md)
+can create this schema from complete application datagram bytes and independently
+bounded timestamps. It does not provide a capture or prove completeness.
