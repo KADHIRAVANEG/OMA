@@ -1,6 +1,6 @@
 """Deterministic sliding-window offered payload at a declared sender boundary."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -158,8 +158,7 @@ def assess(capture: Capture, cap: Cap) -> Result:
     return Result("inconclusive", peak)
 
 
-def assess_pair(left: Capture, right: Capture, cap: Cap) -> Result:
-    """Screen a common offered-load cap, not equality of delivered traffic shapes."""
+def _pair_scope_reasons(left: Capture, right: Capture) -> list[str]:
     reasons = []
     if left.capture_id == right.capture_id:
         reasons.append("capture_reused")
@@ -169,6 +168,12 @@ def assess_pair(left: Capture, right: Capture, cap: Cap) -> Result:
         right.profile,
     ):
         reasons.append("direction_boundary_or_profile_mismatch")
+    return reasons
+
+
+def assess_pair(left: Capture, right: Capture, cap: Cap) -> Result:
+    """Screen a common offered-load cap, not equality of delivered traffic shapes."""
+    reasons = _pair_scope_reasons(left, right)
     if left.duration_us != right.duration_us or left.total_bytes != right.total_bytes:
         reasons.append("duration_or_offered_bytes_mismatch")
     results = assess(left, cap), assess(right, cap)
@@ -181,3 +186,35 @@ def assess_pair(left: Capture, right: Capture, cap: Cap) -> Result:
     if all(r.status == "within_cap" for r in results):
         return Result("both_within_cap")
     return Result("inconclusive")
+
+
+PacketSizes = tuple[tuple[int, int], ...]
+
+
+@dataclass(frozen=True)
+class PacketShape:
+    """Observed offered counts keyed by useful bytes per datagram."""
+
+    status: str
+    left: PacketSizes | None = None
+    right: PacketSizes | None = None
+    reasons: tuple[str, ...] = ()
+
+
+def compare_packet_shape(left: Capture, right: Capture) -> PacketShape:
+    """Require equal observation duration and compare exact size counts, not pacing."""
+    reasons = _pair_scope_reasons(left, right)
+    if left.duration_us != right.duration_us:
+        reasons.append("unequal_capture_duration")
+    for label, capture in (("left", left), ("right", right)):
+        reasons.extend(f"{label}:{reason}" for reason in capture.exclusions())
+        if not capture.events:
+            reasons.append(f"{label}:no_offered_datagrams")
+    if reasons:
+        return PacketShape("unqualified", reasons=tuple(reasons))
+
+    def histogram(capture: Capture) -> PacketSizes:
+        return tuple(sorted(Counter(event.useful_bytes for event in capture.events).items()))
+
+    a, b = histogram(left), histogram(right)
+    return PacketShape("same_size_counts" if a == b else "different_size_counts", a, b)
