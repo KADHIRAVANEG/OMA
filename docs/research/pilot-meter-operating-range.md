@@ -48,3 +48,30 @@ intended operating point before using the data to rank media. Check the
 difference separately: repeatability alone cannot establish measurement
 accuracy. If the meter cannot be qualified, keep the run as a rehearsal.
 No meter or switch was tested for this note.
+
+## When a range changes during the accepted window
+
+Prefer a suitable fixed range during the first rehearsal. If a record changes
+range, retain the interval during which each range was in effect, together
+with the load bounds and the meter/channel/session identity. A status
+snapshot at a polling timestamp is not evidence of the range throughout the
+surrounding interval. If a transition has unknown timing or measurement
+support, leave that part of the window unresolved.
+
+In an invented example, a 300 mA interval followed by an equally long 600 mA
+interval averages 450 mA as a simple time average of the two current
+values. That average clears a 400 mA floor, but applying the same accuracy
+row to the first interval would be wrong. A separately documented lower
+range for the first interval could change the result; it must be witnessed,
+not inferred from the load. This example is not an aggregate RMS calculation
+or a specification for a particular meter.
+
+`oma.meter_range_history.screen_range_history` uses half-open intervals on
+one common clock and reports gaps, unidentified rows, ranges that cannot
+cover the load, and ambiguous bounds separately. Its supports must already
+be aligned to the accepted window; the code does not expand instantaneous
+samples, assume transition duration, or resize an energy aperture.
+A complete current/PF screen still says nothing about transition
+substitution, missing energy, or agreement between the two media. Follow the
+[separate integration provenance check](pilot-meter-integration-provenance.md)
+before using such a run for an energy comparison.
