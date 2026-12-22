@@ -33,3 +33,39 @@ Keep the scope and original ledger beside the CSV, which encodes ranges only.
 This small replay has a 100,000-row limit and starts neither a sender nor
 a receiver. The result does not authenticate the ledger or align its rows
 to a meter window.
+
+## Replay both sides locally before the bench
+
+On Linux, run the two-message control on an anonymous Unix-domain pair.
+It has no network address, physical device, or meter input. Each case
+retains the actual application send counts in `sender-attempts.csv` and the
+received bytes in a [receipt bundle](pilot-raw-receipts.md#keep-report-and-raw-file-together).
+
+```sh
+export PYTHONPATH=src
+scratch=$(mktemp -d)
+python -m oma.pilot_local_offer "$scratch/exact" --case exact
+python -m oma.pilot_local_offer "$scratch/wrong" --case wrong-size
+```
+
+The exact case records two 28-octet returns and exposes the original span
+[100, 102). The wrong-size case changes only the second useful payload from
+four to five octets. Linux accepts all 29 submitted bytes, and the receiver
+gets a CRC-valid frame, but the sender audit withholds the planned span.
+Both cases retain two received rows; neither establishes network service.
+This differs from the local truncation control, which deliberately clips
+one frame during receive. If the local command fails, preserve the small
+directory for diagnosis; do not infer a paired result from a partial artifact.
+
+To inspect the two raw sides, replay the exact sender CSV and receipt bundle:
+
+```sh
+python -m oma.sender_offer_io "$scratch/exact/sender-attempts.csv" \
+  --capture local-offer-exact --direction forward --stream-id 17 \
+  --first-seq 100 --end-seq 102 --useful-octets 4 --sender-csv
+python -m oma.pilot_receipt_bundle_io "$scratch/exact" \
+  --capture local-offer-exact --direction forward --epoch local-monotonic --stream-id 17
+```
+
+Keep local timestamps out of a meter comparison. This checks software handoff
+only; application counts are not line rate or measurements of energy or loss.
