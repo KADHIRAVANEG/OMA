@@ -22,6 +22,8 @@ See the [iperf3 UDP evidence boundary](pilot-iperf-udp-evidence.md) before
 using traffic-tool summaries to qualify a metered window.
 If using packet capture for diagnostics, check the
 [packet-capture evidence boundary](pilot-packet-capture.md) separately.
+Also screen [the analyzer egress budget](pilot-span-budget.md) before relying on
+a bidirectional trace for diagnostics.
 
 ## Optional: exercise the file path before connecting hardware
 
