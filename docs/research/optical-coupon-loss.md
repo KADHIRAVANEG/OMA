@@ -51,3 +51,36 @@ and [Pitwon et al., sections 3–4](https://www.mdpi.com/2076-3417/7/9/940)
 for optical-board measurement and fixture examples. Loss, receiver acceptance,
 and error-qualified delivered service are separate checks. No hardware,
 calibration coefficient, or procurement is represented here.
+
+## Later durability control: measure handling as well as stress
+
+[Xu et al.](https://doi.org/10.1109/JLT.2018.2847461) report optical-loss
+checks under separate aging and reflow conditions for their polymer
+waveguides. That motivates separate controls; their results do not
+transfer to an OMA coupon or establish that an OMA link still works.
+
+For a later experiment, preassign comparable coupons from the same lot
+to treatment and handling control. Measure both before and after at the
+same reference planes, wavelength, launch and collection settings.
+Use the same handling, measurement schedule and remate procedure, but
+do not expose the control to the treatment. Record geometry, trace IDs,
+stress and handling history, and the actual order and timestamps.
+Preserve the individual changes; the control is not assumed stable.
+
+Compute the treated after-minus-before loss change **minus** the control's
+after-minus-before change. For bounded readings, subtract the largest
+control change from the smallest treated change for the lower end,
+and the smallest from the largest for the upper end. With invented
+changes of 0.30 ±0.04 dB and 0.25 ±0.04 dB, the contrast is
+[−0.03, +0.13] dB. The apparent 0.05 dB excess is unresolved against
+zero. State a practical excess-loss allowance before collecting data;
+only an interval entirely above it establishes exceedance on this
+comparison. If comparable handling cannot be established, report the
+individual changes without the adjusted judgment.
+
+Run the synthetic checks with
+`python -m pytest -q tests/test_coupon_handling_control.py`.
+A single pair is a fixture-level comparison, not a reliability
+estimate, a way to separate propagation from coupler drift, or proof
+of high-speed error performance. Nor is this a prerequisite for the
+Gigabit switch pilot. No coupon, stress exposure, or switch was tested.
