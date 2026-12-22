@@ -12,6 +12,9 @@ validate the modeled 32 Gb/s motherboard link.
 | Before accepting a copper/fiber leg | Verify the independent acquisition can retain the **entire accepted meter window** in **both traffic directions**: delivered useful counts, scope, clocks, exclusions and positive coverage evidence. Budget the retained files and meter exports. | A capture slice, file-cap hit, unbound export or unknown receiver cuts coverage. Keep the rejected leg; do not shorten only that leg, change its workload, or rank media. |
 | After controls pass | Use the [run sheet](pilot-run-sheet.md) for the predeclared mirrored block. Record actual accepted windows and capture IDs. Evaluate [matched service and paired energy](paired-link-measurements.md). | If service is unmatched, the comparison is unqualified. If matched but the bounded energy difference overlaps the decision threshold, report it unresolved. |
 
+Before accepting a lab meter, check [where its W and Wh specifications
+apply](pilot-meter-operating-range.md).
+
 Keep the actual equipment list, frozen plan, untouched raw exports, scoped
 meter and receiver reports, excluded windows with reasons, and the analysis
 revision together. [The first bench protocol](pilot-bench-readiness.md)
