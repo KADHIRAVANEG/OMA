@@ -53,3 +53,27 @@ can decide the result by itself.
 For the optional OMA1 workload, the [raw receipt normalizer](pilot-raw-receipts.md)
 can create this schema from complete application datagram bytes and independently
 bounded timestamps. It does not provide a capture or prove completeness.
+
+## Read a larger normalized export without retaining all its rows
+
+For one independently scoped, normalized CSV, supply `--bitmap-budget-bytes`
+to stream it through two sequence-indexed bitmaps. Repeated records do not
+grow the bitmaps, and a sequence first seen at an uncertain edge may later
+count as definite exactly once. The command still rejects a malformed or
+wrong-scope row anywhere in the input rather than outputting a partial
+result. With the example command above, adding
+`--bitmap-budget-bytes 2` yields the same JSON.
+
+The allocated byte arrays total `2 × ceil(frozen sequence count / 8)`.
+For an illustrative roster of 2,071,824 sequences, that is 517,956 bytes
+per direction, not total program memory and not a raw file-size estimate.
+The bound is set by the frozen roster, not by the number of received
+rows or duplicates. A smaller supplied budget is refused before records
+are read. An incomplete capture still uses the full frozen roster for
+the upper delivery bound.
+
+This streams only already normalized bytes from disk. It does not remove the
+[small raw bundle limit](pilot-operator-run-card.md#optional-exercise-the-file-path-before-connecting-hardware),
+implement a live recorder, establish audit throughput, prove time alignment,
+or make any coverage assertion. Use an independently verified acquisition and
+normalization path for the full meter window, or withhold the comparison.
