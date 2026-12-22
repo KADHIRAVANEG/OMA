@@ -10,7 +10,7 @@ from typing import Literal, TextIO, cast
 from oma.receiver_evidence import SequenceSpan
 from oma.sender_offer import SendAttempt, audit_sender_offer
 
-_COLUMNS = [
+SENDER_LEDGER_COLUMNS = [
     "capture",
     "direction",
     "stream_id",
@@ -35,13 +35,13 @@ def read_attempts(
         raise ValueError("explicit capture, direction and stream ID required")
     scope = [capture, direction, str(stream_id)]
     reader = csv.reader(source, strict=True)
-    if next(reader, None) != _COLUMNS:
+    if next(reader, None) != SENDER_LEDGER_COLUMNS:
         raise ValueError("expected sender offer ledger header")
     attempts: list[SendAttempt] = []
     for index, row in enumerate(reader, start=1):
         if index > 100_000:
             raise ValueError("sender ledger exceeds the shakedown row limit")
-        if len(row) != len(_COLUMNS) or row[:3] != scope:
+        if len(row) != len(SENDER_LEDGER_COLUMNS) or row[:3] != scope:
             raise ValueError(f"attempt row {index} does not match the independent sender scope")
         sequence, submitted, outcome, returned = row[3:]
         if outcome not in ("returned", "error", "unknown"):
