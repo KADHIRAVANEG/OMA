@@ -1,0 +1,47 @@
+# First Gigabit session: operator run card
+
+**Current state: no bench measurements.** Use this card to decide whether
+the equipment and evidence path are ready for an actual comparison. The
+first physical session checks the method at Gigabit Ethernet; it cannot
+validate the modeled 32 Gb/s motherboard link.
+
+| When | Record or check | Stop condition |
+| --- | --- | --- |
+| Before connecting | Freeze both switch/firmware/port/module paths, traffic directions and useful payload, the meter boundary for both switches, accepted rate mismatch and the smallest worthwhile energy difference. | Missing equipment, capacity, instrument or path details: leave the comparison unstarted. |
+| Before changing media | Run the same-medium linked-idle and loaded reconnect control. Save the actual switch states, meter interval and receiver records. Check [reconnect repeatability](pilot-reconnect-readiness.md). | If timing, instrument resolution or drift can swamp the planned difference, stop after the rehearsal. |
+| Before accepting a copper/fiber leg | Verify the independent acquisition can retain the **entire accepted meter window** in **both traffic directions**: delivered useful counts, scope, clocks, exclusions and positive coverage evidence. Budget the retained files and meter exports. | A capture slice, file-cap hit, unbound export or unknown receiver cuts coverage. Keep the rejected leg; do not shorten only that leg, change its workload, or rank media. |
+| After controls pass | Use the [run sheet](pilot-run-sheet.md) for the predeclared mirrored block. Record actual accepted windows and capture IDs. Evaluate [matched service and paired energy](paired-link-measurements.md). | If service is unmatched, the comparison is unqualified. If matched but the bounded energy difference overlaps the decision threshold, report it unresolved. |
+
+Keep the actual equipment list, frozen plan, untouched raw exports, scoped
+meter and receiver reports, excluded windows with reasons, and the analysis
+revision together. [The first bench protocol](pilot-bench-readiness.md)
+describes the evidence and exit note; reports from the bench supersede this
+planning card, not the other way round.
+
+## Optional: exercise the file path before connecting hardware
+
+The [Linux-local control](pilot-sender-offer.md#replay-both-sides-locally-before-the-bench)
+is two anonymous Unix-domain messages. It verifies that a CRC-valid wrong-size
+receipt is insufficient against the planned offer. It uses no IP, instrument,
+Ethernet port or real workload and is not a prerequisite for the physical run.
+
+Do not use the small raw-bundle replay as the collector for a loaded leg. At
+an illustrative 800 Mb/s of useful data per direction with 1448 useful octets
+per packet, the 100,000-attempt reader covers at most 1.448 s, and the 16 MiB
+raw bundle covers at most 5698 full-frame rows, or 82.51 ms, even before CSV
+metadata. These ceilings are software limits, not available storage or measured
+throughput. Apply the [storage inventory](pilot-capture-storage.md) to the
+actual acquisition method, which must meet the independent full-window check.
+If it cannot, record a rehearsal and withhold the ranking.
+
+Check an intended profile against the optional replay limits:
+
+```sh
+PYTHONPATH=src python -m oma.pilot_replay_caps \
+  --useful-bps 800000000 --duration-us 30000000 --useful-octets 1448
+```
+
+The screen uses a lower bound: one unique receipt per required packet, no
+duplicate rows and no metadata in the hex byte total. A reported exceedance
+rules out the small replay for that profile; no exceedance does not prove
+the recorder, output format or complete capture is feasible.

@@ -4,6 +4,9 @@
 bench can resolve a useful difference. It does not attempt to validate the
 32 Gb/s model, claim a motherboard energy saving, or characterize PHY BER.
 
+Start with the [operator run card](pilot-operator-run-card.md) for the
+first-session stop conditions and the boundary of the optional local replay.
+
 ## Freeze the scope before comparing media
 
 | Record | Decision to write down before a comparison |
