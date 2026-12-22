@@ -10,6 +10,8 @@ from typing import Literal, TextIO, cast
 from oma.receiver_evidence import SequenceSpan
 from oma.sender_offer import SendAttempt, audit_sender_offer
 
+SENDER_ATTEMPT_LIMIT = 100_000
+
 SENDER_LEDGER_COLUMNS = [
     "capture",
     "direction",
@@ -39,7 +41,7 @@ def read_attempts(
         raise ValueError("expected sender offer ledger header")
     attempts: list[SendAttempt] = []
     for index, row in enumerate(reader, start=1):
-        if index > 100_000:
+        if index > SENDER_ATTEMPT_LIMIT:
             raise ValueError("sender ledger exceeds the shakedown row limit")
         if len(row) != len(SENDER_LEDGER_COLUMNS) or row[:3] != scope:
             raise ValueError(f"attempt row {index} does not match the independent sender scope")

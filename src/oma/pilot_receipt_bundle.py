@@ -14,7 +14,7 @@ from oma.pilot_receipt_writer import Boundary, RawReceiptWriter, RecorderReport
 
 RAW_NAME = "raw-receipts.csv"
 REPORT_NAME = "writer-report.json"
-_MAX_RAW_BYTES = 16 * 1024 * 1024
+RAW_BUNDLE_MAX_BYTES = 16 * 1024 * 1024
 _MAX_REPORT_BYTES = 16 * 1024
 
 
@@ -74,7 +74,7 @@ def write_bundle(
             writer.record(obs.time, obs.data, boundary=obs.boundary)
         report = writer.flush_and_seal()
     # Only after the file closes. This does not sync storage or attest provenance.
-    data = _read_bounded(directory / RAW_NAME, _MAX_RAW_BYTES)
+    data = _read_bounded(directory / RAW_NAME, RAW_BUNDLE_MAX_BYTES)
     manifest = {
         "schema": "oma-raw-receipt-bundle-v1",
         "scope": asdict(scope),
@@ -140,7 +140,7 @@ def replay_bundle(directory: Path) -> ReceiptReplay:
         or (report.over_row_limit > 0 and report.written != scope.max_rows)
     ):
         raise ValueError("writer report is faulted or does not reconcile")
-    raw = _read_bounded(directory / RAW_NAME, _MAX_RAW_BYTES)
+    raw = _read_bounded(directory / RAW_NAME, RAW_BUNDLE_MAX_BYTES)
     if (
         type(manifest["raw_size"]) is not int
         or len(raw) != manifest["raw_size"]
