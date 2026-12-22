@@ -18,6 +18,9 @@ revision together. [The first bench protocol](pilot-bench-readiness.md)
 describes the evidence and exit note; reports from the bench supersede this
 planning card, not the other way round.
 
+See the [iperf3 UDP evidence boundary](pilot-iperf-udp-evidence.md) before
+using traffic-tool summaries to qualify a metered window.
+
 ## Optional: exercise the file path before connecting hardware
 
 The [Linux-local control](pilot-sender-offer.md#replay-both-sides-locally-before-the-bench)
