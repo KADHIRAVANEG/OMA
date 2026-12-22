@@ -1,4 +1,7 @@
+import subprocess
+import sys
 from itertools import permutations
+from pathlib import Path
 
 import pytest
 
@@ -50,3 +53,44 @@ def test_budget_depends_on_roster_not_rows_and_checks_before_reading() -> None:
     )
     assert (report.useful_bits.lo, report.useful_bits.hi) == (32, 2_071_824 * 32)
     assert report.inside_records == 100
+
+
+def test_existing_cli_agrees_and_does_not_emit_a_partial_result(tmp_path: Path) -> None:
+    fixture = (
+        Path(__file__).parents[1] / "docs/research/fixtures/pilot-receiver-window-synthetic.csv"
+    )
+    capture = [
+        "--capture",
+        "synthetic-a",
+        "--direction",
+        "forward",
+        "--epoch",
+        "synthetic-common",
+        "--start-us",
+        "1000",
+        "--end-us",
+        "2000",
+        "--first-seq",
+        "100",
+        "--end-seq",
+        "106",
+        "--useful-octets",
+        "40",
+        "--complete-capture",
+    ]
+    base = [sys.executable, "-m", "oma.receiver_window_io"]
+    stream = ["--bitmap-budget-bytes", "2"]
+    exact = subprocess.run(
+        [*base, str(fixture), *capture], text=True, capture_output=True, check=True
+    )
+    bounded = subprocess.run(
+        [*base, str(fixture), *capture, *stream], text=True, capture_output=True, check=True
+    )
+    assert bounded.stdout == exact.stdout
+    broken = tmp_path / "broken.csv"
+    broken.write_text(fixture.read_text() + "bad,late,row\n")
+    rejected = subprocess.run(
+        [*base, str(broken), *capture, *stream], text=True, capture_output=True
+    )
+    assert rejected.returncode == 2 and not rejected.stdout
+    assert "capture scope" in rejected.stderr
