@@ -58,3 +58,37 @@ passes. Neither trace came from hardware.
 
 A separate [joint-direction check](pilot-duplex-phase.md) can detect phase
 differences even when both marginal screens agree.
+
+## A matched peak can still hide different spacing
+
+[An Ethernet switch power study by Sivaraman et al.](https://doi.org/10.1016/j.comcom.2014.02.019)
+measured sensitivity to traffic burstiness on the tested devices. It motivates
+checking pacing, not borrowing a watt correction or assuming the pilot
+switches behave identically.
+
+For a narrow diagnostic, choose a width and count how many integer-grid
+starts of entirely observed windows contain no offered packet at the
+named sender boundary. A start covered by any possible event is not
+guaranteed empty; a start covered by a certain event cannot be empty.
+Count each start at most once, including when several events share a
+timestamp. These two unions bound the empty count without treating
+uncertain timestamps as exact. Overlapping empty windows are not
+additive idle time; this is a count of starts at a chosen grid and width.
+
+Here both invented captures cover [0, 13) µs and contain five 256-byte
+events. They share their first and last timestamps and three peak
+values, yet differ in three-tick empty starts:
+
+| Capture | Event times (µs) | Peak bytes at 2 / 3 / 4 µs | Empty starts at 3 µs (of 11) |
+| --- | --- | ---: | ---: |
+| A | 0, 2, 3, 4, 12 | 512 / 768 / 768 | 5 |
+| B | 0, 1, 2, 5, 12 | 512 / 768 / 768 | 4 |
+
+Reproduce with `python -m pytest -q tests/test_sender_empty_windows.py`
+or call `oma.sender_empty_windows.empty_starts` on normalized sender
+evidence. For a matched trial use the same directional profile,
+observation boundary, trace length, grid, and predeclared width in
+both legs. Disjoint bounds distinguish the observed pacing on this
+diagnostic; overlap does not establish a match. A missing capture
+is not a string of empty windows, and empty offered windows are not
+Ethernet wire silence, PHY low-power idle, or energy measurements.
