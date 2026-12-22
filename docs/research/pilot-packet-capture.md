@@ -40,5 +40,46 @@ check segment retention, clock scope and sender/receiver reconciliation
 separately. Do not infer one-to-one capture or app coverage from snapshot
 size, elapsed file timestamps, or counters alone.
 
+## Recorder shutdown: input drain and output flush are separate
+
+The [libpcap 1.10.5 break-loop manual](https://github.com/the-tcpdump-group/libpcap/blob/libpcap-1.10.5/pcap_breakloop.3pcap)
+explains that capture interruption can leave an already-arrived batch
+undelivered to the capture callbacks. An output
+[flush](https://www.man7.org/linux/man-pages/man3/pcap_dump_flush.3pcap.html)
+only writes data already passed to the dumper; it does not finish the
+input drain or demonstrate durable storage.
+
+For an optional recorder, verify its version and actual stop/drain path
+in the rehearsal; keep the accepted cutoff independent of when buffered
+records are written. In a synthetic control, IDs 100–103 entered before
+the cut, but 103 did not reach the writer before a successful flush.
+The retained file can be clean with zero reported drops and still miss
+103. A drained control retains all four plus ID 104 exactly at the
+exclusive cutoff; retain 104 in the raw trace but do not count it inside.
+The fixture knows what reached the buffer; an offered sender ID alone
+does not prove that fact in a real run. Unknown input drain or failed
+final output means the trace cannot establish complete coverage, not
+that the network lost those packets.
+
+### Retain the type of statistics read
+
+Direct Linux [PACKET_STATISTICS](https://man7.org/linux/man-pages/man7/packet.7.html)
+reads reset that socket's counters. The
+[pinned Linux libpcap backend](https://github.com/the-tcpdump-group/libpcap/blob/libpcap-1.10.5/pcap-linux.c#L1370-L1482)
+accumulates those reads into per-handle results and can count packets
+not yet delivered to the callback. In the same invented history, records
+[9, 7, 0] from a reset-on-read source and [9, 16, 16] from a cumulative
+source both mean seven drops after the first read. Do not use the last
+zero or sum cumulative snapshots. Do not mix both readers on one socket.
+This version updates the Linux interface-drop field from sysfs in the
+promiscuous branch; a non-promiscuous zero is not independent evidence
+that the interface saw no drops.
+
+The offline helper in `oma.pcap_counter_history` requires the same
+declared handle/epoch, statistic and exact time boundaries, plus
+independent evidence excluding wraps, extra resets and unrecorded
+consuming reads. It cannot derive those premises from the sample list
+or certify the trace. See `tests/test_pcap_counter_history.py`.
+
 No traffic was sent. The offline byte boundary tests are in
 `tests/test_pilot_pcap_observation.py`.
