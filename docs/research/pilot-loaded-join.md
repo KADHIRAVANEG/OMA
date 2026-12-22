@@ -48,3 +48,32 @@ independently in the [fixed roster](pilot-block-roster.md) before making
 a comparative claim. Retain raw sources, exact commands, analysis version,
 and every rejection. No instrument resolution, Gigabit hardware result,
 bit-error rate or high-rate motherboard claim follows from the fixture.
+
+## Check what a matching profile label stands for
+
+A label can be accidentally reused after a packet size changes. For
+equal-duration, positively complete sender captures, compare datagram
+counts by useful payload size separately for A→B and B→A. Use the same
+sender observation boundary and verify that each record represents one
+datagram. Keep this evidence alongside the exact accepted-window join;
+it does not replace sender roster verification or independent receiver
+goodput.
+
+In an invented 2 ms window, 100 × 1,000 useful bytes and 200 × 500
+useful bytes both offer 400 Mb/s. With one OMA1 datagram per untagged IPv4
+Ethernet frame and no other traffic, their steady-stream MAC demands
+are 436 and 472 Mb/s respectively: the latter pays framing overhead
+twice as often. These rates use the
+[existing serialization model](pilot-ethernet-ceiling.md), not a line
+measurement. A different mix can matter even with the exact same
+packet count and useful bytes: 500 + 1,000 and 750 + 750 differ in size
+counts.
+
+The offline `oma.sender_burst.compare_packet_shape` check reports the
+observed counts or withholds them for a mixed scope, reused capture,
+unequal duration, or incomplete evidence. Matching size counts
+don't prove equal ordering, pacing, actual wire occupancy, or
+successful delivery. Screen [pacing](pilot-sender-burst.md) and
+[receiver delivery](pilot-receiver-evidence.md) independently. A
+detected size mismatch is a reason to inspect or repeat the workload,
+not to correct measured watts with a computed overhead.
