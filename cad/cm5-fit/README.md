@@ -51,3 +51,6 @@ Sources: [CM5 design and electrical requirements](https://www.raspberrypi.com/do
 The reference archive SHA-256 is
 `48b14a6757b0edc0ac110331445f35a4212b5ce432bdcec6605c99431b59496b`.
 This repository contains no copied vendor schematic, layout, or STEP model.
+
+For a candidate chassis, use the [mounting-pitch rejection screen](../../docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md)
+to identify spacing conflicts before printing the full gauge.
