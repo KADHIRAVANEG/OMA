@@ -103,5 +103,48 @@ def test_published_suite_passes_and_is_byte_stable():
     assert first.stdout == second.stdout
     report = json.loads(first.stdout)
     assert report["kind"] == "synthetic"
-    assert report["passed"] == report["total"] == 4
+    assert report["passed"] == report["total"] == 6
     assert all(not row["mismatched"] for row in report["reports"])
+
+
+def test_reconnect_requires_two_separately_confined_inputs(tmp_path):
+    root = tmp_path / "fixtures"
+    root.mkdir()
+    plan = {
+        "name": "reconnect",
+        "replay": "reconnect",
+        "fixture": "plan.json",
+        "claims": {"screen_status": "insufficient_evidence"},
+    }
+    manifest = {"schema": 1, "kind": "synthetic", "cases": [plan]}
+    with pytest.raises(ValueError, match="expected fields"):
+        suite.parse_manifest(manifest)
+    with pytest.raises(ValueError, match="separate observations"):
+        suite.parse_manifest({**manifest, "cases": [{**plan, "observations": "plan.json"}]})
+    case = suite.parse_manifest({**manifest, "cases": [{**plan, "observations": "../a.json"}]})[0]
+    result = suite.run((case,), root)
+    assert result["passed"] == 0
+    assert result["reports"][0]["observations"] == "../a.json"
+    assert result["reports"][0]["error"] == "ValueError"
+
+
+def test_reconnect_replay_preserves_raw_plan_hash():
+    import hashlib
+    from pathlib import Path
+
+    root = Path("docs/research/fixtures")
+    case = suite.Case(
+        "reconnect",
+        "reconnect",
+        "pilot-reconnect-plan-synthetic.json",
+        {"screen_status": "insufficient_evidence"},
+        "pilot-reconnect-observations-synthetic.json",
+    )
+    report = suite.dispatch_case(case, root)
+    assert report["plan_sha256"] == hashlib.sha256((root / case.fixture).read_bytes()).hexdigest()
+    assert case.observations is not None
+    assert (
+        report["observations_sha256"]
+        == hashlib.sha256((root / case.observations).read_bytes()).hexdigest()
+    )
+    assert report["screen_status"] == "insufficient_evidence"

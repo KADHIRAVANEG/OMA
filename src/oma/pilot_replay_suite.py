@@ -2,43 +2,14 @@
 
 import argparse
 import json
-import math
 import re
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from oma import meter_aperture_io, pilot_block_roster_io
-
-
-def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    result: dict[str, object] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"duplicate field: {key}")
-        result[key] = value
-    return result
-
-
-def _reject_constant(token: str) -> object:
-    raise ValueError(f"not a finite JSON number: {token}")
-
-
-def _float(token: str) -> float:
-    value = float(token)
-    if not math.isfinite(value):
-        raise ValueError(f"nonfinite JSON number: {token}")
-    return value
-
-
-def load_json(path: Path) -> object:
-    """Use the same strict JSON decoding for both manifests and fixtures."""
-    return json.loads(
-        path.read_text(encoding="utf-8"),
-        object_pairs_hook=_unique,
-        parse_constant=_reject_constant,
-        parse_float=_float,
-    )
+from oma import meter_aperture_io, pilot_block_roster_io, pilot_leg_window_io, pilot_reconnect_io
+from oma.strict_json import decode_json as decode_json
+from oma.strict_json import load_json as load_json
 
 
 @dataclass(frozen=True)
@@ -47,6 +18,7 @@ class Case:
     replay: str
     fixture: str
     claims: dict[str, object]
+    observations: str | None = None
 
 
 def _fields(value: object, required: set[str]) -> dict[str, object]:
@@ -71,7 +43,10 @@ def parse_manifest(value: object) -> tuple[Case, ...]:
     cases = []
     names: set[str] = set()
     for record in records:
-        row = _fields(record, {"name", "replay", "fixture", "claims"})
+        required = {"name", "replay", "fixture", "claims"}
+        if isinstance(record, dict) and record.get("replay") == "reconnect":
+            required.add("observations")
+        row = _fields(record, required)
         name, method = _label(row["name"]), _label(row["replay"])
         if name in names:
             raise ValueError("duplicate case: " + name)
@@ -86,7 +61,18 @@ def parse_manifest(value: object) -> tuple[Case, ...]:
             or not all(isinstance(key, str) and key for key in claims)
         ):
             raise ValueError("each case needs explicit output claims")
-        cases.append(Case(name, method, fixture, claims))
+        observations = row.get("observations")
+        if method == "reconnect" and (not isinstance(observations, str) or observations == fixture):
+            raise ValueError("reconnect requires a separate observations fixture")
+        cases.append(
+            Case(
+                name,
+                method,
+                fixture,
+                claims,
+                observations if isinstance(observations, str) else None,
+            )
+        )
     return tuple(cases)
 
 
@@ -107,7 +93,36 @@ def dispatch(replay: str, value: object) -> dict[str, object]:
         return meter_aperture_io.replay(value)
     if replay == "block-roster":
         return pilot_block_roster_io.replay(value)
+    if replay == "leg-window":
+        return pilot_leg_window_io.replay(value)
     raise ValueError("unsupported replay: " + replay)
+
+
+def dispatch_case(case: Case, fixtures: Path) -> dict[str, object]:
+    """Retain the original two files and hashes for a frozen reconnect plan."""
+    fixture = fixture_path(fixtures, case.fixture)
+    if case.replay != "reconnect":
+        if case.observations is not None:
+            raise ValueError("unexpected second fixture")
+        return dispatch(case.replay, load_json(fixture))
+    if case.observations is None:
+        raise ValueError("reconnect requires observations")
+    observations = fixture_path(fixtures, case.observations)
+    if observations == fixture:
+        raise ValueError("reconnect requires a separate observations fixture")
+    raw_plan, raw_observations = fixture.read_bytes(), observations.read_bytes()
+    decode_json(raw_plan)
+    decode_json(raw_observations)
+    report = pilot_reconnect_io.replay(raw_plan, raw_observations)
+    result = report["result"]
+    if not isinstance(result, dict):
+        raise ValueError("reconnect report has no result")
+    return {
+        "screen_status": result["status"],
+        "strata": result["strata"],
+        "plan_sha256": report["plan_sha256"],
+        "observations_sha256": report["observations_sha256"],
+    }
 
 
 def _encode_extra(value: object) -> list[int]:
@@ -136,7 +151,9 @@ def run(cases: tuple[Case, ...], fixtures: Path) -> dict[str, object]:
     for case in cases:
         report: dict[str, object] = {"case": case.name, "fixture": case.fixture}
         try:
-            actual = dispatch(case.replay, load_json(fixture_path(fixtures, case.fixture)))
+            if case.observations is not None:
+                report["observations"] = case.observations
+            actual = dispatch_case(case, fixtures)
             failed = compare_claims(actual, case.claims)
             report["expected"] = case.claims
             report["actual"] = {key: actual[key] for key in sorted(case.claims) if key in actual}

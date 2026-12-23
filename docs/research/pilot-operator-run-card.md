@@ -33,6 +33,10 @@ a bidirectional trace for diagnostics.
 
 ## Optional: exercise the file path before connecting hardware
 
+The [six-case offline replay](pilot-replay-suite.md) verifies boundary,
+reconnect and timing decisions before collecting data. It is a software
+rehearsal only; a passing replay does not admit a real bench run.
+
 The [Linux-local control](pilot-sender-offer.md#replay-both-sides-locally-before-the-bench)
 is two anonymous Unix-domain messages. It verifies that a CRC-valid wrong-size
 receipt is insufficient against the planned offer. It uses no IP, instrument,

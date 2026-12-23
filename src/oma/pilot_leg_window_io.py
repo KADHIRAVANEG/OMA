@@ -9,7 +9,7 @@ from oma.meter_aperture import Bounds
 from oma.meter_coverage import MeterInterval
 from oma.pilot_block_roster import BlockRecord, PlannedBlock
 from oma.pilot_leg_window import TwoSlots, Window, Witness, assess
-from oma.pilot_replay_suite import load_json
+from oma.strict_json import load_json
 
 
 def fields(value: object, keys: str) -> dict[str, object]:
