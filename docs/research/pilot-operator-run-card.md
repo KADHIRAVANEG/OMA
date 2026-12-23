@@ -13,7 +13,8 @@ validate the modeled 32 Gb/s motherboard link.
 | After controls pass | Use the [run sheet](pilot-run-sheet.md) for the predeclared mirrored block. Record actual accepted windows and capture IDs. Evaluate [matched service and paired energy](paired-link-measurements.md). | If service is unmatched, the comparison is unqualified. If matched but the bounded energy difference overlaps the decision threshold, report it unresolved. |
 
 Before accepting a lab meter, check [where its W and Wh specifications
-apply](pilot-meter-operating-range.md).
+apply](pilot-meter-operating-range.md). An unfamiliar export can also be
+checked against [an independent energy reference](pilot-meter-transfer-check.md).
 
 Keep the actual equipment list, frozen plan, untouched raw exports, scoped
 meter and receiver reports, excluded windows with reasons, and the analysis
