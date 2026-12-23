@@ -16,6 +16,8 @@ Before accepting a lab meter, check [where its W and Wh specifications
 apply](pilot-meter-operating-range.md). An unfamiliar export can also be
 checked against [an independent energy reference](pilot-meter-transfer-check.md).
 
+For each accepted interval, attach [the actual metered AC input roster](pilot-ac-input-roster.md).
+
 Keep the actual equipment list, frozen plan, untouched raw exports, scoped
 meter and receiver reports, excluded windows with reasons, and the analysis
 revision together. [The first bench protocol](pilot-bench-readiness.md)
