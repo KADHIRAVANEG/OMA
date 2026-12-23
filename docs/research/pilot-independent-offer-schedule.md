@@ -68,3 +68,5 @@ evidence cannot be reclassified as physical link loss. The existing
 [burst envelope](pilot-sender-burst.md) is complementary: an observed
 peak does not by itself verify the intended schedule. The coupled local
 spool remains a valid file-path check within its own scope.
+
+For an actual bounded fixed-schedule local rehearsal with a paused collector, see [independent local acquisition](pilot-local-independent-acquisition.md).
