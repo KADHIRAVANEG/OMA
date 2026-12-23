@@ -106,7 +106,9 @@ def _json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return row
 
 
-def replay_bundle(directory: Path) -> ReceiptReplay:
+def replay_bundle(
+    directory: Path, *, local_duplex_payload_octets: int | None = None
+) -> ReceiptReplay:
     """Verify file/report agreement, not the truth of the capture's claims."""
     manifest = json.loads(
         _read_bounded(directory / REPORT_NAME, _MAX_REPORT_BYTES), object_pairs_hook=_json_object
@@ -154,6 +156,7 @@ def replay_bundle(directory: Path) -> ReceiptReplay:
         epoch=scope.epoch,
         stream_id=scope.stream_id,
         max_rows=scope.max_rows,
+        local_duplex_payload_octets=local_duplex_payload_octets,
     )
     if len(normalized.splitlines()) - 1 != report.written:
         raise ValueError("raw row count does not match writer report")

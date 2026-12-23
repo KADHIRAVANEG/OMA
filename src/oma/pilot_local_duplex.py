@@ -2,17 +2,16 @@
 
 import argparse
 import csv
+import io
 import json
 import socket
 import sys
 from dataclasses import asdict
-from hashlib import shake_256
 from pathlib import Path
 from typing import Literal
 
-from oma.pilot_frame import MAX_USEFUL_OCTETS, PilotFrame
+from oma.pilot_frame import MAX_USEFUL_OCTETS, PilotFrame, local_duplex_payload
 from oma.pilot_receipt_bundle import (
-    RAW_NAME,
     RawObservation,
     ReceiptScope,
     replay_bundle,
@@ -28,7 +27,7 @@ MAX_FRAMES = 4096
 
 
 def _frame(stream: int, sequence: int, size: int) -> bytes:
-    payload = shake_256(f"local-duplex:{stream}:{sequence}".encode()).digest(size)
+    payload = local_duplex_payload(stream, sequence, size)
     return PilotFrame(stream, sequence, payload).encode()
 
 
@@ -63,18 +62,23 @@ def _reconcile(directory: Path, scope: ReceiptScope, count: int, size: int) -> d
             file, capture=scope.capture, direction=scope.direction, stream_id=scope.stream_id
         )
     offer = audit_sender_offer(SequenceSpan(0, count), size, ledger)
-    receipt = replay_bundle(directory)
-    # The normalized CRC check alone cannot distinguish a wrong, CRC-valid payload.
-    # Reconcile the retained sequence and entire encoded record against the plan.
-    expected = {_frame(scope.stream_id, i, size) for i in range(count)}
-    with (directory / RAW_NAME).open(encoding="utf-8", newline="") as file:
-        raw = [bytes.fromhex(row["datagram_hex"]) for row in csv.DictReader(file)]
-    actual = set(raw)
-    matched = len(expected & actual)
+    receipt = replay_bundle(directory, local_duplex_payload_octets=size)
+    if receipt.scope != scope:
+        raise ValueError("bundle scope differs from the independent local plan")
+    # Consume the normalized rows derived from the very bytes whose digest
+    # was verified; do not open the raw file a second time.
+    rows = list(csv.DictReader(io.StringIO(receipt.csv)))
+    matched = len(
+        {
+            int(row["seq"])
+            for row in rows
+            if row["integrity"] == "pass" and 0 <= int(row["seq"]) < count
+        }
+    )
     complete = (
         receipt.scope == scope
         and receipt.writer.written == receipt.writer.observed == count
-        and len(raw) == matched == count
+        and len(rows) == matched == count
         and bool(offer.usable_sender_ranges)
     )
     return {
@@ -119,9 +123,7 @@ def run(directory: Path, count: int, size: int, case: Case) -> dict[str, object]
                 scope = scopes[i]
                 record = _frame(scope.stream_id, sequence, size)
                 if case == "reverse-payload-fault" and i == 1 and sequence == count - 1:
-                    payload = shake_256(
-                        f"local-duplex:{scope.stream_id}:{sequence}".encode()
-                    ).digest(size)
+                    payload = local_duplex_payload(scope.stream_id, sequence, size)
                     wrong = bytes([payload[0] ^ 1]) + payload[1:]
                     record = PilotFrame(scope.stream_id, sequence, wrong).encode()
                 written = tx.send(record)

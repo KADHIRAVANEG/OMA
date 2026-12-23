@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import TextIO
 
 from oma.pilot_deadline import TimeBounds
-from oma.pilot_frame import MAX_DATAGRAM, inspect_frame
+from oma.pilot_frame import MAX_DATAGRAM, MAX_USEFUL_OCTETS, inspect_frame
 
 RAW_COLUMNS = ["capture", "direction", "epoch", "arrival_lo_us", "arrival_hi_us", "datagram_hex"]
 _OUTPUT = [*RAW_COLUMNS[:-1], "seq", "useful_octets", "integrity"]
@@ -17,7 +17,14 @@ _HEX = re.compile(r"[0-9a-fA-F]+")
 
 
 def normalize(
-    source: TextIO, *, capture: str, direction: str, epoch: str, stream_id: int, max_rows: int
+    source: TextIO,
+    *,
+    capture: str,
+    direction: str,
+    epoch: str,
+    stream_id: int,
+    max_rows: int,
+    local_duplex_payload_octets: int | None = None,
 ) -> str:
     """Convert all rows or reject the export; never infer completeness or time bounds."""
     scope = [capture, direction, epoch]
@@ -27,6 +34,11 @@ def normalize(
         raise ValueError("max rows must be between 1 and 100000")
     if type(stream_id) is not int or not 0 <= stream_id < 2**64:
         raise ValueError("stream ID must be an unsigned 64-bit integer")
+    if local_duplex_payload_octets is not None and (
+        type(local_duplex_payload_octets) is not int
+        or not 1 <= local_duplex_payload_octets <= MAX_USEFUL_OCTETS
+    ):
+        raise ValueError("planned payload length is outside the pilot frame limits")
     reader = csv.reader(source, strict=True)
     if next(reader, None) != RAW_COLUMNS:
         raise ValueError("expected raw datagram export header")
@@ -43,7 +55,11 @@ def normalize(
             stamp = TimeBounds(int(low), int(high))
             if len(wire) > 2 * MAX_DATAGRAM or len(wire) % 2 or not _HEX.fullmatch(wire):
                 raise ValueError("datagram must be contiguous byte-pair hex")
-            obs = inspect_frame(bytes.fromhex(wire), stream_id=stream_id)
+            obs = inspect_frame(
+                bytes.fromhex(wire),
+                stream_id=stream_id,
+                local_duplex_payload_octets=local_duplex_payload_octets,
+            )
         except ValueError as exc:
             raise ValueError(f"raw record {index}: {exc}") from exc
         writer.writerow(
@@ -66,6 +82,7 @@ def main() -> None:
         parser.add_argument(f"--{name}", required=True)
     parser.add_argument("--stream-id", required=True, type=int)
     parser.add_argument("--max-rows", required=True, type=int)
+    parser.add_argument("--local-duplex-payload-octets", type=int)
     args = parser.parse_args()
     try:
         with args.csv.open(encoding="utf-8", newline="") as file:
@@ -76,6 +93,7 @@ def main() -> None:
                 epoch=args.epoch,
                 stream_id=args.stream_id,
                 max_rows=args.max_rows,
+                local_duplex_payload_octets=args.local_duplex_payload_octets,
             )
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
