@@ -19,6 +19,9 @@ before their corresponding receive calls. Each successful send return is
 recorded and each observation is passed to the raw writer immediately.
 The control is limited to 16,384 records per direction. It has no scheduled
 offered rate, independent hosts, Ethernet port, or external IP destination.
+Because offering the next pair depends on finishing both writes, use the
+[independent-offer stall control](pilot-independent-offer-schedule.md)
+when preparing a rated-load rehearsal.
 A socket or write error aborts; a partial directory remains without a
 completed-run report. Neither a normal file close nor its report attests
 durable storage or capture completeness.
