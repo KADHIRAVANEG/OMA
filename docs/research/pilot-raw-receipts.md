@@ -24,6 +24,9 @@ The normalizer preserves duplicates and failed CRCs, marks only the frame's
 useful byte count, and rejects mixed stream/scope, malformed frames and
 exports exceeding the specified row bound rather than emitting a partial file.
 A failed CRC leaves metadata untrusted; such a row contributes no useful bits.
+A CRC check alone does not verify that bytes match the offered payload. For
+the declared deterministic local-control recipe, see the [exact-payload
+normalization control](pilot-local-duplex.md#preserve-payload-evidence-during-normalization).
 
 Replay the invented control:
 

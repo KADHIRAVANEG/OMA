@@ -61,3 +61,48 @@ failure aborts rather than publishing a successful whole-run summary.
 
 See the [operator run card](pilot-operator-run-card.md) for the actual bench
 entry gates. Do not apply this control's pass to copper/fiber or 32 Gb/s.
+
+## Preserve payload evidence during normalization
+
+With the local control recipe predeclared, an optional strict normalizer
+marks a record valid only when both its CRC and exact planned payload pass.
+The recipe uses ASCII `local-duplex:<stream>:<sequence>` (decimal integers,
+no trailing newline) as input to SHAKE-256 with the planned number of output
+octets. This is a deterministic experiment pattern, not authentication.
+The existing OMA1 bytes and default CRC-only normalization remain unchanged.
+Specify the option from the frozen plan, never by taking the observed
+payload length or guessing a recipe for arbitrary traffic.
+
+For the retained reverse-fault directory above:
+
+```sh
+python -m oma.pilot_receipt_bundle_io /tmp/oma-fault/reverse \
+  --capture local-duplex-reverse-payload-fault --direction reverse \
+  --epoch local-monotonic --stream-id 18 --local-duplex-payload-octets 1448
+```
+
+The raw digest is checked before normalization. The same verified bytes are
+then checked for exact payload content; the local replay no longer reads the
+raw file a second time to perform the content comparison. Both modes retain
+failed rows and preserve their receiver-window timestamps. The existing
+integrity column does not distinguish the cause of failure; retain the raw
+bytes to diagnose CRC, length and payload mismatches separately.
+
+Replayed the same previously acquired 4096-frame reverse-fault file on
+23 December 2026 through the existing streaming bitmap receiver audit.
+Used a diagnostic interval spanning the retained application reads, with no
+claim of independently complete capture. The planned sequence roster and
+payload length are identical in both arms.
+
+| Replay | Validity criterion | Rows marked failed | Useful bit bounds |
+| --- | --- | ---: | ---: |
+| CRC-only | Valid CRC; receiver checks size | 0 | 47,448,064–47,448,064 |
+| Planned payload | Valid CRC and exact expected bytes | 1 (sequence 4095) | 47,436,480–47,448,064 |
+
+The upper bound remains the whole offered roster when capture completeness is
+not established; absent evidence cannot prove the wrong record was never
+also delivered in correct form. The strict result lowers confirmed useful
+bits by 11,584. The original two-direction replay summaries remain unchanged.
+This control shows how a CRC-consistent but unintended payload can distort a
+receipt-derived lower bound. It does not qualify a bench collector or prove
+physical bit errors, independently complete coverage, ordering, or power.
