@@ -16,3 +16,10 @@ co-packaged optics and optical I/O without claiming all are interchangeable.
 User-supplied visual references guided only general spatial presentation. They
 are not copied into repository assets, used as CAD sources or treated as hardware
 validation. Their authorship and reuse permissions are not established here.
+
+## Recent microLED link architecture
+
+[MOSAIC (SIGCOMM 2025)](adaptive-idle-break-even.md) gives a concrete
+prior-art and measurement-boundary review plus separate, reproducible
+idle-transition sensitivity controls. It is not a calibration source
+for the fixed-profile matched-link model.
