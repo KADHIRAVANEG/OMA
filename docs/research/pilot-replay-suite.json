@@ -85,6 +85,66 @@
         "full_window_pj": null,
         "full_window_mean_uw": null
       }
+    },
+    {
+      "name": "reconnect-spread-withholds-media-comparison",
+      "replay": "reconnect",
+      "fixture": "pilot-reconnect-plan-synthetic.json",
+      "observations": "pilot-reconnect-observations-synthetic.json",
+      "claims": {
+        "screen_status": "insufficient_evidence",
+        "strata": [
+          {
+            "largest_absolute_hi_mw": [
+              20,
+              1
+            ],
+            "largest_absolute_lo_mw": [
+              0,
+              1
+            ],
+            "status": "screen_pass",
+            "stratum": {
+              "medium": "copper",
+              "profile": "linked-idle"
+            },
+            "total_attempts": 2,
+            "usable_controls": 2
+          },
+          {
+            "largest_absolute_hi_mw": [
+              50,
+              1
+            ],
+            "largest_absolute_lo_mw": [
+              20,
+              1
+            ],
+            "status": "insufficient_evidence",
+            "stratum": {
+              "medium": "copper",
+              "profile": "synthetic-load"
+            },
+            "total_attempts": 2,
+            "usable_controls": 2
+          }
+        ],
+        "plan_sha256": "607e691956abdc44216dd5b5db8389d5246f1eb8f9cb95341a97622702d7deaf",
+        "observations_sha256": "45594dbc711d4bce9655bfc793615661a434e1653ce5abb890ba16ecabe82d13"
+      }
+    },
+    {
+      "name": "midpoint-chronology-cannot-qualify-window",
+      "replay": "leg-window",
+      "fixture": "pilot-leg-window-synthetic.json",
+      "claims": {
+        "overall": "unresolved",
+        "separation": "unresolved",
+        "gap_us": {
+          "lower": 1800,
+          "upper": 2600
+        }
+      }
     }
   ]
 }

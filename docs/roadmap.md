@@ -29,3 +29,52 @@ these behaviors; see [verification evidence](testing-report.md).
 
 This completes the initial software milestone only. Calibration, measured hardware
 validation and detailed physical integration remain the research milestones above.
+
+## Research sprint: 23 December 2026 to 1 January 2027
+
+This is a work plan, not a record of completed experiments. The matched-link
+study is an assumption-bounded simulation and the separate Gigabit bench
+remains unmeasured. Work in independently tested research branches, retain
+the original replay, and mark milestones blocked if required inputs are
+unavailable. Do not substitute a demonstration for a qualified measurement.
+
+| Date (IST) | Milestone | Acceptance evidence |
+| --- | --- | --- |
+| Dec 23 | Research baseline and readiness | Frozen replay, clear first-session gates, runnable evidence checks |
+| Dec 24 | Software experiment rehearsal | Separate sender and receiver records; positive and refusal controls; local-only or synthetic label |
+| Dec 25 | Measurement rigor | Repeatability and uncertainty gates, equivalent delivered service, preserved excluded runs |
+| Dec 26 | Channel and architecture feasibility | Primary-source loss, power and interface boundaries; no unsupported calibration |
+| Dec 27 | Manuscript evidence checkpoint | Traceable claims, original figures, reproducibility and limitations; author and venue review separate |
+| Dec 28 | Physical integration | Nominal printable fit gauge, mesh/dimensional QA, mounting and clearance limitations |
+| Dec 29 | Experimental OMA Link protocol | Defined local use case, frame/sequence/error handling, conformance vectors and bounded parser tests |
+| Dec 30 | Experimental OMA Fabric overlay | Defined endpoint services over existing IP, isolated prototype and matched-service baseline |
+| Dec 31 | Independent integration | Clean checkout, replay, regression tests, exact evidence versions |
+| Jan 1 | Final sprint audit | Verified deliverables and explicit unresolved dependencies |
+
+Read the [first bench operator card](research/pilot-operator-run-card.md)
+before setting up a physical comparison. If the equipment is unavailable,
+complete the software controls without inventing physical measurements.
+
+### Protocol tracks
+
+The proposed [logical interfaces](architecture/interfaces.md) already
+include an endpoint-to-PAL boundary and framed bits at the optical interface.
+The low-rate [Target A implementation](../firmware/README.md) is a diagnostic
+baseline, not a commercial interconnect or the modeled 32 Gb/s link.
+
+* **OMA Link** is the working name for an experimental link protocol between
+  controlled endpoints. Specify framing, versioning, bounded recovery and
+  error evidence before assessing throughput or reliability.
+* **OMA Fabric** is a separate working name for endpoint communication
+  over existing Internet Protocol. Explore it in isolated environments,
+  retaining standard transport and security semantics. It is not a
+  replacement for IP, a registered protocol number, or a deployed standard.
+
+Compare equivalent delivered service, including framing and recovery costs.
+Use established IP and transport specifications such as
+[RFC 8200](https://www.rfc-editor.org/rfc/rfc8200),
+[RFC 8085](https://www.rfc-editor.org/rfc/rfc8085), and
+[RFC 9000](https://www.rfc-editor.org/rfc/rfc9000).
+Do not claim novelty, speed, or energy advantages without a prior-art
+review and independently reproducible evidence. Keep detailed novel
+implementation disclosures subject to maintainer review.
