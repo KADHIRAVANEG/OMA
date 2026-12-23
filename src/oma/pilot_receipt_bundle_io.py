@@ -14,9 +14,12 @@ def main() -> None:
     for name in ("capture", "direction", "epoch"):
         parser.add_argument(f"--{name}", required=True)
     parser.add_argument("--stream-id", type=int, required=True)
+    parser.add_argument("--local-duplex-payload-octets", type=int)
     args = parser.parse_args()
     try:
-        result = replay_bundle(args.directory)
+        result = replay_bundle(
+            args.directory, local_duplex_payload_octets=args.local_duplex_payload_octets
+        )
         scope = result.scope
         if (scope.capture, scope.direction, scope.epoch, scope.stream_id) != (
             args.capture,
