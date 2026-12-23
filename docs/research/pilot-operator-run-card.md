@@ -42,6 +42,10 @@ is two anonymous Unix-domain messages. It verifies that a CRC-valid wrong-size
 receipt is insufficient against the planned offer. It uses no IP, instrument,
 Ethernet port or real workload and is not a prerequisite for the physical run.
 
+The [bidirectional local rehearsal](pilot-local-duplex.md) extends this to
+4096 messages per direction and checks exact planned bytes separately from
+valid lengths and CRCs. It still does not qualify a loaded interval.
+
 Do not use the small raw-bundle replay as the collector for a loaded leg. At
 an illustrative 800 Mb/s of useful data per direction with 1448 useful octets
 per packet, the 100,000-attempt reader covers at most 1.448 s, and the 16 MiB
