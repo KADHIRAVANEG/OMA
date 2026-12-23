@@ -69,3 +69,5 @@ report. A different run may have different misses and refusals;
 tests must not assert particular numerical outcomes. The first physical
 pilot still requires matched equipment, independently established
 coverage, service windows and synchronized power measurements.
+
+See the [repeated local control and independent file replay](pilot-local-repeatability.md) for a subsequent predeclared eight-run experiment.
