@@ -25,3 +25,11 @@ The hardware phase adds verified device/interface references in
 advanced optical-I/O/embedded-waveguide research TODOs remain unresolved; the
 published low-rate LED link is not evidence for processor, DDR, WDM or embedded
 photonic PCB feasibility.
+
+Verified contextual optical-system sources (24 December 2026 IST):
+- Alan F. Evans, JLT 44 (16), 7158–7164 (2026), [publisher tables III and IV](https://opg.optica.org/jlt/abstract.cfm?uri=jlt-44-16-7158); model comparisons, not board-level measurements.
+- S. Amiralizadeh et al., ECOC 2025, [DOI 10.1109/ECOC66593.2025.11263202](https://doi.org/10.1109/ECOC66593.2025.11263202); indexed author-paper power and optical characterization sections, not matched energy per delivered bit.
+
+See [the OMA power-boundary analysis](../docs/research/optical-power-boundaries.md).
+These sources do not resolve the board-waveguide, electrical-channel or
+matched endpoint-calibration TODOs above.

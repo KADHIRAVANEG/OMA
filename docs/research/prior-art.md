@@ -23,3 +23,10 @@ validation. Their authorship and reuse permissions are not established here.
 prior-art and measurement-boundary review plus separate, reproducible
 idle-transition sensitivity controls. It is not a calibration source
 for the fixed-profile matched-link model.
+
+## Optical switch power accounting
+
+[Recent modeled and measured optical-switch studies](optical-power-boundaries.md)
+illustrate how transceiver/SerDes savings differ from whole-switch savings.
+Their accounting boundaries motivate the planned matched-service measurement,
+not a numerical OMA calibration.
