@@ -46,6 +46,10 @@ The [bidirectional local rehearsal](pilot-local-duplex.md) extends this to
 4096 messages per direction and checks exact planned bytes separately from
 valid lengths and CRCs. It still does not qualify a loaded interval.
 
+A [single-pass raw-file audit](pilot-streaming-raw-replay.md) can process a
+larger offline export without materializing the normalized CSV. It has no
+coverage or writer attestation and does not solve live acquisition.
+
 Do not use the small raw-bundle replay as the collector for a loaded leg. At
 an illustrative 800 Mb/s of useful data per direction with 1448 useful octets
 per packet, the 100,000-attempt reader covers at most 1.448 s, and the 16 MiB
