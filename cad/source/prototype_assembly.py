@@ -151,8 +151,8 @@ def drawing() -> None:
         for _number, (dx, dy) in physical_pads(part["kind"]).items():
             svg.append(f'<circle cx="{x + dx}" cy="{y + dy}" r=".45" fill="#9b7a3c"/>')
     svg += [
-        '<text x="0" y="62">OMA Target A A0 — 80 × 50 × 1.6 mm; holes Ø3.2 at (3,3),(77,3),(3,47),(77,47)</text>',
-        '<text x="0" y="67">© 2026 Kadhiravan EG. All Rights Reserved. DESIGN REVIEW ONLY — NOT FOR FABRICATION</text>',
+        '<text x="0" y="62">OMA Target A A0 - 80 × 50 × 1.6 mm; holes Ø3.2 at (3,3),(77,3),(3,47),(77,47)</text>',
+        '<text x="0" y="67">© 2026 Kadhiravan EG. All Rights Reserved. DESIGN REVIEW ONLY - NOT FOR FABRICATION</text>',
         '<text x="0" y="72">Top view / PCB coordinates. Part bodies are clearance envelopes; supplier fit review outstanding.</text></g></svg>',
     ]
     (ROOT / "cad/drawings/prototype-top.svg").write_text("\n".join(svg) + "\n")

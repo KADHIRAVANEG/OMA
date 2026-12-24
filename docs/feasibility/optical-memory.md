@@ -1,4 +1,4 @@
-# Optical memory feasibility gate — Proposed
+# Optical memory feasibility gate - Proposed
 
 DDR is a synchronous controller/PHY interface, not an abstract byte stream.
 Command/data/strobe timing, training, refresh, rank organization and controller

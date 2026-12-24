@@ -3,12 +3,12 @@ import { useLayoutEffect, useRef, useState } from "react";
 const root = import.meta.env.BASE_URL + "blueprints/";
 const sheets = [
   {
-    title: "Board illustration — top view",
+    title: "Board illustration - top view",
     description: "CM5 carrier + separate OMA adapter · illustrative placement",
     file: "oma-pi-board-top.svg",
   },
   {
-    title: "Board illustration — isometric",
+    title: "Board illustration - isometric",
     description: "Original line drawing · proposed OMA extension",
     file: "oma-pi-board-isometric.svg",
   },

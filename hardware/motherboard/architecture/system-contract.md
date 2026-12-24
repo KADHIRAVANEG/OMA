@@ -1,4 +1,4 @@
-# Target B hardware responsibility contract — Proposed
+# Target B hardware responsibility contract - Proposed
 
 A future board comprises electronic compute endpoints, local memory controllers,
 accelerator controllers, storage/peripheral controllers, EOI engines, optical paths,

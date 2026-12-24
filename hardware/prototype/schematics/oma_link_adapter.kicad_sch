@@ -1,5 +1,5 @@
 (kicad_sch (version 20250114) (generator "oma_engineering") (uuid "61314cdc-ab80-5d08-82c4-ec62f8e3f7d1") (paper "A3")
-      (title_block (title "OMA Target A optical adapter — DESIGN REVIEW ONLY") (rev "A0") (company "Kadhiravan EG — All Rights Reserved"))
+      (title_block (title "OMA Target A optical adapter - DESIGN REVIEW ONLY") (rev "A0") (company "Kadhiravan EG - All Rights Reserved"))
       (lib_symbols (symbol "OMA:OMA_J1" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
           (property "Reference" "J1" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
           (property "Value" "9–12 V bench input" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))

@@ -8,7 +8,7 @@
 	)
 	(paper "A4")
 	(title_block
-		(title "OMA optical adapter — DESIGN REVIEW ONLY")
+		(title "OMA optical adapter - DESIGN REVIEW ONLY")
 		(rev "A0")
 	)
 	(layers
@@ -2453,7 +2453,7 @@
 		(layer "Edge.Cuts")
 		(uuid "42f960f7-527f-53ea-8476-83e0453bde4a")
 	)
-	(gr_text "OMA A0 — REVIEW ONLY"
+	(gr_text "OMA A0 - REVIEW ONLY"
 		(at 42 3 0)
 		(layer "F.SilkS")
 		(uuid "4d279ce0-76b2-44ba-b93a-520900b5f822")

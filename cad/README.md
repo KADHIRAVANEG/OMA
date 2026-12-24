@@ -1,4 +1,4 @@
-# Parametric engineering assembly — review candidate
+# Parametric engineering assembly - review candidate
 
 © 2026 Kadhiravan EG. All Rights Reserved.
 Editable native source: `source/prototype_assembly.py` using OpenCascade Python

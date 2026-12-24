@@ -1,4 +1,4 @@
-# Hardware source register — accessed 2026-12-04
+# Hardware source register - accessed 2026-12-04
 
 Facts used below are extracted as engineering data; no manufacturer diagrams,
 source code, PDFs or vendor CAD models are copied into this repository.

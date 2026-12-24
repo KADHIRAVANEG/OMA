@@ -2,7 +2,7 @@
 
 All entries are conceptual. Possible implementations are options, not original detailed designs or selected hardware.
 
-## OCF — Optical Communication Fabric
+## OCF - Optical Communication Fabric
 
 **Purpose:** Logical payload connectivity and shared-resource allocation.
 
@@ -21,7 +21,7 @@ All entries are conceptual. Possible implementations are options, not original d
 **Verification strategy:** Graph reachability, capacity and failure tests; later traffic-generator measurements.
 
 
-## EOI — Electro-Optical Interface
+## EOI - Electro-Optical Interface
 
 **Purpose:** Boundary between electronic endpoints and optical transport.
 
@@ -40,7 +40,7 @@ All entries are conceptual. Possible implementations are options, not original d
 **Verification strategy:** Link delay and energy equations; later calibrated optical power and BER measurements.
 
 
-## PRL — Photonic Routing Layer
+## PRL - Photonic Routing Layer
 
 **Purpose:** Physical pathway responsibility, distinct from logical graph routing.
 
@@ -59,7 +59,7 @@ All entries are conceptual. Possible implementations are options, not original d
 **Verification strategy:** Loss arithmetic tests; later cutback, bend/coupling and environmental tests.
 
 
-## OLM — Optical Link Management
+## OLM - Optical Link Management
 
 **Purpose:** Logical monitoring and recovery responsibility.
 
@@ -78,7 +78,7 @@ All entries are conceptual. Possible implementations are options, not original d
 **Verification strategy:** Deterministic outage/retransmission tests; later fault injection and recovery measurements.
 
 
-## HECL — Hybrid Electrical Control Layer
+## HECL - Hybrid Electrical Control Layer
 
 **Purpose:** Retained electrical power, ground, boot and selected control.
 
@@ -97,7 +97,7 @@ All entries are conceptual. Possible implementations are options, not original d
 **Verification strategy:** Review power dependencies; later rail sequencing and control-path failure experiments.
 
 
-## PAL — Protocol Adaptation Layer
+## PAL - Protocol Adaptation Layer
 
 **Purpose:** Logical adaptation boundary for electronic payload protocols.
 

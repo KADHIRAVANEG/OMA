@@ -1,4 +1,4 @@
-# Target A endpoint firmware — Designed / host-tested, not hardware-tested
+# Target A endpoint firmware - Designed / host-tested, not hardware-tested
 
 Original source, © 2026 Kadhiravan EG. All Rights Reserved.
 Selected purchased endpoint: Arduino Mega 2560 Rev3 A000067, ATmega2560, 16 MHz.

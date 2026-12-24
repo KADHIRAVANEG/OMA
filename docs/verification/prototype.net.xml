@@ -6,8 +6,8 @@
     <tool>Eeschema 10.0.8</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
-        <title>OMA Target A optical adapter — DESIGN REVIEW ONLY</title>
-        <company>Kadhiravan EG — All Rights Reserved</company>
+        <title>OMA Target A optical adapter - DESIGN REVIEW ONLY</title>
+        <company>Kadhiravan EG - All Rights Reserved</company>
         <rev>A0</rev>
         <date/>
         <source>oma_link_adapter.kicad_sch</source>

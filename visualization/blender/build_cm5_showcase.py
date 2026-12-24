@@ -53,21 +53,21 @@ def main():
     box("Boot storage remains electrical", (117, 41, 8), (12, 9, 2.5), dark)
     for x in (84, 126):
         box(
-            "Module electrical connector — illustrative",
+            "Module electrical connector - illustrative",
             (x, 54, 3),
             (4, 26, 2),
             dark,
             0.3,
         )
     box(
-        "Copper management connector — not a chosen footprint",
+        "Copper management connector - not a chosen footprint",
         (29, 8, 8),
         (16, 13, 12),
         metal,
     )
-    box("Power input region — not a chosen footprint", (51, 7, 4), (12, 9, 4), metal)
+    box("Power input region - not a chosen footprint", (51, 7, 4), (12, 9, 4), metal)
     box(
-        "Optical daughterboard reservation — not a chosen footprint",
+        "Optical daughterboard reservation - not a chosen footprint",
         (33, 55, 5),
         (39, 25, 1.6),
         board,

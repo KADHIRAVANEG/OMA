@@ -1,4 +1,4 @@
-# Target B bridge requirements — Proposed
+# Target B bridge requirements - Proposed
 
 Commercial CPU/GPU/DDR devices are not assumed to expose optical I/O. A bridge
 needs an accessible electrical endpoint/controller, a defined payload contract,
