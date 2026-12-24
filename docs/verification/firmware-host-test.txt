@@ -1,5 +1,5 @@
-make: Entering directory '/home/kadhir/Projects/OMA/firmware'
+Target A host software controls; not a hardware test.
+ASAN_OPTIONS=detect_leaks=0
 cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iinclude src/oma_protocol.c tests/test_protocol.c -o build/test_protocol
 ./build/test_protocol
-PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error and 10000-frame stream
-make: Leaving directory '/home/kadhir/Projects/OMA/firmware'
+PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery and 10000-frame stream

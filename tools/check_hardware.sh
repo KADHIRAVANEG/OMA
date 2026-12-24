@@ -7,8 +7,7 @@ kicad_cli=${OMA_KICAD_CLI:-kicad-cli}
 "$kicad_cli" sch erc "$root/hardware/prototype/schematics/oma_link_adapter.kicad_sch" --format json --output "$root/docs/verification/erc.json" --exit-code-violations
 "$kicad_cli" sch export netlist "$root/hardware/prototype/schematics/oma_link_adapter.kicad_sch" --format kicadxml --output "$root/docs/verification/prototype.net.xml"
 "$kicad_cli" pcb drc "$root/hardware/prototype/pcb/oma_link_adapter.kicad_pcb" --format json --output "$root/docs/verification/drc.json" --schematic-parity --refill-zones --save-board --exit-code-violations
-make -C firmware test
-make -C firmware avr
+tools/check_firmware.sh
 if [ -n "${OMA_IVERILOG_LIBDIR:-}" ]; then
   iverilog -B "$OMA_IVERILOG_LIBDIR" -g2012 -s tb_prbs7 -o /tmp/oma-hardware-prbs.vvp fpga/rtl/oma_prbs7.v fpga/testbench/tb_prbs7.v
 else

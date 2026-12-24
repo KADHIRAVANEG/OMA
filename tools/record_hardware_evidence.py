@@ -20,21 +20,28 @@ INPUTS = [
     "firmware/include/oma_protocol.h",
     "firmware/src/oma_protocol.c",
     "firmware/src/mega2560.c",
+    "firmware/tests/test_protocol.c",
+    "firmware/Makefile",
+    "tools/check_firmware.sh",
     "fpga/rtl/oma_prbs7.v",
     "fpga/testbench/tb_prbs7.v",
     "src/oma/engineering.py",
 ]
-REPORTS = [
+NATIVE_ANALYTICAL_REPORTS = [
     "docs/verification/erc.json",
     "docs/verification/drc.json",
     "photonics/link-budget/prototype-budget.json",
+]
+REPORTS = NATIVE_ANALYTICAL_REPORTS + [
+    "docs/verification/firmware-host-test.txt",
+    "docs/verification/firmware-build.txt",
 ]
 RECORD = "docs/verification/artifact-evidence.json"
 
 
 def summarize(root: Path) -> dict:
     """Compute independent results; an absent or malformed report cannot pass."""
-    erc, drc, budget = (json.loads((root / path).read_text()) for path in REPORTS)
+    erc, drc, budget = (json.loads((root / path).read_text()) for path in NATIVE_ANALYTICAL_REPORTS)
     if not erc["sheets"]:
         raise ValueError("ERC report must contain at least one sheet")
     if not all(isinstance(sheet["violations"], list) for sheet in erc["sheets"]):

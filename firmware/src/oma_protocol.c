@@ -26,13 +26,30 @@ void oma_frame(uint32_t sequence,uint8_t output[OMA_FRAME]) {
     crc=oma_crc16(output+8,OMA_PAYLOAD);output[72]=(uint8_t)(crc>>8);output[73]=(uint8_t)crc;
 }
 void oma_receiver_reset(struct oma_receiver *receiver) { memset(receiver,0,sizeof(*receiver)); }
+/* A bad candidate can consume the start of the following frame when bytes
+ * disappear. Keep its earliest plausible suffix, not its discarded prefix.
+ * A complete embedded header must have a valid CRC. Incomplete headers are
+ * rechecked by oma_receive as bytes arrive. Neither is proof of alignment. */
+static void retain_header_suffix(struct oma_receiver *r,uint8_t consumed) {
+    r->used=0;
+    for(uint8_t i=1;i<consumed;i++) {
+        uint8_t remaining=(uint8_t)(consumed-i);
+        uint8_t *candidate=r->buffer+i;
+        if(candidate[0]!=0xaa || (remaining>=2 && candidate[1]!=0x55))continue;
+        if(remaining>=8) {
+            uint16_t expected=((uint16_t)candidate[6]<<8)|candidate[7];
+            if(oma_crc16(candidate,6)!=expected)continue;
+        }
+        memmove(r->buffer,candidate,remaining);r->used=remaining;return;
+    }
+}
 bool oma_receive(struct oma_receiver *r,uint8_t byte) {
     if(r->used==0 && byte!=0xaa)return false;
     if(r->used==1 && byte!=0x55){r->used=(byte==0xaa)?1:0;return false;}
     r->buffer[r->used++]=byte;
     if(r->used==8) {
         uint16_t expected=((uint16_t)r->buffer[6]<<8)|r->buffer[7];
-        if(oma_crc16(r->buffer,6)!=expected){r->count.bad_headers++;r->used=byte==0xaa?1:0;return false;}
+        if(oma_crc16(r->buffer,6)!=expected){r->count.bad_headers++;retain_header_suffix(r,8);return false;}
     }
     if(r->used<OMA_FRAME)return false;
     r->used=0;
@@ -52,6 +69,7 @@ bool oma_receive(struct oma_receiver *r,uint8_t byte) {
     bool crc_good=oma_crc16(r->buffer+8,OMA_PAYLOAD)==received;
     r->count.frames++;r->count.evaluated_bits+=(uint64_t)OMA_PAYLOAD*8;r->count.bit_errors+=errors;
     if(!crc_good)r->count.bad_crc++;
+    if(!crc_good || errors!=0)retain_header_suffix(r,OMA_FRAME);
     if(crc_good && errors==0)r->count.good_frames++;
     return true;
 }
