@@ -54,3 +54,9 @@ This repository contains no copied vendor schematic, layout, or STEP model.
 
 For a candidate chassis, use the [mounting-pitch rejection screen](../../docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md)
 to identify spacing conflicts before printing the full gauge.
+
+Before any chassis trial, print the [true-size orientation card](../../docs/mechanical/OMA-CM5-R2-ORIENTATION-CARD.pdf)
+and fix the top face, front connector edge and asymmetric corner. Four
+unlabelled case mounts can coincide under a wrong pose; the
+[orientation and pitch guide](../../docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md#orientation-is-a-separate-gate)
+explains the rejection control. No geometry or physical qualification changed.
