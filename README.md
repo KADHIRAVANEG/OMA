@@ -321,6 +321,9 @@ acceptance gates.
 **Evidence snapshot (24 December 2026):** the assumption-bounded comparison
 is reproducible, the bench method has been rehearsed in software, and the
 hardware tests remain pending. OMA is not a functioning optical motherboard.
+The [contribution comparison and experimental discriminator](docs/research/contribution-discriminator.md)
+positions the reproducible decision method against prior research without asserting
+a novel general crossover or measured hardware advantage.
 
 | Research result | Current evidence | Limitation |
 | --- | --- | --- |
@@ -328,8 +331,11 @@ hardware tests remain pending. OMA is not a functioning optical motherboard.
 | Parameter sensitivity | [Controls](docs/research/matched-link-controls.md): utilization, power and feasibility assumptions | Lower modeled watts do not establish hardware energy savings |
 | Repeated local software control | [Eight independent-offer trials](docs/research/pilot-local-repeatability.md): 799/800 vs 585/800 exact retained payloads out of 800 planned offers per direction without/with a planned collector pause | Anonymous local Unix datagrams; not Ethernet loss, PHY errors or meter data |
 | Measurement qualification | [Operator run card](docs/research/pilot-operator-run-card.md), [reconnect gate](docs/research/pilot-reconnect-readiness.md), [meter reference screen](docs/research/pilot-meter-transfer-check.md) | Actual switch, meter and full-window evidence required |
-| Physical design | [Target A design candidate](hardware/prototype/README.md) and [CM5 fit screen](docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md) | Design-rule and nominal CAD checks are not physical fit or electrical validation |
-| Verification | [GitHub Actions](https://github.com/KADHIRAVANEG/OMA/actions), 860 Python tests at the evidence snapshot | Automated checks do not certify fabrication or product performance |
+| Target A optical design | [A0 loss and drive gate](docs/research/target-a-a1-path.md); [A1 pin/net review](docs/architecture/target-a-a1-interface-review.md) and [power-state review](docs/architecture/target-a-a1-power-state-review.md) | A0 overload margin -1.4 dB (-2.4 dB after reserve); A1 remains a separate review candidate, not a released circuit |
+| Target A diagnostic firmware | [Host controls and AVR build](firmware/README.md) cover byte erasures, stale frames and gated pause/receive epochs | No endpoint flashed, physical throughput, timing or BER measured |
+| Target B service boundary | [Stock CM5 Ethernet path and IPv4 loopback replay](docs/interfaces/target-b-cm5-ethernet-stage.md) | External switched Gigabit link is distinct from optical PCIe, DDR or the 32 Gb/s model |
+| Mechanical design | [CM5 fit screen](docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md) | Nominal CAD checks do not establish physical fit or a manufacturable optical PCB |
+| Verification | [Independent hardware verdicts](docs/verification/hardware-checks.md); [GitHub Actions](https://github.com/KADHIRAVANEG/OMA/actions), 881 Python tests at this evidence snapshot | Recorded ERC/DRC pass; optical reference window FAIL; requirement closure BLOCKED; physical validation NOT AVAILABLE; fabrication NOT RELEASED |
 
 ### Reproduce the matched-link study
 

@@ -36,3 +36,9 @@ not a numerical OMA calibration.
 [Workload weights and the energy-comparison boundary](workload-energy-boundary.md)
 reviews ITU-T L.1310 (2024) and explains why a maximum-throughput index
 cannot substitute for energy at a common delivered workload.
+
+## Contribution and falsification boundary
+
+[Contribution discriminator](contribution-discriminator.md) connects
+published electrical/optical comparisons to the frozen benchmark and names
+an independent paired-service result needed to make a physical claim.

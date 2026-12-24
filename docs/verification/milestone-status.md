@@ -11,7 +11,10 @@ The A-05 analytical optical window remains failed; requirement closure is
 blocked. Recorded design-rule checks pass, but tool execution, physical
 validation (not available), and fabrication release (not released) are
 independent statuses. See [hardware checks](hardware-checks.md) for verdicts.
-No complete functioning prototype is claimed.
+No complete functioning prototype is claimed. A1 now has a [review-only pin/net
+and power-state candidate](../architecture/target-a-a1-interface-review.md) with
+open electrical and optical gates; no A1 schematic/layout is released. Target A
+host controls and the AVR build are recorded independently of hardware release.
 
 M2: adapter mechanical source, STEP/STL/GLB/drawing and envelope-interference check
 exist. Fitted component tolerances, solder process and supplier/fabricator review
@@ -19,6 +22,8 @@ remain open. No fabrication package is released.
 
 M3 requires authorized physical procurement/fabrication/assembly and the laboratory
 procedure. M4/M5 depend on supported processor/controller interfaces and qualified
-optical PCB processes. M6 remains a future engineering review, not this report.
+optical PCB processes. The [CM5 staged Ethernet service](../interfaces/target-b-cm5-ethernet-stage.md)
+has a bounded local IPv4 replay, not physical Ethernet or processor interface
+validation. M6 remains a future engineering review, not this report.
 See requirements-traceability.csv and the release gate. No hardware has status
 Fabricated, Assembled, Tested or Validated in this iteration.
