@@ -106,3 +106,56 @@ polynomial integrals with:
 ```sh
 pytest -q tests/test_pilot_energy_drift.py
 ```
+
+## Shared drift without assuming a polynomial
+
+The time moments above cancel only the stated polynomial
+components, not arbitrary changing drift. For the equal-weight
+mean window *power* contrast, let signed time occupancy f(t)
+be +1/(n_fiber*D) within fiber windows, -1/(n_copper*D)
+within copper windows, and zero elsewhere (D in minutes).
+Each medium has unit total mass, so the signed cumulative
+S(t)=integral f from the block start to t begins and ends
+at zero. S is piecewise linear through windows and constant
+through unused time between windows.
+
+For an absolutely continuous shared additive power drift d(t)
+with an independently supported derivative bound |d'(t)|<=L
+in mW/min, integration by parts gives
+
+    bias = integral d(t)*f(t) dt = -integral d'(t)*S(t) dt
+    |bias| <= L * integral |S(t)| dt.
+
+The bound over this class is sharp: choose the synthetic
+drift derivative -L*sign(S), zero when S=0. A shared constant
+offset cancels, since the signed occupancy integrates to zero.
+The exposure integral is computed exactly in minutes using
+trapezoids (or two triangles if a segment crosses zero).
+It includes actual gaps between accepted windows. It does
+not assume the drift is polynomial or derive a slope limit
+from the order alone.
+
+For the synthetic equal two-minute windows starting at minutes
+0,10,...,70, the ABBA/BAAB order has zero first and second
+power timing moments, yet the exposure integral is 10 minutes.
+An independently imposed hypothetical slope limit of 2 mW/min
+allows 20 mW contrast bias, sufficient to hide an invented
+-15 mW medium effect. A continuous piecewise linear drift
+with slope +2 or -2 on opposing window pairs and zero between
+pairs attains the bound. The test directly averages the drift
+over each window rather than applying the cumulative integral.
+
+Use this separate diagnostic when a suitable slope limit can
+be defended. Sparse idle observations do not establish a
+continuous derivative bound; if the limit, common drift
+assumption, or accepted times are unknown, do not infer a
+ranking from the result. Media-dependent drift, carryover,
+meter error and service qualification remain separate. This
+particular exposure is not a bound for mean or pooled E/B
+when delivered rates differ: the signed time mass may not be
+zero after rate weighting, and an offset bound is then needed.
+No hardware data or statistical confidence interval is implied.
+
+```sh
+pytest -q tests/test_pilot_drift_slope.py
+```
