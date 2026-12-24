@@ -235,3 +235,8 @@ need separate qualification. No known component or arithmetic result
 in this note establishes a released design.
 
 A separate [LED branch inhibit alternate](target-a-a1-led-inhibit-review.md) examines a noninverting open-drain sink, separately switched anode feed and an intact-series-resistor current ceiling. It remains a review candidate, with the arm and physical gates open.
+
+A [reverse-protected regulator and damped receiver-filter alternate](target-a-a1-regulator-filter-review.md)
+compares the fixed ADP7102 with the LT1763 under a proposed passive filter
+envelope. This is conditional circuit analysis; the arm and hardware gates
+remain open.
