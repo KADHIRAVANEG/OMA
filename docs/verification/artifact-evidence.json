@@ -18,7 +18,7 @@
     "reference_optical_window_A05": "FAIL",
     "scope": "Analytical screen only; physical acceptance and sign-offs remain open.",
     "analytical_release_blockers": [
-      "Short-link receiver overdrive window is not closed",
+      "Short-link receiver overdrive/sensitivity window is not closed",
       "60-mA optical guarantees do not cover the full resistor-driven current range",
       "Footprints, rail tolerance and endpoint levels need independent review",
       "No procurement, physical assembly or measured operation"
@@ -39,11 +39,11 @@
     "firmware/src/mega2560.c": "267912ab435c0ece05fa559b5fe0118b52bd88edb3adbdea9c9271048833e91c",
     "fpga/rtl/oma_prbs7.v": "a4440571f2db4be0ee3aca1960b7453b1daa7b6102f2e9b72379aadf7c97e4aa",
     "fpga/testbench/tb_prbs7.v": "29de0f59752061ddaba95e146fcce206eec3d48a44151610e917119caa3c1889",
-    "src/oma/engineering.py": "f5569b00dd1765cd197298044b04d7ce4add41a7c62c7fb49220bb47cff1c698"
+    "src/oma/engineering.py": "641d22524718ed63e6fa242e140d92ede12a173d88139253155842c1075914f1"
   },
   "reports_sha256": {
     "docs/verification/erc.json": "cb87e5e9110296ac5fe6d19fbc3c59817d4ac593e7d546653acc0fe765e22254",
     "docs/verification/drc.json": "03e62881944fe2f9f23ac7ec1c7254951cfb9e6eb4b323b22f6e01a1627456b5",
-    "photonics/link-budget/prototype-budget.json": "d7b44acf346105cb2a3ce29e6078f064030d734b0a214d2e15a7ac51f88a0b0d"
+    "photonics/link-budget/prototype-budget.json": "4f7f94ae36bfa161bc7bf6150e83ffbdeeaf08d58439f4862ae69015e30f60da"
   }
 }

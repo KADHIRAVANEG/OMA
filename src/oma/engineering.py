@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 from dataclasses import asdict, dataclass
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -24,7 +25,7 @@ class OpticalBudget:
 
     def __post_init__(self) -> None:
         values = asdict(self).values()
-        if not all(math.isfinite(v) for v in values):
+        if not all(not isinstance(v, bool) and math.isfinite(v) for v in values):
             raise ValueError("Optical budget inputs must be finite")
         if self.tx_min_dbm > self.tx_max_dbm or self.rx_min_dbm > self.rx_max_dbm:
             raise ValueError("Power minima must not exceed maxima")
@@ -32,18 +33,37 @@ class OpticalBudget:
             raise ValueError("Loss and reserve must be nonnegative")
 
     def margins(self) -> dict[str, float | bool]:
-        low = self.tx_min_dbm - self.additional_loss_db
-        high = self.tx_max_dbm - self.additional_loss_db
-        sensitivity = low - self.rx_min_dbm
-        overload = self.rx_max_dbm - high
+        # Compare the stated decimal endpoints, not rounded binary-float differences.
+        tx_min, tx_max, rx_min, rx_max, loss, reserve = (
+            Fraction(str(value)) for value in asdict(self).values()
+        )
+        low = tx_min - loss
+        high = tx_max - loss
+        sensitivity = low - rx_min
+        overload = rx_max - high
         return {
-            "received_min_dbm": low,
-            "received_max_dbm": high,
-            "sensitivity_margin_db": sensitivity,
-            "overload_margin_db": overload,
-            "sensitivity_reserve_db": sensitivity - self.reserve_db,
-            "overload_reserve_db": overload - self.reserve_db,
-            "window_closed": min(sensitivity, overload) >= self.reserve_db,
+            "received_min_dbm": float(low),
+            "received_max_dbm": float(high),
+            "sensitivity_margin_db": float(sensitivity),
+            "overload_margin_db": float(overload),
+            "sensitivity_reserve_db": float(sensitivity - reserve),
+            "overload_reserve_db": float(overload - reserve),
+            "window_closed": min(sensitivity, overload) >= reserve,
+        }
+
+    def reference_loss_window(self) -> dict[str, float | bool | None]:
+        """Allowable total loss added after the stated transmitter reference plane."""
+        tx_min, tx_max, rx_min, rx_max, loss, reserve = (
+            Fraction(str(value)) for value in asdict(self).values()
+        )
+        lower = max(Fraction(0), tx_max - rx_max + reserve)
+        upper = tx_min - rx_min - reserve
+        feasible = lower <= upper
+        return {
+            "min_total_added_loss_db": float(lower) if feasible else None,
+            "max_total_added_loss_db": float(upper) if feasible else None,
+            "nonnegative_window_exists": feasible,
+            "assumed_added_loss_meets_window": lower <= loss <= upper,
         }
 
 
@@ -87,9 +107,30 @@ def report(design: dict[str, object]) -> dict[str, object]:
             "so this screening bound requires measured current validation"
         ),
     }
+    # The A0 design register contains assumptions, not a qualified drive range
+    # or measured optical powers. Closing the reference window cannot release it.
+    reference = budget.margins()
+    blockers = [
+        "60-mA optical guarantees do not cover the full resistor-driven current range",
+        "Footprints, rail tolerance and endpoint levels need independent review",
+        "No procurement, physical assembly or measured operation",
+    ]
+    if not reference["window_closed"]:
+        blockers.insert(0, "Short-link receiver overdrive/sensitivity window is not closed")
     return {
         "status": "Analytically checked",
-        "optical_reference_budget": budget.margins(),
+        "optical_reference_budget": reference,
+        "optical_reference_loss_window": budget.reference_loss_window(),
+        "optical_drive_evidence_gate": {
+            "datasheet_reference_current_a": optical["reference_current_a"],
+            "datasheet_drive_range_qualified": False,
+            "optical_power_window_qualified": False,
+            "reason": (
+                "The A0 resistor estimate uses diode limits specified at one drive current; "
+                "neither it nor a passing reference loss calculation qualifies "
+                "actual optical power."
+            ),
+        },
         "led_resistor_screen": current_report,
         "uart": {
             "baud": 250000,
@@ -107,12 +148,7 @@ def report(design: dict[str, object]) -> dict[str, object]:
             "assumed_input_power_w": 5 * 0.175 / 0.8 + 0.02,
             "status": "Proposed conservative estimate; must measure",
         },
-        "release_blockers": [
-            "Short-link receiver overdrive window is not closed",
-            "60-mA optical guarantees do not cover the full resistor-driven current range",
-            "Footprints, rail tolerance and endpoint levels need independent review",
-            "No procurement, physical assembly or measured operation",
-        ],
+        "release_blockers": blockers,
         "loss_accounting": (
             "Transceiver coupling included in manufacturer reference; "
             "additional_loss_db is an explicit allowance, not measured loss."

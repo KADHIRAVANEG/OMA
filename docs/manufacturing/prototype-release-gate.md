@@ -15,3 +15,5 @@ board, then independently inspect CAM/holes, archive a content-hash manifest and
 review first-article assembly. Generate pick-and-place only for fitted components
 and a selected assembly process. A passed generic DRC is not manufacturer approval.
 No current output directory may be interpreted as a released fabrication package.
+
+See the [Target A optical closure and A1 design direction](../research/target-a-a1-path.md). A0 still fails the analytical reference window; even a conditional passing loss interval does not qualify the drive or hardware.
