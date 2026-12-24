@@ -36,6 +36,40 @@ for the distinction between repeated observations of a measurement system
 and evidence about a test object. This proposed engineering screen is not
 the NIST statistical method.
 
+## Verify the witness before metering
+
+In the intended two-switch setup, disconnecting the inter-switch cable
+can leave both hosts' local NIC carriers up. A service interruption can
+identify a gap in delivery, but cannot locate its cause or count physical
+reconnects. Before collecting the planned same-medium controls, supervise
+one dry reconnect of the selected cable on the isolated candidate setup:
+
+- Record the device and specific inter-switch interface at each end
+  (not the host-facing ports), the medium/path and one operator action ID.
+- Preserve the unedited endpoint observations before, during and after
+  the action. Verify that both named ports report the transition and
+  distinguish their records from host carrier and receiver delivery.
+  Two endpoint records of one operation are one reconnect, not two.
+- Record each clock/session, resolution, coverage span, filter settings,
+  and any resets or rollover; use a witnessed common time bracket or an
+  established time mapping to bound the action relative to meter windows.
+  Equal wall-clock strings on separate devices are not sufficient.
+- Verify the evidence path can survive the intended interruption; a
+  logger reachable only across that cable may miss it. Observe independently
+  where possible without altering traffic in the accepted meter windows.
+
+For a candidate Catalyst 1200 pair, Cisco's
+[interface-status command](https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/cli/C1200-cli/ethernet-configuration-commands.html)
+reports current state, not event history. The
+[administration guide, System Log](https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/Administration-Guide/catalyst-1200-admin-guide/administration.html)
+describes cyclic RAM and flash logs, reboot loss of RAM contents and
+severity filtering. Actual firmware, settings and available observation
+paths need checking on the borrowed units. Two Up snapshots cannot rule
+out an intervening flap; a quiet log with unknown coverage cannot do so
+either. If the dry action is not witnessed or later histories lose
+coverage, record the session as a rehearsal, not a qualified control.
+Passing the dry check does not prove future history completeness.
+
 ## Read the result
 
 Bound the mean power of each window from its own energy and elapsed-time
