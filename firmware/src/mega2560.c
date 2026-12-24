@@ -27,30 +27,54 @@ int main(void){
     TCCR0A=_BV(WGM01);TCCR0B=_BV(CS01)|_BV(CS00);OCR0A=249;TIMSK0=_BV(OCIE0A);
     DDRB|=_BV(DDB7); /* A000067 built-in LED is PB7 (D13). */
     struct oma_receiver receiver;oma_receiver_reset(&receiver);
-    uint8_t tx[OMA_FRAME],tx_index=0;uint32_t sequence=0,last_rx=0,last_report=0;
-    bool running=true;char diagnostic[256]={0};uint8_t diagnostic_index=0;
+    uint8_t tx[OMA_FRAME];uint32_t sequence=0,last_rx=0,last_report=0;
+    struct oma_tx_gate txgate={0};
+    uint32_t rx_epoch=0,reset_refused=0,diagnostic_faults=0;
+    char diagnostic[320]={0};uint16_t diagnostic_index=0;
     oma_frame(sequence,tx);sei();
     for(;;){
         uint32_t t=now();
-        if(t>=500 && running && (UCSR1A&_BV(UDRE1))){UDR1=tx[tx_index++];if(tx_index==OMA_FRAME){tx_index=0;oma_frame(++sequence,tx);}}
+        if(UCSR1A&_BV(TXC1))oma_tx_note_complete(&txgate);
+        if(t>=500 && oma_tx_can_queue(&txgate) && (UCSR1A&_BV(UDRE1))){
+            /* A freshly queued UART character cannot complete in these few
+             * cycles. Clear the write-one-to-clear TXC after loading UDR.
+             * U2X1 and MPCM1 intentionally remain zero in this mode. */
+            ATOMIC_BLOCK(ATOMIC_RESTORESTATE){UDR1=tx[txgate.offset];UCSR1A=_BV(TXC1);}
+            if(oma_tx_note_queued(&txgate))oma_frame(++sequence,tx);
+        }
         while(tail!=head){uint8_t b=ring[tail];tail++;if(oma_receive(&receiver,b))last_rx=t;}
         if(UCSR0A&_BV(RXC0)){
             uint8_t command=UDR0;
-            if(command=='p')running=false;
-            if(command=='s')running=true;
-            if(command=='r'){oma_receiver_reset(&receiver);ATOMIC_BLOCK(ATOMIC_RESTORESTATE){uart_errors=0;ring_overruns=0;}last_rx=0;}
+            if(command=='p')txgate.pause_requested=true;
+            if(command=='s')txgate.pause_requested=false;
+            if(command=='r'){
+                bool accepted=false;
+                /* This is only a local gate; the operator must pause the
+                 * peer and establish receiver drain before requesting reset. */
+                ATOMIC_BLOCK(ATOMIC_RESTORESTATE){
+                    if(oma_rx_reset_allowed(&txgate,tail==head,(UCSR1A&_BV(RXC1))!=0)){
+                        uart_errors=0;ring_overruns=0;accepted=true;
+                    }
+                }
+                if(accepted){oma_receiver_reset(&receiver);rx_epoch++;last_rx=0;}
+                else reset_refused++;
+            }
         }
         if(diagnostic[diagnostic_index] && (UCSR0A&_BV(UDRE0)))UDR0=(uint8_t)diagnostic[diagnostic_index++];
         if(t-last_report>=1000 && !diagnostic[diagnostic_index]){
-            uint32_t errors,overruns;ATOMIC_BLOCK(ATOMIC_RESTORESTATE){errors=uart_errors;overruns=ring_overruns;}
+            uint32_t errors,overruns;uint8_t queued;bool rx_pending;
+            ATOMIC_BLOCK(ATOMIC_RESTORESTATE){errors=uart_errors;overruns=ring_overruns;queued=(uint8_t)(head-tail);rx_pending=(UCSR1A&_BV(RXC1))!=0;}
             /* Print high/low 32-bit halves to avoid unsupported AVR printf uint64 formats. */
-            snprintf(diagnostic,sizeof(diagnostic),"ms=%lu frames=%lu good=%lu bits=%lu:%lu errors=%lu:%lu gaps=%lu reorder=%lu crc=%lu hdr=%lu uart=%lu overrun=%lu up=%u\n",
+            int n=snprintf(diagnostic,sizeof(diagnostic),"ms=%lu frames=%lu good=%lu bits=%lu:%lu errors=%lu:%lu gaps=%lu reorder=%lu crc=%lu hdr=%lu uart=%lu overrun=%lu up=%u epoch=%lu paused=%u txseq=%lu rxq=%u rxpending=%u resetrefused=%lu diagfault=%lu\n",
                 (unsigned long)t,(unsigned long)receiver.count.frames,(unsigned long)receiver.count.good_frames,
                 (unsigned long)(receiver.count.evaluated_bits>>32),(unsigned long)receiver.count.evaluated_bits,
                 (unsigned long)(receiver.count.bit_errors>>32),(unsigned long)receiver.count.bit_errors,
                 (unsigned long)receiver.count.sequence_gaps,(unsigned long)receiver.count.reordered,(unsigned long)receiver.count.bad_crc,
                 (unsigned long)receiver.count.bad_headers,(unsigned long)errors,(unsigned long)overruns,
-                (last_rx!=0 && t-last_rx<100)?1:0);
+                (last_rx!=0 && t-last_rx<100)?1u:0u,
+                (unsigned long)rx_epoch,oma_tx_is_paused(&txgate)?1u:0u,(unsigned long)sequence,
+                (unsigned)queued,rx_pending?1u:0u,(unsigned long)reset_refused,(unsigned long)diagnostic_faults);
+            if(n<0 || (size_t)n>=sizeof(diagnostic)){diagnostic[0]='\0';diagnostic_faults++;}
             diagnostic_index=0;last_report=t;
         }
         if(last_rx!=0 && t-last_rx<100)PORTB|=_BV(PORTB7);else PORTB&=(uint8_t)~_BV(PORTB7);

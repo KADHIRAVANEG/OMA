@@ -26,12 +26,12 @@ Traffic starts after a 500-ms power settling delay. A receive ring captures UART
 in an interrupt; the main loop checks frames and sends generated traffic. USART0
 diagnostics are 115200 baud 8N1 (nominal requested host setting; AVR divider gives
 117647 baud at exactly 16 MHz, +2.12%; scope/bridge compatibility must be checked).
-Commands `p`, `s`, `r` pause TX, start TX and reset receive diagnostic counters.
+Commands `p`, `s`, `r` request a frame-boundary pause, resume TX and
+request a locally gated receive counter reset.
 Counters are reported once/second with `ms`, `frames`, `good`, `bits`, `errors`,
 `gaps`, `reorder`, `crc`, `hdr`, `uart`, `overrun`, `up`. `bits` and `errors` are high32:low32
 unsigned pairs: combine as high*2^32+low. `up` means a framed receive within 100 ms;
-it is not an error-free quality certification. Reset receive counters does not
-reset the running TX sequence. Counter rollover must be considered for long runs.
+it is not an error-free quality certification. A successful receive reset does not reset the running TX sequence. Counter rollover must be considered for long runs.
 
 Goodput = delta(good)*512 / elapsed seconds from endpoint ms, with a separately
 calibrated time reference. UART framing/parity/overrun, discarded headers, sequence
@@ -87,3 +87,40 @@ previously observed gap. The host controls cover wrap and the ambiguous half-spa
 case. A real run must reject epochs with gaps/reorder/CRC/PHY/UART events under
 the existing acceptance rule. This is not an authenticated replay-defense protocol
 or evidence of physical BER.
+
+## Coordinated pause and receive epochs (host-tested control)
+
+After a pause request, transmit the remainder of the current OMA frame,
+then stop offering bytes until the local USART has finished its last character.
+The ATmega2560 [datasheet UCSRnA Tx complete flag](https://ww1.microchip.com/downloads/en/devicedoc/atmega640-1280-1281-2560-2561-datasheet-ds40002211a.pdf#page=219)
+distinguishes the data-register-empty indication from the transmit-complete
+condition. This firmware clears TXC1 after each UDR1 write inside a short
+atomic block and only acknowledges pause after the OMA frame boundary and
+fresh transmit-complete evidence. Host controls cover every pause position
+from before the first byte through the final queued byte, intermediate
+wire drain, resume, and reset refusal while the tail remains pending.
+Cross-compilation and the host state test do not establish actual interrupt
+latency or UART timing.
+
+New diagnostics are `epoch` (accepted receive-reset count since boot),
+`paused` (local frame boundary and transmit tail drained), `txseq`
+(current prepared TX sequence; next sequence when paused), `rxq` (snapshot
+of queued receiver bytes), `rxpending` (hardware RXC snapshot),
+`resetrefused` and `diagfault` (both cumulative since boot). A reset is
+refused unless local TX is paused, the receive ring empty and RXC clear.
+A refused reset leaves the receive epoch and counters unchanged.
+A buffered diagnostic line retains the epoch at which it was formatted;
+do not relabel older lines after a reset. A diagnostic truncation/format
+failure drops that report and increments diagfault; the larger buffer
+consumes additional stack space, not measured static RAM.
+
+The operator must establish **both** endpoints' fresh pause acknowledgments
+and a stable drained receiver state before requesting either reset.
+Then wait for each accepted new epoch and an error-free baseline report,
+resume both, and retain both actual start/end observations. At the end,
+request pauses, wait for both fresh acknowledgments and receiver drain,
+and reconcile counters by epoch and transmitted sequence increments.
+Local reset gating does not prove the peer paused, does not define
+simultaneous time, and cannot exclude in-flight optical/receiver data
+or a boot during the measurement. Invalidate the pair on discontinuity,
+refusal, missing capture or diagnostics fault. No physical run has occurred.

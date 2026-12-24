@@ -77,3 +77,23 @@ bool oma_receive(struct oma_receiver *r,uint8_t byte) {
     if(in_order_or_ahead && crc_good && errors==0)r->count.good_frames++;
     return true;
 }
+
+bool oma_tx_can_queue(const struct oma_tx_gate *gate) {
+    return !gate->pause_requested || gate->offset!=0;
+}
+bool oma_tx_note_queued(struct oma_tx_gate *gate) {
+    /* Called once after a byte was actually queued and TXC cleared. */
+    gate->pending_tail=true;
+    if(++gate->offset==OMA_FRAME){gate->offset=0;return true;}
+    return false;
+}
+void oma_tx_note_complete(struct oma_tx_gate *gate) {
+    /* Caller must observe a fresh hardware TXC, not merely UDRE. */
+    gate->pending_tail=false;
+}
+bool oma_tx_is_paused(const struct oma_tx_gate *gate) {
+    return gate->pause_requested && gate->offset==0 && !gate->pending_tail;
+}
+bool oma_rx_reset_allowed(const struct oma_tx_gate *gate,bool ring_empty,bool rx_pending) {
+    return oma_tx_is_paused(gate) && ring_empty && !rx_pending;
+}

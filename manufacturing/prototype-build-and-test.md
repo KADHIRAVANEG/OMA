@@ -26,9 +26,15 @@ people/facilities must execute these steps after the release gate is signed.
    dark/illuminated receiver levels and TX current before data operation.
 9. Cross A-TX→B-RX and B-TX→A-RX, verify optical power window at both receivers,
    then program the reviewed firmware via the board's documented procedure.
-10. Record both electrical diagnostic ports at nominal 115200 baud. Use `r` to
-    establish a fresh receive epoch; capture monotonic time and sequence/counter
-    values. Check both directions before calling initialization successful.
+10. Record both electrical diagnostic ports at nominal 115200 baud. Send `p`
+    to both endpoints and verify fresh `paused=1` plus drained `rxq=0` and
+    `rxpending=0` after the actual peer and path settle. Use `r` only then;
+    wait for each new `epoch` and verify counters and diagnostic continuity.
+    Resume with `s`; retain actual monotonic times and sequence/counter values.
+    At the end, pause both again and capture drained final reports in the same
+    epochs. Do not infer synchronized windows from commands alone. Any refused
+    reset, diagnostic fault or session discontinuity invalidates the pair.
+    Check both directions before calling initialization successful.
 11. Measure useful goodput from clean payload frames, scope converter propagation
     separately from 2.96-ms frame serialization, and log supply power/temperatures.
 12. Accumulate ≥3 million evaluated payload bits with zero bit errors, bad CRC,

@@ -91,6 +91,44 @@ static void check_stale_sequences(void) {
     assert(r.expected_sequence==2 && r.count.sequence_gaps==0 && r.count.reordered==1);
     assert(r.count.frames==3 && r.count.good_frames==2 && r.count.evaluated_bits==1536);
 }
+static void check_tx_gate(void) {
+    struct oma_tx_gate gate={0};
+    assert(oma_tx_can_queue(&gate) && !oma_tx_is_paused(&gate));
+    assert(!oma_rx_reset_allowed(&gate,true,false));
+    gate.pause_requested=true;
+    assert(!oma_tx_can_queue(&gate) && oma_tx_is_paused(&gate));
+    assert(oma_rx_reset_allowed(&gate,true,false));
+    assert(!oma_rx_reset_allowed(&gate,false,false));
+    assert(!oma_rx_reset_allowed(&gate,true,true));
+    gate.pause_requested=false;
+    assert(oma_tx_can_queue(&gate));
+    /* A pause after any prefix must finish exactly the current frame. */
+    for(unsigned prefix=1;prefix<=OMA_FRAME;prefix++) {
+        memset(&gate,0,sizeof(gate));
+        for(unsigned i=0;i<prefix;i++) {
+            assert(oma_tx_can_queue(&gate));
+            assert(oma_tx_note_queued(&gate)==(i+1==OMA_FRAME));
+        }
+        gate.pause_requested=true;
+        assert(!oma_tx_is_paused(&gate));
+        if(prefix<OMA_FRAME) {
+            /* Temporary wire drain at a non-boundary cannot acknowledge. */
+            oma_tx_note_complete(&gate);
+            assert(!oma_tx_is_paused(&gate));
+        }
+        for(unsigned i=prefix;i<OMA_FRAME;i++) {
+            assert(oma_tx_can_queue(&gate));
+            assert(oma_tx_note_queued(&gate)==(i+1==OMA_FRAME));
+        }
+        assert(gate.offset==0 && !oma_tx_can_queue(&gate) && !oma_tx_is_paused(&gate));
+        assert(!oma_rx_reset_allowed(&gate,true,false));
+        oma_tx_note_complete(&gate);
+        assert(oma_tx_is_paused(&gate));
+        assert(oma_rx_reset_allowed(&gate,true,false));
+        gate.pause_requested=false;
+        assert(oma_tx_can_queue(&gate) && !oma_tx_is_paused(&gate));
+    }
+}
 int main(void) {
     assert(oma_crc16((const uint8_t*)"123456789",9)==0x29b1);
     uint8_t state=1,seen[128]={0};
@@ -108,5 +146,6 @@ int main(void) {
     oma_receiver_reset(&r);for(unsigned n=0;n<10000;n++){oma_frame(n,f);feed(&r,f);}assert(r.count.good_frames==10000 && r.count.bit_errors==0);
     check_recovery_after_erased_byte();
     check_stale_sequences();
-    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, stale sequences and 10000-frame stream");
+    check_tx_gate();
+    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, stale sequences, TX tail gate and 10000-frame stream");
 }
