@@ -39,3 +39,38 @@ the same-medium reconnect control before comparing copper and fiber.
 If the lab cannot provide an adequate meter or traceable evidence,
 label the session a service rehearsal. No instrument, calibration service,
 or switch has been tested here.
+
+## Aggregate agreement does not establish agreement at each operating point
+
+The total can pass while errors at separate power levels cancel. For a
+strictly illustrative monotone meter response, connect the following
+true/indicated values linearly: 6.0/6.0, 6.7/6.81, 7.3/7.19, 8.0/8.0
+and 10.0/10.0 W. Every segment has a positive slope, yet exact checks
+at 6, 8 and 10 W do not establish the intervening response.
+
+| Independently witnessed plateau | Reference energy (J) | Indicated energy (J) | Signed error (J) |
+| --- | ---: | ---: | ---: |
+| 100 s at 6.7 W | 670 | 681 | +11 |
+| 100 s at 7.3 W | 730 | 719 | -11 |
+| Combined fixture | 1400 | 1400 | 0 |
+
+The existing transfer checker correctly admits the total under an
+invented ±5 J budget and rejects each individually supplied span under
+the same illustrative per-span budget. It does not infer individual energy
+from the combined total. Replay
+`pytest -q tests/test_meter_transfer_check.py -k aggregate`.
+
+In a separate equal-delivered-rate example, comparing 8.0 W with
+7.3 W gives 8.75% savings, but the invented indicated 7.19 W gives
+10.125%. Aggregate agreement in the fixture could therefore conceal
+a wrong practical-saving decision, even though the strict direction
+agrees. These are neither measured values nor a candidate meter model.
+
+[NIST's guidance on instrument control for linear calibration](https://www.itl.nist.gov/div898/handbook/mpc/section3/mpc37.htm)
+addresses maintaining an established linear calibration, not assuming
+linearity from finitely many successful checks. If a suitable reference
+is available, preserve independently bounded spans at intended operating
+points and the actual voltage, current, power factor, waveform and range.
+Keep a successful aggregate check scoped to its aggregate. Do not narrow
+the paired uncertainty bounds or infer a shared gain without independently
+justified evidence.
