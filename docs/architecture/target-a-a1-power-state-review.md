@@ -182,11 +182,15 @@ do not construct a nonexistent ordering suffix from general family options.
 Independent supervisor checks are required on MCU A5, B3.3 and the
 filtered AFBR supply. TPS3703 DSE pin mapping: 1 SENSE to its
 monitored node/divider, 2 VDD, 3 CT, 4 RESET open-drain active low,
-5 GND, 6 MR. A-version CT open has 7–13 ms reset delay, longer than
-the receiver's specified up-to-100 µs internal POR deactivation
-delay **if the delay begins after the receiver rail becomes valid**.
+5 GND, 6 MR. A-version CT open has a specified 7–13 ms external
+reset delay. The receiver's [POR specification, p. 11, notes a and h](https://docs.broadcom.com/doc/pub-005771#page=11)
+lists 100 µs release delay and 2.8 V / 2.6 V release / assertion thresholds
+as **typical at 25 °C and 5 V**, without minimum/maximum limits in
+those rows. The external delay is not a worst-case receiver-ready
+guarantee; qualifying the receiver's actual rail, readiness criterion
+and release timing over the chosen conditions remains open.
 Monitor the filtered receiver supply itself; monitoring B before L1
-does not establish that ordering. Prefer separately powered monitors
+does not establish when the receiver rail qualifies. Prefer separately powered monitors
 or a proven monitored-supply-independent arrangement. Do not wire-OR
 open-drain reset lines with a live pull-up when one monitor may be
 unpowered: TI specifies RESET undefined below the monitor's VPOR

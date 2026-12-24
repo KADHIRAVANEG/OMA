@@ -59,6 +59,29 @@ current limits and regulator current/transient envelope need review. At
 250 kbaud a held-low UART level or a run of zero bits may be long, so
 short-pulse-only ratings do not license that drive current.
 
+The current firmware uses UBRR1=3, U2X1=0 and 8N1. At the nominal 16 MHz
+Mega clock, [Microchip AVR306 Table 3-1](https://www.microchip.com/content/dam/mchp/documents/OTH/ApplicationNotes/ApplicationNotes/Atmel-1451-Using-the-AVR-USART-on-tinyAVR-and-megaAVR-devices_ApplicationNote_AVR306.pdf#page=5)
+gives 250 kbaud (4 µs per bit). The following are ideal, gap-free repeated
+byte controls for the intended light-on-low polarity, not measured optical
+duty or an instruction to apply a peak current. Each byte includes a low
+start, eight LSB-first data bits and a high stop.
+
+| Repeated byte | Light-on share | Longest contiguous light-on interval |
+|---|---:|---:|
+| 0x00 | 90% | 36 µs |
+| 0x55 | 50% | 4 µs |
+| 0xFF | 10% | 4 µs |
+
+A held-low fault has no stop-bit duration bound. The transmitter absolute
+limit for peaking above 30 mA includes a 1 µs pulse-width ceiling and an
+average current ceiling of 30 mA (Broadcom p. 8). None of the ideal
+4 or 36 µs on intervals is a short-pulse exception. The receiver's
+±30 ns pulse-width distortion row (p. 11, notes c-f) is conditional on
+5-Mbaud PRBS-7 with 50% duty, specified optical edges, 5 kΩ / 20 pF test
+load and ideal alignment with the listed source and POF. The 250-kbaud
+unpeaked candidate and its different pattern/run lengths need their own
+dynamic evidence. These screening controls do not qualify the link.
+
 ## AFBR pin mapping and receiver interface
 
 Use the component table in [Broadcom pub-005771, pp. 6–8](https://docs.broadcom.com/doc/pub-005771).
@@ -124,10 +147,16 @@ Ioff guarantee at zero VCC. Do not assume the buffer enable makes
 all partially powered combinations safe. Verify no injection/back-power
 through either data or bias path. No live UART connect/disconnect is approved.
 
-The AFBR receiver also has a documented power-on-reset interval up to
-100 µs after its deactivation threshold (at the component's specified
-conditions). Keep RX disabled until supply qualification, that interval,
-and any additional application startup requirements have elapsed.
+The [AFBR receiver data sheet, p. 11, footnotes a and h](https://docs.broadcom.com/doc/pub-005771#page=11)
+lists POR release and assertion thresholds of 2.8 V and 2.6 V, respectively,
+and 100 µs release delay, all **typical at 25 °C and 5 V**. Neither a
+maximum release time nor guaranteed threshold corners are listed there;
+p. 12 Fig. 13 illustrates typical behavior. Do not infer a receiver-ready
+bound from those numbers or an arbitrary longer external delay, especially
+for the alternate filtered 3.3 V rail. Keep RX disabled until supply
+qualification, the separately established receiver-ready criterion and
+application startup requirements hold. A guaranteed corner timing bound
+or appropriate authorized bench evidence is still required.
 An MCU reset can change pin direction; require defined idle, no
 contention, no false startup frames and a fresh protocol epoch after
 power or reset events. The rail supervisor, isolation parts, regulator,
