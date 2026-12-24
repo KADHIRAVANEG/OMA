@@ -175,3 +175,105 @@ a safe standalone supervised electrical fixture, then observe actual
 B/RX rails, load, supervisor, OE, and independently armed LED feed
 together on a common time base across all power sequences and
 representative load patterns. The physical/release gates remain open.
+
+## Separate bounded repeated-load enclosure
+
+The single-step energy control above does not carry over to a train
+of load transitions without rechecking stored energy. A tighter
+independent LTI enclosure is possible when the source really is
+fixed, R/L/C are constant, and the external branch current history
+stays between 0 and Imax. Require initially settled load (equivalent
+to a constant history before the first step) or a bounded prior
+history with no extra homogeneous response from stored energy.
+It does not cover power-up into an uncharged capacitor or an
+independently energized node.
+
+For the same ideal circuit, the load-to-voltage drop transfer
+impedance is Z(s) = (Ls+R)/(LCs^2+RCs+1), obtained by eliminating
+the inductor current from L di/dt = Vs-Ri-v and C dv/dt = i-Iload.
+With a constant ideal source, the receiver voltage is Vs minus
+the convolution of Iload with the causal impulse response h
+of Z. For the general LTI convolution and integrability basis,
+see [MIT OpenCourseWare, Oppenheim, Lecture 5](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/431b597316940ea786c72a16b8cd6371_MITRES_6_007S11_lec05.pdf)
+(pp. 2-3); the component-specific derivation below is separate.
+
+The total signed impulse area is the DC gain R. Denote the
+magnitude of its negative area by N. The positive area is then
+R+N, and for all permitted current histories the convolution
+lies in [-Imax*N, Imax*(R+N)]. This gives a direct voltage
+enclosure without guessing the rise time, number of pulses,
+or assuming a previous transition has settled:
+
+    Vs_min - Imax*(R_max + N_max) <= v <= Vs_max + Imax*N_max
+
+For a fixed RLC set, define Z0=sqrt(L/C), zeta=R/(2*Z0),
+u=t/sqrt(LC). If zeta<1, put b=sqrt(1-zeta^2) and
+theta=pi-acos(zeta). The impulse-area density in u is
+
+    Z0*exp(-zeta*u)*(cos(b*u) + (zeta/b)*sin(b*u)).
+
+Its first zero occurs at theta/b. Integrating the density from
+that zero to infinity gives -Z0*exp(-zeta*theta/b).
+The next zero's tail is positive with a factor
+q=exp(-zeta*pi/b); hence the first negative lobe has
+magnitude Z0*exp(-zeta*theta/b)*(1+q).
+Successive negative lobes are smaller by q^2, giving
+
+    N = Z0*exp(-zeta*theta/b)/(1-exp(-zeta*pi/b)).
+
+At critical damping the density is Z0*exp(-u)*(1+u), and for
+overdamping the corresponding decaying cosh/sinh form is
+nonnegative, so N=0 for zeta>=1. The underdamped expression
+tends continuously to zero. For zeta<1, zeta/b and theta
+increase with zeta, so the numerator decreases and the
+denominator increases. N scales with Z0 at fixed zeta.
+Increasing R decreases N; increasing L/C increases Z0
+and decreases zeta, increasing N. Thus the negative area
+maximum on the proposed box is at R_min, L_max, C_min.
+Using it together with R_max conservatively encloses the whole
+box even though those two maxima need not coincide.
+
+| Conditional metric | Value |
+|---|---:|
+| Minimum damping ratio | 0.687082 |
+| Maximum negative impulse area | 0.057118397 ohm |
+| Allowance for repeated load at Imax=15 mA | 0.856776 mV |
+| Ideal repeated-load enclosure, LT1763 source | 3.208091-3.380857 V |
+| Ideal repeated-load enclosure, ADP7102 source | 3.222091-3.333857 V |
+| ADP7102 enclosure margin, worst lower recovery threshold | 6.394 mV |
+| ADP7102 enclosure margin, worst upper recovery threshold | 46.855 mV |
+
+At the fixed R_min/L_max/C_min corner, independent midpoint
+quadrature separates positive area ~0.7303184 ohm and negative
+area ~0.0571184 ohm, difference ~0.6732 ohm. In the numerical
+original-state sanity check, choose the full load on those
+historical intervals where h at the target observation is
+positive (for minimum voltage) or negative (for maximum
+voltage). This adversarial *synthetic* load history reaches
+approximately 3.223045224 and 3.234856776 V, respectively,
+from a 3.234 V fixed source; it tests the enclosure rather than
+asserting an actual receiver current waveform. The whole-box
+lower limit is smaller because it combines independent extrema.
+Checks also cover nonnegative critical/overdamped impulse
+response, near-critical continuity, both DC loads, and the
+monotonic corner selection.
+
+Reproduce this separate control without hardware:
+
+```sh
+python -m oma.a1_receiver_repeated_load
+pytest -q tests/test_a1_receiver_repeated_load.py
+```
+
+The candidate conclusion is narrowly useful: *bounded repeated
+receiver load alone*, for the ideal fixed-source and constant
+component box, cannot consume the proposed recovery margin.
+The remaining 6.394 mV is not an allocated allowance for real
+source ripple or regulator stability: those change the model.
+Prioritize calibrated B3.3 and RX3.3 voltage and receiver current
+on a common time base, measured effective filter values,
+regulator loop/load interaction and all power/initial charge
+sequences. Coupled LED loading of the source, unidentified
+parasitics and actual receiver readiness remain open. This
+does not establish continuous physical valid rail or any
+fabrication, release, or physical service claim.
