@@ -1,0 +1,125 @@
+# Target B first interface: CM5 UDP over a switched Gigabit uplink
+
+**Status: proposed.** This is a finite first Target B interface, not a
+motherboard bridge implementation. The existing [bridge requirements](../../hardware/motherboard/interfaces/bridge-contract.md)
+retain the separate PCIe, DDR, accelerator, and storage research gates.
+The 250 kb/s Target A UART prototype does not validate those interfaces
+or this Gigabit Ethernet design.
+
+## Exact boundary
+
+Use two Raspberry Pi Compute Module 5 units on stock CM5IO carriers. Each
+Pi terminates IPv4/UDP at a user-space datagram socket: the Raspberry Pi
+Linux network stack drives the RP1 Gigabit MAC, the on-module Broadcom
+BCM54210PE PHY, and the carrier's RJ45 magjack. Identify the actual NIC by
+device path and MAC; do not require the interface name to be `eth0`.
+The CM5 hardware and kernel documentation are design inputs, not evidence
+that a specific unit negotiated a link. The internal RP1 connection is
+not the routed experiment interface.
+
+```text
+CM5 A app ↔ Linux/RP1/PHY ↔ RJ45 ─ unchanged copper ─ switch A access
+                                                      │
+                       switch A SFP ═ uplink ═ switch B SFP
+                                                      │
+CM5 B app ↔ Linux/RP1/PHY ↔ RJ45 ─ unchanged copper ─ switch B access
+```
+
+The switches forward Ethernet frames; no IP routing, CPU/debug GPIO, PCIe
+tunneling, memory transactions, or OMA POF adapter are in this path. The
+fiber arm is 1000BASE-SX duplex multimode fiber with correct TX-to-RX
+polarity. The copper arm is 1000BASE-T with copper SFPs in the same cages;
+both 1 Gb/s full duplex. Switches, cage assignments, access cables, access
+ports, host roles, and the rest of the switch configuration stay fixed.
+Cisco C1200-16T-2G with two MGBT1 or two MGBSX1 modules is a candidate
+stack, not a purchased or qualified configuration. Verify exact switch
+model/firmware, supported hardware and module revisions, negotiation,
+fiber type, minimum reach and receive-power limits before use. Native RJ45
+uplink is a different comparison and cannot silently substitute. The
+same-cage comparison still changes the transceiver and medium together.
+
+Power the CM5 hosts separately, without PoE. If measuring energy for this
+stage, meter both switches' AC inputs together and retain both switches'
+module and supply costs. CM5 power is outside that measurement plane.
+Record enclosure, thermal/fan condition, switch background settings and
+config changes. A whole-assembly power experiment needs a separately
+declared boundary for both variants; do not add vendor typical watts.
+
+## One controlled service profile
+
+- Isolated, untagged test segment with no default route on the test NICs;
+  for example 192.0.2.1/30 and 192.0.2.2/30 on this private segment only
+  ([RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)). Record NIC-to-port
+  mapping and verify the peer uses the wired test interface. Control/log
+  traffic remains on a separate interface or local console; warm ARP before
+  accepted windows and avoid changing offloads system-wide.
+- Use one connected IPv4 UDP socket on each host, bound to its own
+  test-interface address and port 46000. Both sockets send and receive
+  simultaneously with distinct OMA1 stream IDs bound to direction and
+  capture epoch. OMA1 is the existing experimental envelope, not a
+  production transport: 20-byte header, 4-byte CRC, up to 1448 useful bytes.
+  Accept only known stream, sequence, full datagram, and verified payload.
+  Check the 1500-byte path MTU; reject fragmentation or ambiguous aggregate
+  boundaries. Keep successful-send evidence, unique receiver receipts,
+  duplicates, truncation, refusal and missing/unknown coverage separate.
+- One initial **planning** offer point is 10,000 datagrams/s per direction
+  with 1448 useful bytes each. That is 115.84 Mb/s offered useful payload
+  and about 123.04 Mb/s nominal wire load in each direction (1538 byte-times
+  per datagram, including preamble and gap). Start below this if storage,
+  meter or host preparation is incomplete. Fix direction-specific pacing
+  and tolerance before opening the comparative window; no catch-up bursts
+  or in-window retries. No assumption that offered and delivered rates
+  match. Check [the existing Ethernet planner](../research/pilot-ethernet-ceiling.md)
+  and [storage budget](../research/pilot-capture-storage.md) before choosing
+  durations. At this rate a 600 s duplex arm would contain 12 million
+  datagrams, or 17.664 GB of UDP bytes before logs/hex encoding.
+- UDP itself has no flow control, retransmission, or delivery guarantee.
+  Restrict this non-adaptive pacing to the controlled isolated bench, not
+  a production endpoint. Record operational EEE and Ethernet PAUSE per
+  applicable hop; use one fixed compatible configuration within a comparison
+  and never interpret PAUSE counters as application backpressure time.
+  Receive buffer overflow, truncation, bad payload, missing receipt and
+  loss after a link event are different conditions. Do not infer PHY BER
+  from any single software counter or from zero observed missing packets.
+- Recovery is deliberately fail-and-rerun: link-down, renegotiation,
+  changed endpoint/clock epoch, or collector/storage fault quarantines
+  the whole comparison window and retains its rejected row. Stop the
+  workload; verify correct cable/module plus 1 Gb/s full duplex at both
+  uplink ends and both CM5-facing links; rewarm, perform the predetermined
+  settle check, and use fresh capture and stream IDs in a prespecified
+  replacement slot if allowed. A stale datagram cannot qualify the new
+  stream. UDP restoration after an operator reset is not proof of
+  transparent device recovery or a recovery-time guarantee.
+
+## Independent gates and next software step
+
+| Gate | Required acceptance evidence | Claim it may support |
+|---|---|---|
+| B0, socket semantics | Connected IPv4 sockets with local positive and wrong-stream/truncation negative controls; closed raw capture independently decoded and matched to exact offered payload | OMA1 socket/normalization behavior for this software environment only |
+| B1, same-medium bench | Freeze stock CM5/CM5IO and switch profiles; verify cages, rates, directions, polarity, optical operating window (for fiber), complete application receipts, independent same-medium reconnect and recovery control, meter resolution and clock evidence | Feasible workload and repeatable measurement method on the named setup, not an energy advantage |
+| B2, paired trial | B1 qualified for both arms; matched directional delivered useful bit rates with a predeclared tolerance and integrity/coverage criterion; registered actual half-open AC and service windows, both-switch energy, fixed block roster with misses retained, bounded uncertainty and useful effect threshold | Comparative AC energy per delivered useful bit at the named Gigabit settings only |
+| B3, board integration | Actual optical-engine or carrier design, electrical host interface, signal integrity, optical margin/variation, thermal/rail evidence, reset and independent validation of the claimed function | Only the implemented and measured board function; cannot transfer B2 to PCIe, DDR, coherence or the 32 Gb/s model |
+
+For B0, the next acquisition change is to use the same frozen schedule and
+raw writer from the [independent Unix-socket rehearsal](../research/pilot-local-independent-acquisition.md)
+but swap only the adapter for two IPv4 UDP sockets. Verify `recvmsg` length,
+`MSG_TRUNC` and expected peer, then feed existing
+[OMA1 raw receipt replay](../research/pilot-raw-receipts.md). Confirm late and
+would-block decisions are retained; maintain separate receiver coverage.
+Use loopback first, not a public network. Run B1 only after authorization
+and actual test equipment are available. On B2, compose the
+[timed roster audit](../research/pilot-timed-roster.md),
+[physical path identity](../research/pilot-physical-path.md),
+and use the paired energy calculation. Do not let a time check hide a missing
+calibration or complete source. No stage advances on vendor specifications
+alone; no hardware was tested for this design.
+
+## Primary references
+
+- Raspberry Pi [CM5 datasheet, Ethernet section](https://pip-assets.raspberrypi.com/categories/944-raspberry-pi-compute-module-5/documents/RP-008180-DS-8-cm5-datasheet.pdf#page=8),
+  [CM5IO datasheet, Ethernet section](https://pip-assets.raspberrypi.com/categories/1097-raspberry-pi-compute-module-5-io-board/documents/RP-008182-DS/cm5io-datasheet.pdf#page=7),
+  and [RP1 controller documentation](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/io-controllers/rp1.adoc).
+- Cisco [Catalyst 1200 series data sheet](https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-1200-series-switches/nb-06-cat1200-ser-data-sheet-cte-en.html)
+  and [Catalyst 1200/1300 switch transceiver documentation](https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/Administration-Guide/catalyst-1200-admin-guide/status-and-statistics.html).
+- IETF [UDP usage guidelines, RFC 8085](https://www.rfc-editor.org/rfc/rfc8085)
+  and [Linux UDP API](https://man7.org/linux/man-pages/man7/udp.7.html).
