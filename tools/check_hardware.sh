@@ -21,3 +21,5 @@ cad_python=${OMA_CAD_PYTHON:-python}
 "$cad_python" cad/source/verify_step.py
 python tools/record_hardware_evidence.py
 python -m pytest -q
+printf '%s\n' "Tool execution: PASS (scheduled commands completed; not a hardware validation verdict)"
+printf '%s\n' "See docs/verification/artifact-evidence.json for independent design-rule, requirement, validation and release verdicts."

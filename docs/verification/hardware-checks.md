@@ -9,7 +9,7 @@ artifacts are review envelopes. M3 has no physical evidence.
 
 | Check | Evidence | Result |
 |---|---|---|
-| KiCad 10.0.8 ERC | erc.json | 0 errors / warnings; no exclusions |
+| KiCad 10.0.8 ERC | erc.json | 0 reported errors / warnings; see configured checks |
 | KiCad 10.0.8 routed PCB, refilled planes | drc.json | 0 violations; 0 unconnected items |
 | Schematic/PCB parity | drc.json + prototype.net.xml | 0 parity issues; signal nets cross-checked against design.json |
 | C host protocol, GCC ASan/UBSan | firmware-host-test.txt | Standard CRC vector, PRBS period, corruption, recovery, loss/wrap and 10000 frames pass |
@@ -27,7 +27,9 @@ into a user-local cache, and OCP was installed in a separate Python 3.12 environ
 No tool binaries/libraries are included in the repository. Set `KICAD_STOCK_DATA_HOME`
 to the extracted share/kicad path when using that isolated KiCad installation;
 otherwise its API schema path logs an installation diagnostic. Setting the resource
-path resolves that diagnostic. No ERC/DRC warnings are suppressed. Normal image-
+path resolves that diagnostic. The recorded reports include error and warning severities and list
+checks ignored by their configured rule sets. Zero reported findings is not
+evidence that all possible design rules were enabled. Normal image-
 handler debug messages from the isolated tool do not describe circuit violations.
 
 An initial DRC caught courtyard overlap and via clearance faults; those were
@@ -50,7 +52,24 @@ rail/logic margin, solder/thermal/connector process review, fabricator rules and
 cost/availability quotes. Physical acceptance and all actual measurements remain
 pending. No Gerbers, drill or assembly-position release files were generated.
 
-VERDICT: PASS
+## Independent verdicts
+
+| Scope | Verdict | Interpretation |
+|---|---|---|
+| Tool execution | Recorded reports available | Historical native and software reports exist; runner completion and hosted CI are separate. |
+| Design-rule checks | PASS | Zero recorded ERC, DRC, unconnected and schematic-parity findings under the recorded configuration. |
+| Requirement closure | BLOCKED | A-05 analytical optical window FAIL: overload margin -1.4 dB, or -2.4 dB after the 1-dB reserve. Other laboratory and independent review gates remain open. |
+| Physical hardware validation | NOT AVAILABLE | No fabricated, assembled or measured prototype evidence. |
+| Fabrication release | NOT RELEASED | Independent sign-offs and approved process required. |
+
+The machine-readable [artifact-evidence.json](artifact-evidence.json) records
+these distinctions and the SHA-256 digests of the underlying reports and design
+inputs. It is not an overall hardware pass. To verify its consistency without
+running native tools, use `python tools/record_hardware_evidence.py --verify`.
+A successful software runner establishes only that its scheduled commands
+completed; it does not override the optical requirement failure or authorize
+fabrication. This reporting revision summarizes existing reports without
+rerunning the native tools or rebinding changed design inputs.
 
 ## Typography-only refresh (24 December 2026)
 

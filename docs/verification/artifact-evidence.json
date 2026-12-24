@@ -1,7 +1,32 @@
 {
-  "status": "Design-rule checked",
+  "tool_execution": {
+    "status": "Recorded reports present",
+    "scope": "This summary does not execute tools or establish hosted CI status."
+  },
+  "design_rule_checks": {
+    "status": "PASS",
+    "finding_counts": {
+      "erc": 0,
+      "drc": 0,
+      "unconnected_items": 0,
+      "schematic_parity": 0
+    },
+    "scope": "Recorded native ERC/DRC and parity checks under the report configuration."
+  },
+  "requirement_closure": {
+    "status": "BLOCKED",
+    "reference_optical_window_A05": "FAIL",
+    "scope": "Analytical screen only; physical acceptance and sign-offs remain open.",
+    "analytical_release_blockers": [
+      "Short-link receiver overdrive window is not closed",
+      "60-mA optical guarantees do not cover the full resistor-driven current range",
+      "Footprints, rail tolerance and endpoint levels need independent review",
+      "No procurement, physical assembly or measured operation"
+    ]
+  },
   "hardware_validation": "Not available",
-  "note": "Hashes guard stale evidence; native reports and laboratory gates are separate.",
+  "fabrication_release": "NOT RELEASED",
+  "note": "No overall hardware PASS; native findings and laboratory gates are separate.",
   "inputs_sha256": {
     "hardware/prototype/design.json": "a7ad56c08f36b3744c38db2d7bf5a9a8c5dbbe539594d3bda9b8bd3523455c82",
     "hardware/prototype/schematics/oma_link_adapter.kicad_sch": "039f4a64944dc8a30177e1183d09078ce8f02e8a868e7808bff1c9e222111a2a",
@@ -15,5 +40,10 @@
     "fpga/rtl/oma_prbs7.v": "a4440571f2db4be0ee3aca1960b7453b1daa7b6102f2e9b72379aadf7c97e4aa",
     "fpga/testbench/tb_prbs7.v": "29de0f59752061ddaba95e146fcce206eec3d48a44151610e917119caa3c1889",
     "src/oma/engineering.py": "f5569b00dd1765cd197298044b04d7ce4add41a7c62c7fb49220bb47cff1c698"
+  },
+  "reports_sha256": {
+    "docs/verification/erc.json": "cb87e5e9110296ac5fe6d19fbc3c59817d4ac593e7d546653acc0fe765e22254",
+    "docs/verification/drc.json": "03e62881944fe2f9f23ac7ec1c7254951cfb9e6eb4b323b22f6e01a1627456b5",
+    "photonics/link-budget/prototype-budget.json": "d7b44acf346105cb2a3ce29e6078f064030d734b0a214d2e15a7ac51f88a0b0d"
   }
 }
