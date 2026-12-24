@@ -136,3 +136,58 @@ pytest -q tests/test_a1_dual_window.py
   threshold/arm/optical behavior, regulator/filter interactions and
   all six verification gates remain open. No new hardware selected
   for purchase or fabrication.
+
+## Sense-tap measurement loading
+
+An otherwise suitable voltage probe can change static qualification.
+For example, the [Tektronix P6139B/P5050B instructions, p. 2](https://download.tek.com/manual/P6139B-P5050B-User-071271001.pdf)
+specify DC system input resistance 10 Mohm +/-0.5% with the
+compatible instrument, and P6139B input capacitance under 8 pF.
+This is a source example, not confirmed equipment inventory.
+The probe return must be the same verified local reference; an
+earth-referenced probe must not be floated. This is not an
+instruction to attach probes to powered equipment.
+
+A resistive probe placed at a divider tap adds Vth/Rprobe
+to the current drawn from that tap. With the earlier divider
+model the additional rail-referred threshold shift is
+
+    Vshift = Vth*Rtop/Rprobe.
+
+Its maximum in the RX lower-threshold case occurs with
+Vth=0.5025 V, Rtop=53734 ohm and minimum probe resistance
+9.95 Mohm: +2.714 mV. The previously computed maximum
+unloaded threshold 3.214774 V rises to about 3.217488 V,
+above the conditional 3.216551 V minimum rail. Thus the
+positive 1.777 mV model margin becomes -0.937 mV with this
+load: containment is no longer established. That does not
+predict an actual false reset.
+
+For this exact model, a probe's *guaranteed minimum* effective
+DC resistance must be strictly greater than 15.197 Mohm
+merely to preserve positive lower clearance, or greater
+than 21.148 Mohm to leave 0.5 mV. These requirements do not
+include capacitive loading, calibration uncertainty, ground
+offset or other parasitics. Input resistance is not inferred
+from an instrument's bandwidth or a nominal attenuation label.
+
+Prefer qualification at the actual low-impedance RX supply
+and monitor output while the precision tap is not loaded.
+If a tap must be characterized, use an independently reviewed
+measurement chain whose total loading and reference uncertainty
+are included in the circuit budget; record whether the probe
+is present for every result. A compensated, bandwidth-rated
+probe still needs a dynamic loading review and a common
+timebase. A quiet reset output does not prove continuous
+in-band rail operation. Do not algebraically correct a measured
+dynamic reset waveform from the DC loading formula.
+
+The conditional arithmetic and an independent loaded nodal
+solution can be reproduced without hardware:
+
+```sh
+pytest -q tests/test_a1_probe_loading.py
+```
+
+No actual scope, probe, lab access or physical performance
+is established by this control.
