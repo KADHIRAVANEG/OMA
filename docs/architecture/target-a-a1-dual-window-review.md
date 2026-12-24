@@ -274,3 +274,75 @@ pytest -q tests/test_a1_a5_offfeed.py
 
 No arm circuit, gate closure, hardware purchase, or dynamic
 qualification follows from this conditional alternative.
+
+## Qualifying the nA tap-current budget
+
+The higher-impedance divider candidate assumes total signed
+current into the tap, apart from defined divider currents,
+within +/-50 nA at the threshold. The LTC2962's specified
+input-current condition accounts for up to 15 nA; the proposed
+board and attached measurement-path budget is the remaining
+35 nA. These are separate from the microampere B-off feed
+budget and cannot be inferred from a continuity test.
+
+A nonintrusive estimate by KCL would subtract two large
+divider currents:
+
+    Iresidual = (Vrail - Vtap)/Rtop - Vtap/Rbottom - Iprobe
+
+Here Iprobe represents independently bounded added measurement
+current at the *same* actual operating condition. If the probe
+changes the condition, the corrected arithmetic does not
+establish the unobserved unprobed behavior. The sign convention
+is current drawn from a tap into non-divider paths. Use signed
+bounds for all terms rather than assuming the midpoint is the
+truth.
+
+For an invented zero-residual 348 kohm / 40.2 kohm divider at
+0.5 V tap, nominal rail is 4.828358 V and each divider current
+is about 12.438 uA. Even with perfectly known voltages,
+independent +/-0.25% total resistance uncertainty gives a
+residual enclosure [-62.189,+62.189] nA. This cannot establish
+the 50 nA limit. Hypothetical actual resistance characterization
+to +/-0.02%, rail voltage bounds +/-1 mV, and tap voltage bounds
++/-0.2 mV reduce that specific example to [-13.399,+13.398] nA.
+These are not the selected meter's specifications or demonstrated
+measurement capabilities. A 10 Mohm tap load itself draws about
+50 nA at 0.5 V; unallocated probe paths invalidate the comparison.
+
+The alternative is a lab-reviewed direct low-current characterization
+of a representative board/tap fixture at the relevant bias,
+temperature and power states. The
+[Keithley 6485 specification, p. 3](https://download.tek.com/datasheet/6485.pdf)
+is a candidate instrument reference, not inventory: its 200 nA
+range has one-year accuracy of +/- (0.2% of reading +10 pA)
+at 18-28 C, 0-70% RH with 1 PLC integration and specified
+warm-up. At 50 nA that term is 0.11 nA, before fixture, bias,
+zero drift and voltage perturbation. The stated input burden
+under 200 uV also needs review against actual forced tap
+potential and the source impedance; it is not zero. The
+different speed/noise specifications do not establish 4 us
+waveform or transient coverage.
+
+Follow the [Tektronix low-level measurement guidance concerning
+guarding, generated current, leakage and settling](https://www.tek.com/en/documents/product-article/keithley-low-level-measurements-handbook---eighth-edition).
+A future supervised fixture should record the instrument and
+calibration identity, actual bias, range, integration and
+environment, fixture-only zero/leakage bounds before and after,
+actual terminal voltage and settled signed current; retain
+overrange/invalid observations. Protect the instrument and DUT
+under reviewed grounding and current-limiting conditions;
+do not attach a meter to an unreviewed powered board.
+Do not let a guard change the intended PCB leakage path and
+then generalize that artificial measurement to an unguarded board.
+
+Reproduce the interval arithmetic and independent nodal control:
+
+```sh
+pytest -q tests/test_a1_sense_current.py
+```
+
+A qualified bound must cover the actual environmental and
+operating states. Neither an instrument resolution, a nominal
+insulation-resistance check, nor a passing synthetic enclosure
+closes the physical gate.
