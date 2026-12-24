@@ -59,3 +59,20 @@ def test_replay_archived_control_can_abstain_fail_and_pass(tmp_path, capsys):
         adjusted.write_text(json.dumps(data))
         assert main([str(plan), str(adjusted)]) == 0
         assert json.loads(capsys.readouterr().out)["result"]["status"] == expected
+
+
+def test_cli_refuses_overlapping_shared_reconnect_fixture(capsys):
+    from pathlib import Path
+
+    fixtures = Path(__file__).resolve().parents[1] / "docs" / "research" / "fixtures"
+    with pytest.raises(SystemExit) as err:
+        main(
+            [
+                str(fixtures / "pilot-reconnect-plan-synthetic.json"),
+                str(fixtures / "pilot-reconnect-overlapping-witness-synthetic.json"),
+            ]
+        )
+    assert err.value.code == 2
+    out = capsys.readouterr()
+    assert out.out == ""
+    assert "distinct physical transition witnesses overlap" in out.err

@@ -65,3 +65,46 @@ over separate 100 s windows give a +20 to +50 mW difference. The interval
 straddles the 40 mW allowance, so the overall screen stays unresolved
 despite three qualifying controls. The test suite also replays a known
 failure and an exact upper-bound pass. No hardware supplied these numbers.
+
+## Reconcile overlapping observation spans
+
+Separate attempt exports can disagree about one physical history. For a
+single setup and clock, the same event ID must describe the same interval
+and resulting state. Distinct event IDs must not overlap in time; any
+reported event intersecting an attempt's declared continuous observation
+span must appear in that attempt's history. If the declarations conflict,
+resolve the original event records rather than inventing new IDs or
+counting the same reconnect twice. A common identified event may still
+support separate idle and loaded observations with nonoverlapping
+measurement windows.
+
+A regression control uses four distinct 100 µs loaded observation windows:
+one before/after pair at [0,100) and [240,340), the other at [100,200) and
+[340,440). Their complete observation spans [0,340) and [100,440)
+respectively claim two differently named same-medium reconnects,
+[205,215) and [206,216). Both isolated attempts appear to meet the
+settling and power budget. Along with two valid idle controls they
+previously produced `screen_pass`, even though these overlapping event
+witnesses cannot establish two independent physical reconnects.
+The combined audit now refuses that contradiction. Even two disjoint
+events must not be omitted from overlapping complete logs; if both
+events actually occurred, include both and let the single-reconnect
+gate withhold the attempt where appropriate.
+
+This is an invented software regression, not a physical finding.
+The consistency check cannot prove the history is complete or authenticate
+timestamps. It prevents contradictory declarations from making a
+negative control appear more replicated than its supplied evidence.
+
+Replay the same counterexample scaled to 100-second windows and 8 W
+exact illustrative means against the existing synthetic plan:
+
+```sh
+PYTHONPATH=src python -m oma.pilot_reconnect_io \
+  docs/research/fixtures/pilot-reconnect-plan-synthetic.json \
+  docs/research/fixtures/pilot-reconnect-overlapping-witness-synthetic.json
+```
+
+On the preceding implementation the CLI returned `screen_pass`; now
+it exits 2 with a conflicting-transition message and emits no passing
+report. The original unresolved fixture is unchanged.
