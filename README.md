@@ -11,17 +11,19 @@
 
 **An independent research initiative toward optical-first computer motherboard communication.**
 
-**Project Status:** Conceptual Architecture & Feasibility Research  
+**Project Status:** Phase 2 simulation study complete; Phase 3 experimental preparation<br>
 **Version:** 0.1.0 - Research Foundation  
 **Repository Visibility:** Public  
 **Usage Rights:** All Rights Reserved  
 **Research Domain:** Computer Architecture, Silicon Photonics, Optical Interconnects, Hardware Systems
 
+[Research evidence and replay command](#12-current-project-status) | [Development roadmap](#11-development-roadmap)
+
 ---
 
 ## 1. Overview
 
-OMA (Optical Motherboard Architecture) is a proposed computing hardware architecture that investigates replacing a substantial proportion of conventional high-speed electrical motherboard data interconnects with optical communication pathways.
+OMA (Optical Motherboard Architecture) is a proposed computing hardware architecture that investigates using optical communication for selected high-bandwidth motherboard data paths while retaining electrical interfaces where appropriate.
 
 Modern motherboards rely on conductive traces to transfer electrical signals between processors, memory controllers, chipsets, expansion interfaces, and other electronic components.
 
@@ -316,39 +318,60 @@ acceptance gates.
 
 ## 12. Current Project Status
 
-OMA is currently a research concept.
+**Evidence snapshot (24 December 2026):** the assumption-bounded comparison
+is reproducible, the bench method has been rehearsed in software, and the
+hardware tests remain pending. OMA is not a functioning optical motherboard.
 
-No complete optical motherboard has been manufactured or validated under this project.
+| Research result | Current evidence | Limitation |
+| --- | --- | --- |
+| Matched-link comparison | [20-case hypothetical study](docs/research/matched-link.md): 3 copper-lower, 3 optical-lower, 3 unresolved, 6 withheld at positive load, 5 idle | 32 Gb/s per direction is a model input, not measured throughput |
+| Parameter sensitivity | [Controls](docs/research/matched-link-controls.md): utilization, power and feasibility assumptions | Lower modeled watts do not establish hardware energy savings |
+| Repeated local software control | [Eight independent-offer trials](docs/research/pilot-local-repeatability.md): 799/800 vs 585/800 exact retained payloads out of 800 planned offers per direction without/with a planned collector pause | Anonymous local Unix datagrams; not Ethernet loss, PHY errors or meter data |
+| Measurement qualification | [Operator run card](docs/research/pilot-operator-run-card.md), [reconnect gate](docs/research/pilot-reconnect-readiness.md), [meter reference screen](docs/research/pilot-meter-transfer-check.md) | Actual switch, meter and full-window evidence required |
+| Physical design | [Target A design candidate](hardware/prototype/README.md) and [CM5 fit screen](docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md) | Design-rule and nominal CAD checks are not physical fit or electrical validation |
+| Verification | [GitHub Actions](https://github.com/KADHIRAVANEG/OMA/actions), 860 Python tests at the evidence snapshot | Automated checks do not certify fabrication or product performance |
 
-Any initial diagrams, performance estimates, and simulations are conceptual or model-based unless explicitly marked as experimentally verified.
+### Reproduce the matched-link study
 
-The repository will track research progress transparently.
+From the repository root, using Python 3.12 or newer:
+
+```sh
+PYTHONPATH="$PWD/src" python3 -B -S -P -m oma.matched_link \
+  benchmarks/matched-link-hypothetical.json --output results/matched-link.json
+sha256sum results/matched-link.json
+```
+
+Frozen output SHA-256:
+`9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c`.
+
+The [model documentation](docs/research/matched-link.md) defines the inputs
+and interpretation. In this input set, about 25.96 cm is the conservative joint
+loss-budget limit, not a measured maximum reach or energy crossover by distance. A digest match demonstrates reproducibility, not
+accuracy of a real link. For the first physical session, establish
+same-medium repeatability and independently matched delivered traffic
+before using both switch AC inputs to compare copper and fiber. The
+Gigabit pilot cannot validate 32 Gb/s motherboard performance.
 
 ## 13. Repository Organization
 
 ```text
 OMA/
-├── README.md
-├── LICENSE
-├── NOTICE.md
-├── CONTRIBUTING.md
-├── SECURITY.md
-├── docs/
-│   ├── architecture/
-│   ├── research/
-│   ├── specifications/
-│   └── feasibility/
-├── diagrams/
-├── simulations/
-│   ├── models/
-│   ├── scenarios/
-│   └── tests/
-├── hardware/
-│   ├── concepts/
-│   └── interfaces/
-├── benchmarks/
-├── references/
-└── tools/
+|-- README.md
+|-- LICENSE
+|-- docs/             Architecture, research, requirements, verification
+|-- src/oma/          Analytical models and measurement evidence tools
+|-- scenarios/        Hypothetical scenario inputs
+|-- benchmarks/       Reproducible matched-link study inputs
+|-- tests/            Software and artifact checks
+|-- hardware/         Prototype and motherboard design candidates
+|-- cad/              Parametric and nominal mechanical artifacts
+|-- firmware/         Target A diagnostic endpoint implementation
+|-- fpga/             Portable test logic
+|-- manufacturing/   Proposed procedures and gates
+|-- photonics/       Optical design calculations
+|-- references/      Bibliography and source register
+|-- tools/           Research and engineering utilities
+`-- visualization/   Interactive architecture workbench
 ```
 
 ## 14. Research Integrity
@@ -408,7 +431,7 @@ No guarantees are made regarding performance, reliability, manufacturability, co
 **Research Focus:** Optical Interconnects and Photonic Motherboard Communication  
 **Project Initiator:** Kadhiravan EG  
 **Initial Research Year:** 2026  
-**Status:** Early-stage conceptual research
+**Status:** Model-based feasibility study and experimental preparation
 
 ---
 
@@ -416,8 +439,8 @@ No guarantees are made regarding performance, reliability, manufacturability, co
 
 ## Working research foundation and interactive workbench
 
-The original project description above is preserved. The implementation below
-adds an analytical software foundation; it does not validate physical hardware.
+The implementation provides the analytical software foundation and local
+architecture workbench; it does not validate physical hardware.
 
 ```bash
 python3 -m venv .venv
@@ -436,8 +459,8 @@ hypothetical. The CLI prints raw/useful bandwidth and modeled power. JSON includ
 all assumptions, propagation/packet latency, loss, availability and energy metrics.
 See [model equations](docs/research/models.md), [assumptions](docs/research/assumptions.md),
 [limitations](docs/research/limitations.md), and [next milestones](docs/roadmap.md).
-The roadmap checkboxes above remain the original conceptual plan, not a hardware
-completion claim; current software capabilities are listed in
+The roadmap checkboxes above identify completed deliverables at their stated
+evidence levels, not a hardware completion claim; software capabilities are listed in
 [system requirements](docs/specifications/system-requirements.md).
 
 The interactive model is local in [`visualization/`](visualization/README.md):
