@@ -17,6 +17,8 @@
 **Usage Rights:** All Rights Reserved  
 **Research Domain:** Computer Architecture, Silicon Photonics, Optical Interconnects, Hardware Systems
 
+[Research evidence and replay command](#12-current-project-status) | [Development roadmap](#11-development-roadmap)
+
 ---
 
 ## 1. Overview
@@ -324,7 +326,7 @@ hardware tests remain pending. OMA is not a functioning optical motherboard.
 | --- | --- | --- |
 | Matched-link comparison | [20-case hypothetical study](docs/research/matched-link.md): 3 copper-lower, 3 optical-lower, 3 unresolved, 6 withheld at positive load, 5 idle | 32 Gb/s per direction is a model input, not measured throughput |
 | Parameter sensitivity | [Controls](docs/research/matched-link-controls.md): utilization, power and feasibility assumptions | Lower modeled watts do not establish hardware energy savings |
-| Repeated local software control | [Eight independent-offer trials](docs/research/pilot-local-repeatability.md): 799/800 vs 585/800 exact retained offers per direction without/with a planned collector pause | Anonymous local Unix datagrams; not Ethernet loss, PHY errors or meter data |
+| Repeated local software control | [Eight independent-offer trials](docs/research/pilot-local-repeatability.md): 799/800 vs 585/800 exact retained payloads out of 800 planned offers per direction without/with a planned collector pause | Anonymous local Unix datagrams; not Ethernet loss, PHY errors or meter data |
 | Measurement qualification | [Operator run card](docs/research/pilot-operator-run-card.md), [reconnect gate](docs/research/pilot-reconnect-readiness.md), [meter reference screen](docs/research/pilot-meter-transfer-check.md) | Actual switch, meter and full-window evidence required |
 | Physical design | [Target A design candidate](hardware/prototype/README.md) and [CM5 fit screen](docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md) | Design-rule and nominal CAD checks are not physical fit or electrical validation |
 | Verification | [GitHub Actions](https://github.com/KADHIRAVANEG/OMA/actions), 860 Python tests at the evidence snapshot | Automated checks do not certify fabrication or product performance |
@@ -343,7 +345,8 @@ Frozen output SHA-256:
 `9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c`.
 
 The [model documentation](docs/research/matched-link.md) defines the inputs
-and interpretation. A digest match demonstrates reproducibility, not
+and interpretation. In this input set, about 25.96 cm is the conservative joint
+loss-budget limit, not a measured maximum reach or energy crossover by distance. A digest match demonstrates reproducibility, not
 accuracy of a real link. For the first physical session, establish
 same-medium repeatability and independently matched delivered traffic
 before using both switch AC inputs to compare copper and fiber. The
