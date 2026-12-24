@@ -66,3 +66,5 @@ bounded received optical rise/fall and bright/weak powers at the same
 reference plane, rail/temperature/path coverage, and a qualified UART
 trial. No A1 schematic, circuit validation, purchase or fabrication is
 represented by this note. Leave A0 unchanged and blocked.
+
+The next review artifact is the [A1 pin/net and power-state register](../architecture/target-a-a1-interface-review.md). Its explicit unresolved boundaries prevent it from being used as an approved schematic or fabrication package.
