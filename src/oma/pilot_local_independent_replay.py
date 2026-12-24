@@ -15,9 +15,12 @@ from oma.pilot_frame_io import iter_raw_receipts
 from oma.pilot_local_independent import (
     CAPTURE,
     COLUMNS,
+    IPV4_CAPTURE,
+    IPV4_CLASSIFICATION,
     MAX_COUNT,
     MAX_DURATION_US,
     REPORT,
+    UNIX_CLASSIFICATION,
 )
 from oma.pilot_local_stream import DIRECTIONS, EPOCH, STREAMS
 from oma.pilot_offer_schedule import AttemptTime, OfferSchedule, audit
@@ -83,7 +86,14 @@ def _offers(
 
 
 def replay(
-    directory: Path, count: int, size: int, period_us: int, tolerance_us: int, pause_us: int
+    directory: Path,
+    count: int,
+    size: int,
+    period_us: int,
+    tolerance_us: int,
+    pause_us: int,
+    *,
+    ipv4_loopback: bool = False,
 ) -> dict[str, object]:
     """Check against an independently supplied relative plan, not log-derived counts."""
     if any(type(v) is not int for v in (count, size, period_us, tolerance_us, pause_us)):
@@ -96,10 +106,12 @@ def replay(
         and 0 <= pause_us <= count * period_us <= MAX_DURATION_US
     ):
         raise ValueError("outside bounded local rehearsal parameters")
+    capture = IPV4_CAPTURE if ipv4_loopback else CAPTURE
+    classification = IPV4_CLASSIFICATION if ipv4_loopback else UNIX_CLASSIFICATION
     report: Any = json.loads(_read(directory / REPORT))
     if (
-        report["classification"] != "linux_local_independent_offer_only"
-        or report["capture"] != CAPTURE
+        report["classification"] != classification
+        or report["capture"] != capture
         or report["epoch"] != EPOCH
         or report["capture_complete"] is not False
         or report["service_qualified"] is not False
@@ -120,6 +132,10 @@ def replay(
         entry = report["directions"][direction]
         if entry["stream_id"] != stream:
             raise ValueError("wrong stream")
+        if ipv4_loopback and (
+            type(entry.get("receive_buffer_bytes")) is not int or entry["receive_buffer_bytes"] <= 0
+        ):
+            raise ValueError("missing actual receive buffer size")
         root = directory / direction
         offers = _verified(root / "offer-outcomes.csv", entry["offers"])
         raw = _verified(root / "raw-receipts.csv", entry["raw"])
@@ -130,7 +146,7 @@ def replay(
         seen = set()
         for observed in iter_raw_receipts(
             io.StringIO(raw),
-            capture=CAPTURE,
+            capture=capture,
             direction=direction,
             epoch=EPOCH,
             stream_id=stream,
@@ -149,7 +165,10 @@ def replay(
             ):
                 raise ValueError("receipt incompatible with local returned offer")
             seen.add(seq)
-        if seen != set(successes):
+        # UDP send success only means accepted by the local socket API. It
+        # does not establish receiver delivery, even on loopback. Unix mode
+        # retains its original stricter local queue reconciliation contract.
+        if not ipv4_loopback and seen != set(successes):
             raise ValueError("returned offer missing exact retained receipt")
         if entry["writer"] != {
             "observed": len(seen),
@@ -165,11 +184,20 @@ def replay(
         directions[direction] = {
             "outcomes": counts,
             "schedule": schedule,
+            **(
+                {"returned_without_exact_receipt": len(successes) - len(seen)}
+                if ipv4_loopback
+                else {}
+            ),
             "exact_retained": len(seen),
             "exact_retained_useful_bits": len(seen) * size * 8,
         }
     return {
-        "classification": "reconciled_local_files_only",
+        "classification": (
+            "reconciled_ipv4_loopback_files_only"
+            if ipv4_loopback
+            else "reconciled_local_files_only"
+        ),
         "planned_pause_us": pause_us,
         "actual_initial_read_loop_delay_us": read_start - start,
         "directions": directions,
@@ -183,10 +211,17 @@ def main() -> None:
     parser.add_argument("directory", type=Path)
     for name in ("count", "size", "period-us", "tolerance-us", "pause-us"):
         parser.add_argument(f"--{name}", required=True, type=int)
+    parser.add_argument("--ipv4-loopback", action="store_true")
     args = parser.parse_args()
     try:
         result = replay(
-            args.directory, args.count, args.size, args.period_us, args.tolerance_us, args.pause_us
+            args.directory,
+            args.count,
+            args.size,
+            args.period_us,
+            args.tolerance_us,
+            args.pause_us,
+            ipv4_loopback=args.ipv4_loopback,
         )
     except (OSError, ValueError, TypeError, KeyError, csv.Error) as exc:
         parser.error(str(exc))

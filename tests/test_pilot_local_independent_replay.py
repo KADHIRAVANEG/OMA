@@ -52,3 +52,57 @@ def test_incorrect_decision_cannot_be_relabelled_as_attempt() -> None:
     ] == {"returned": 0, "would_block": 1, "skipped_late": 1}
     with pytest.raises(ValueError, match="decision policy"):
         _offers(header + "0,0,501,502,would_block,\n1,1000,1100,1102,would_block,\n", plan, 64)
+
+
+@pytest.mark.parametrize("pause_us", [0, 100_000])
+def test_ipv4_return_and_retention_are_separate(tmp_path: Path, pause_us: int) -> None:
+    dest = tmp_path / "ipv4"
+    run(dest, 50, 1448, 2000, 1500, pause_us, ipv4_loopback=True)
+    result = replay(dest, 50, 1448, 2000, 1500, pause_us, ipv4_loopback=True)
+    assert result["classification"] == "reconciled_ipv4_loopback_files_only"
+    assert result["capture_complete"] is result["service_qualified"] is False
+    for direction in ("forward", "reverse"):
+        entry = result["directions"][direction]
+        assert sum(entry["outcomes"].values()) == 50
+        assert (
+            entry["exact_retained"] + entry["returned_without_exact_receipt"]
+            == entry["outcomes"]["returned"]
+        )
+        assert entry["exact_retained_useful_bits"] == entry["exact_retained"] * 1448 * 8
+    with pytest.raises(ValueError, match="scope"):
+        replay(dest, 50, 1448, 2000, 1500, pause_us)
+
+
+def test_ipv4_missing_rows_are_not_promoted_to_delivery(tmp_path: Path) -> None:
+    dest = tmp_path / "ipv4"
+    run(dest, 12, 64, 4000, 3500, 0, ipv4_loopback=True)
+    before = replay(dest, 12, 64, 4000, 3500, 0, ipv4_loopback=True)
+    report_path = dest / REPORT
+    report = json.loads(report_path.read_text())
+    # An empty retained file is consistent with a missing acquisition history.
+    # A locally recomputed digest cannot prove capture completeness or delivery.
+    raw_path = dest / "forward" / "raw-receipts.csv"
+    header = raw_path.read_bytes().splitlines(keepends=True)[0]
+    raw_path.write_bytes(header)
+    entry = report["directions"]["forward"]
+    entry["raw"].update(size_bytes=len(header), sha256=hashlib.sha256(header).hexdigest())
+    entry["writer"].update(observed=0, written=0)
+    report_path.write_text(json.dumps(report))
+    after = replay(dest, 12, 64, 4000, 3500, 0, ipv4_loopback=True)
+    assert after["directions"]["forward"]["exact_retained"] == 0
+    assert (
+        after["directions"]["forward"]["returned_without_exact_receipt"]
+        == before["directions"]["forward"]["outcomes"]["returned"]
+    )
+    assert after["capture_complete"] is after["service_qualified"] is False
+
+
+def test_ipv4_replay_rejects_unreconciled_writer(tmp_path: Path) -> None:
+    dest = tmp_path / "ipv4"
+    run(dest, 4, 64, 4000, 3500, 0, ipv4_loopback=True)
+    report_path = dest / REPORT
+    report = json.loads(report_path.read_text())
+    report["directions"]["forward"]["writer"]["truncated"] += 1
+    report_path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="writer report"):
+        replay(dest, 4, 64, 4000, 3500, 0, ipv4_loopback=True)

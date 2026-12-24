@@ -13,13 +13,17 @@ from threading import Event
 from time import monotonic_ns, sleep
 
 from oma.pilot_deadline import TimeBounds
-from oma.pilot_frame import MAX_USEFUL_OCTETS, PilotFrame, local_duplex_payload
+from oma.pilot_frame import MAX_DATAGRAM, MAX_USEFUL_OCTETS, PilotFrame, local_duplex_payload
 from oma.pilot_local_stream import DIRECTIONS, EPOCH, STREAMS, _file_record
 from oma.pilot_offer_schedule import AttemptTime, OfferSchedule, audit
 from oma.pilot_receipt_local import read_local_observation
 from oma.pilot_receipt_writer import RawReceiptWriter
+from oma.target_b_loopback import HOST, _receive
 
 CAPTURE = "local-independent"
+IPV4_CAPTURE = "target-b-ipv4-independent"
+IPV4_CLASSIFICATION = "linux_ipv4_loopback_independent_offer_only"
+UNIX_CLASSIFICATION = "linux_local_independent_offer_only"
 REPORT = "independent-acquisition.json"
 MAX_COUNT = 400
 MAX_DURATION_US = 2_000_000
@@ -32,10 +36,17 @@ def _wait_until(tick_us: int) -> None:
 
 
 def run(
-    directory: Path, count: int, size: int, period_us: int, tolerance_us: int, pause_us: int
+    directory: Path,
+    count: int,
+    size: int,
+    period_us: int,
+    tolerance_us: int,
+    pause_us: int,
+    *,
+    ipv4_loopback: bool = False,
 ) -> dict[str, object]:
     if sys.platform != "linux":
-        raise ValueError("requires Linux anonymous Unix datagram sockets")
+        raise ValueError("requires Linux local datagram sockets")
     if any(type(v) is not int for v in (count, size, period_us, tolerance_us, pause_us)):
         raise ValueError("integer parameters required")
     if not (
@@ -54,6 +65,7 @@ def run(
         ]
         for stream in STREAMS
     ]
+    capture = IPV4_CAPTURE if ipv4_loopback else CAPTURE
     directory.mkdir()
     roots = [directory / direction for direction in DIRECTIONS]
     for root in roots:
@@ -67,16 +79,28 @@ def run(
                 stack.enter_context(
                     (root / "raw-receipts.csv").open("x", newline="", encoding="utf-8")
                 ),
-                capture=CAPTURE,
+                capture=capture,
                 direction=direction,
                 epoch=EPOCH,
                 max_rows=count,
             )
             for direction, root in zip(DIRECTIONS, roots, strict=True)
         ]
-        left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
-        stack.enter_context(left)
-        stack.enter_context(right)
+        if ipv4_loopback:
+            left, right = (
+                stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
+                for _ in range(2)
+            )
+            for sock in (left, right):
+                sock.bind((HOST, 0))
+                # Deliberately bounded receiver queue, not a model of Ethernet.
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 8192)
+            left.connect(right.getsockname())
+            right.connect(left.getsockname())
+        else:
+            left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
+            stack.enter_context(left)
+            stack.enter_context(right)
         left.setblocking(False)
         right.setblocking(False)
         # Limit the requested send buffer, but do not assume a particular actual queue capacity.
@@ -84,6 +108,9 @@ def run(
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 8192)
         send_buffers = [
             sock.getsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF) for sock in (left, right)
+        ]
+        receive_buffers = [
+            sock.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF) for sock in (right, left)
         ]
         start = monotonic_ns() // 1000 + 100_000
         plan = OfferSchedule(start, start + count * period_us, period_us, tolerance_us)
@@ -97,7 +124,11 @@ def run(
                 any_read = False
                 for i, sock in enumerate((right, left)):
                     try:
-                        record = read_local_observation(sock)
+                        record = (
+                            _receive(sock, (left, right)[i], MAX_DATAGRAM)
+                            if ipv4_loopback
+                            else read_local_observation(sock)
+                        )
                     except BlockingIOError:
                         continue
                     writers[i].record(record.time, record.data, boundary=record.boundary)
@@ -150,6 +181,7 @@ def run(
         directions[direction] = {
             "stream_id": STREAMS[i],
             "send_buffer_bytes": send_buffers[i],
+            **({"receive_buffer_bytes": receive_buffers[i]} if ipv4_loopback else {}),
             "outcomes": counts,
             "schedule": asdict(audit(plan, tuple(attempts[i]), collection_complete=True)),
             "writer": asdict(report),
@@ -157,8 +189,8 @@ def run(
             "offers": _file_record(path),
         }
     result = {
-        "classification": "linux_local_independent_offer_only",
-        "capture": CAPTURE,
+        "classification": IPV4_CLASSIFICATION if ipv4_loopback else UNIX_CLASSIFICATION,
+        "capture": capture,
         "epoch": EPOCH,
         "plan": asdict(plan),
         "useful_octets": size,
@@ -179,6 +211,7 @@ def main() -> None:
     parser.add_argument("new_directory", type=Path)
     for name in ("count", "size", "period-us", "tolerance-us", "pause-us"):
         parser.add_argument(f"--{name}", required=True, type=int)
+    parser.add_argument("--ipv4-loopback", action="store_true")
     args = parser.parse_args()
     try:
         result = run(
@@ -188,6 +221,7 @@ def main() -> None:
             args.period_us,
             args.tolerance_us,
             args.pause_us,
+            ipv4_loopback=args.ipv4_loopback,
         )
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))

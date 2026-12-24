@@ -158,3 +158,68 @@ The tests also reject modified retained bytes and swapped scope bundles.
 No acquisition coverage, pacing, throughput or physical link qualification
 is claimed. The fixed-count local read timestamps are not wire arrival
 times; no CM5, Ethernet NIC, power meter or fiber was involved.
+
+## B0 independent scheduled IPv4 offers and retained receipts
+
+The same bounded scheduler and raw writer used for anonymous Unix datagram
+rehearsals now also accept an explicit IPv4-loopback mode. This is a
+development-host application control, not a CM5 or wire experiment. The
+IPv4 mode connects exactly two ephemeral UDP sockets on 127.0.0.1, checks
+their mutual peer identity on reads, and requests an 8192-byte receive
+buffer on each. The effective buffer size is read back from the kernel,
+not assumed to be datagram capacity. The receiver may start late on
+purpose; the sender follows the independently specified schedule rather
+than waiting for a receipt. The local scope identifier differs from that
+of the Unix-domain experiment.
+
+```sh
+export PYTHONPATH=src
+scratch=$(mktemp -d)
+for pause in 0 200000; do
+  python -m oma.pilot_local_independent "$scratch/run-$pause" \
+    --count 200 --size 1448 --period-us 1000 --tolerance-us 900 \
+    --pause-us "$pause" --ipv4-loopback
+  python -m oma.pilot_local_independent_replay "$scratch/run-$pause" \
+    --count 200 --size 1448 --period-us 1000 --tolerance-us 900 \
+    --pause-us "$pause" --ipv4-loopback
+done
+```
+
+Example actual Linux software runs, independently reopened from closed
+raw files (200 planned offers per direction; values depend on scheduling
+and queue conditions). Both actual receive buffers reported 16384 bytes.
+No would-block outcomes occurred in these two runs.
+
+| Initial read-loop delay (us) | Direction | Planned | Send returned | Skipped late | Exact retained | Returned without exact receipt |
+|---:|---|---:|---:|---:|---:|---:|
+| 930 | Forward | 200 | 175 | 25 | 175 | 0 |
+| 930 | Reverse | 200 | 172 | 28 | 172 | 0 |
+| 200219 | Forward | 200 | 194 | 6 | 7 | 187 |
+| 200219 | Reverse | 200 | 193 | 7 | 7 | 186 |
+
+The paused receiver is a negative control: a successful socket send
+does not assert a delivered payload. Seven exact receipts are 81088
+useful bits in each direction, not 194 or 193 successful deliveries.
+The count of returned sends without retained exact receipts is not a
+kernel drop counter: an unobserved packet, a dropped datagram and lost
+capture evidence cannot be distinguished by these files. The replay
+requires the externally declared transport mode, the full ordered sender
+decision roster, exact retained payload and stream identity, consistent
+read-call brackets and writer counts. It rejects cross-transport scope
+substitution, unreconciled writer exclusions and altered file hashes.
+Even a coherent rehashed empty receipt file cannot establish coverage.
+The report deliberately leaves capture completeness and service
+qualification false; the scheduler's collection flag applies to sender
+attempt evidence only. Neither example demonstrates the complete
+intended schedule.
+
+See the [Linux UDP API](https://man7.org/linux/man-pages/man7/udp.7.html)
+and [socket buffer semantics](https://man7.org/linux/man-pages/man7/socket.7.html)
+for the transport distinction and effective buffer reporting. Use
+physical path evidence separately: two non-loopback IP addresses on the
+same network namespace can still be joined by a local route. A successful
+exchange or an expected peer address alone does not identify a wire.
+A separate disposable namespace check could not open the netlink socket
+on the development host; no virtual Ethernet traversal was established.
+No host network configuration was changed, and no packets were directed
+to the public network. B1/B2 remain open.
