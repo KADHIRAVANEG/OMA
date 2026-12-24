@@ -223,3 +223,61 @@ A separate disposable namespace check could not open the netlink socket
 on the development host; no virtual Ethernet traversal was established.
 No host network configuration was changed, and no packets were directed
 to the public network. B1/B2 remain open.
+
+### Distinguish missing application receipts from socket drops
+
+An optional `--rxq-overflow` mode makes the kernel's per-socket receive
+queue counter independently visible during the IPv4 rehearsal. Linux
+`SO_RXQ_OVFL` is a cumulative uint32 drop count attached to a received
+datagram as ancillary data ([socket(7)](https://man7.org/linux/man-pages/man7/socket.7.html)).
+The option is enabled before offers begin on fresh, private connected
+sockets. On x86-64, if the Python socket module lacks the constant,
+the [Linux UAPI value](https://github.com/torvalds/linux/blob/master/include/uapi/asm-generic/socket.h)
+is used. Other systems without the constant are refused, not guessed.
+
+A receiver which drains datagrams already queued before overflow may
+never see a counter in those reads. After the sender has stopped, the
+collector has drained, and the scheduled window has ended, send one
+distinct direction-specific marker through each same socket pair.
+Read exactly that marker and its ancillary data with bounded timeout.
+This control is not in the offered roster or useful-bit denominator.
+Refuse unexpected, duplicate or truncated ancillary messages; preserve
+the observed uint32 bytes and byte order, marker bytes and read-call
+time bracket separately in the report. Absence of the counter remains
+unknown, not a measured zero. Replay refuses a counter larger than the
+number of returned sends without exact receipts. A smaller count does
+not make the residual a physical-link loss. Counter agreement is an
+aggregate local diagnostic, not individual missing-record attribution
+or authenticated capture provenance.
+
+```sh
+export PYTHONPATH=src
+scratch=$(mktemp -d)
+for pause in 0 400000; do
+  python -m oma.pilot_local_independent "$scratch/run-$pause" \
+    --count 100 --size 1448 --period-us 4000 --tolerance-us 3500 \
+    --pause-us "$pause" --ipv4-loopback --rxq-overflow
+  python -m oma.pilot_local_independent_replay "$scratch/run-$pause" \
+    --count 100 --size 1448 --period-us 4000 --tolerance-us 3500 \
+    --pause-us "$pause" --ipv4-loopback --rxq-overflow
+done
+```
+
+Actual example on the x86-64 Linux development host (100 planned offers
+per direction; no would-block outcomes). Counts are variable with host
+scheduling; both arms missed scheduled offers. Each paused-run socket
+counter accounts numerically for its returned-but-not-retained count.
+
+| Initial read-loop delay (us) | Direction | Returned | Skipped | Exact retained | Missing after send return | Socket drop counter |
+|---:|---|---:|---:|---:|---:|---:|
+| 9119 | Forward | 85 | 15 | 85 | 0 | Absent |
+| 9119 | Reverse | 81 | 19 | 81 | 0 | Absent |
+| 400201 | Forward | 97 | 3 | 7 | 90 | 90 |
+| 400201 | Reverse | 96 | 4 | 7 | 89 | 89 |
+
+The final probe is not a packet capture, port counter, physical error
+counter or measurement of a cable. The collector does not treat the
+unpaused arm's absent counters as zero. The two paused counts are
+local-socket evidence in this controlled example, not an estimator of
+optical or copper BER, physical throughput or energy. Both runs remain
+false for acquisition completeness and service qualification.

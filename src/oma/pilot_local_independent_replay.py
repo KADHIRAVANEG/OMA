@@ -9,6 +9,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
+from oma import target_b_rxq
 from oma.pilot_deadline import TimeBounds
 from oma.pilot_frame import FRAME_OVERHEAD, MAX_USEFUL_OCTETS
 from oma.pilot_frame_io import iter_raw_receipts
@@ -94,6 +95,7 @@ def replay(
     pause_us: int,
     *,
     ipv4_loopback: bool = False,
+    rxq_overflow: bool = False,
 ) -> dict[str, object]:
     """Check against an independently supplied relative plan, not log-derived counts."""
     if any(type(v) is not int for v in (count, size, period_us, tolerance_us, pause_us)):
@@ -106,6 +108,8 @@ def replay(
         and 0 <= pause_us <= count * period_us <= MAX_DURATION_US
     ):
         raise ValueError("outside bounded local rehearsal parameters")
+    if rxq_overflow and not ipv4_loopback:
+        raise ValueError("queue probe requires explicit IPv4 loopback mode")
     capture = IPV4_CAPTURE if ipv4_loopback else CAPTURE
     classification = IPV4_CLASSIFICATION if ipv4_loopback else UNIX_CLASSIFICATION
     report: Any = json.loads(_read(directory / REPORT))
@@ -181,7 +185,20 @@ def replay(
             "state": "flushed",
         }:
             raise ValueError("writer report not reconciled")
+        if ("rxq_probe" in entry) != rxq_overflow:
+            raise ValueError("queue probe mode does not match independently declared plan")
+        telemetry = (
+            target_b_rxq.reconcile(
+                entry["rxq_probe"],
+                direction,
+                max(read_end, plan.end_us),
+                len(successes) - len(seen),
+            )
+            if rxq_overflow
+            else {}
+        )
         directions[direction] = {
+            **telemetry,
             "outcomes": counts,
             "schedule": schedule,
             **(
@@ -212,6 +229,7 @@ def main() -> None:
     for name in ("count", "size", "period-us", "tolerance-us", "pause-us"):
         parser.add_argument(f"--{name}", required=True, type=int)
     parser.add_argument("--ipv4-loopback", action="store_true")
+    parser.add_argument("--rxq-overflow", action="store_true")
     args = parser.parse_args()
     try:
         result = replay(
@@ -222,6 +240,7 @@ def main() -> None:
             args.tolerance_us,
             args.pause_us,
             ipv4_loopback=args.ipv4_loopback,
+            rxq_overflow=args.rxq_overflow,
         )
     except (OSError, ValueError, TypeError, KeyError, csv.Error) as exc:
         parser.error(str(exc))
