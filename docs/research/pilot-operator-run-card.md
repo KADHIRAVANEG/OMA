@@ -8,6 +8,7 @@ validate the modeled 32 Gb/s motherboard link.
 | When | Record or check | Stop condition |
 | --- | --- | --- |
 | Before connecting | Freeze both switch/firmware/port/module paths, traffic directions and useful payload, the meter boundary for both switches, accepted rate mismatch and the smallest worthwhile energy difference. | Missing equipment, capacity, instrument or path details: leave the comparison unstarted. |
+| Before metered controls | Rehearse one inter-switch disconnect/reconnect on the isolated setup. Verify the actual two port histories, one shared action ID and usable time coverage. See [witness check](pilot-reconnect-readiness.md#verify-the-witness-before-metering). | If the observer misses the operation, cannot distinguish the ports or cannot bound the history, keep the session as a rehearsal. |
 | Before changing media | Run the same-medium linked-idle and loaded reconnect control. Save the actual switch states, meter interval and receiver records. Check [reconnect repeatability](pilot-reconnect-readiness.md). | If timing, instrument resolution or drift can swamp the planned difference, stop after the rehearsal. |
 | Before accepting a copper/fiber leg | Verify the independent acquisition can retain the **entire accepted meter window** in **both traffic directions**: delivered useful counts, scope, clocks, exclusions and positive coverage evidence. Budget the retained files and meter exports. | A capture slice, file-cap hit, unbound export or unknown receiver cuts coverage. Keep the rejected leg; do not shorten only that leg, change its workload, or rank media. |
 | After controls pass | Use the [run sheet](pilot-run-sheet.md) for the predeclared mirrored block. Record actual accepted windows and capture IDs. Evaluate [matched service and paired energy](paired-link-measurements.md). | If service is unmatched, the comparison is unqualified. If matched but the bounded energy difference overlaps the decision threshold, report it unresolved. |
@@ -53,6 +54,14 @@ coverage or writer attestation and does not solve live acquisition.
 The [incremental Linux-local acquisition control](pilot-local-stream-acquisition.md)
 retains both sender and receiver files while the finite workload runs, then
 reopens files for offline analysis. It does not validate a real loaded collector.
+
+The [eight-run independent-offer rehearsal](pilot-local-repeatability.md)
+separates planned offers, local admission and exact retained receipts. In
+that experiment a planned collector pause reduced exact deliveries from
+799/800 to 585/800 per direction across four trials per condition; the
+denominator includes skipped offers and local refusals. This is software
+evidence, not a switch loss rate. Verify actual scheduled offers and
+collector retention independently before interpreting a hardware result.
 
 Do not use the small raw-bundle replay as the collector for a loaded leg. At
 an illustrative 800 Mb/s of useful data per direction with 1448 useful octets
