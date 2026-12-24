@@ -30,3 +30,9 @@ for the fixed-profile matched-link model.
 illustrate how transceiver/SerDes savings differ from whole-switch savings.
 Their accounting boundaries motivate the planned matched-service measurement,
 not a numerical OMA calibration.
+
+## Equipment-level energy benchmarks
+
+[Workload weights and the energy-comparison boundary](workload-energy-boundary.md)
+reviews ITU-T L.1310 (2024) and explains why a maximum-throughput index
+cannot substitute for energy at a common delivered workload.
