@@ -32,7 +32,7 @@ ROSTER = (
 )
 
 
-def _receive(receiver: socket.socket, sender: socket.socket, limit: int) -> RawObservation:
+def _validate_pair(receiver: socket.socket, sender: socket.socket) -> None:
     if (
         receiver.family != socket.AF_INET
         or receiver.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) != socket.SOCK_DGRAM
@@ -42,6 +42,10 @@ def _receive(receiver: socket.socket, sender: socket.socket, limit: int) -> RawO
         or sender.getpeername() != receiver.getsockname()
     ):
         raise ValueError("expected mutually connected IPv4 loopback datagram endpoints")
+
+
+def _receive(receiver: socket.socket, sender: socket.socket, limit: int) -> RawObservation:
+    _validate_pair(receiver, sender)
     before = monotonic_ns()
     data, control, flags, peer = receiver.recvmsg(limit, 0)
     after = monotonic_ns()

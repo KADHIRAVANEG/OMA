@@ -12,6 +12,7 @@ from pathlib import Path
 from threading import Event
 from time import monotonic_ns, sleep
 
+from oma import target_b_rxq
 from oma.pilot_deadline import TimeBounds
 from oma.pilot_frame import MAX_DATAGRAM, MAX_USEFUL_OCTETS, PilotFrame, local_duplex_payload
 from oma.pilot_local_stream import DIRECTIONS, EPOCH, STREAMS, _file_record
@@ -44,6 +45,7 @@ def run(
     pause_us: int,
     *,
     ipv4_loopback: bool = False,
+    rxq_overflow: bool = False,
 ) -> dict[str, object]:
     if sys.platform != "linux":
         raise ValueError("requires Linux local datagram sockets")
@@ -57,6 +59,9 @@ def run(
         and 0 <= pause_us <= count * period_us <= MAX_DURATION_US
     ):
         raise ValueError("outside bounded local rehearsal parameters")
+    if rxq_overflow and not ipv4_loopback:
+        raise ValueError("queue probe requires explicit IPv4 loopback mode")
+    rxq_kind = target_b_rxq.option() if rxq_overflow else None
     # Generate payloads before scheduling so payload preparation is not the pacing experiment.
     frames = [
         [
@@ -95,6 +100,8 @@ def run(
                 sock.bind((HOST, 0))
                 # Deliberately bounded receiver queue, not a model of Ethernet.
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 8192)
+                if rxq_kind is not None:
+                    sock.setsockopt(socket.SOL_SOCKET, rxq_kind, 1)
             left.connect(right.getsockname())
             right.connect(left.getsockname())
         else:
@@ -124,11 +131,12 @@ def run(
                 any_read = False
                 for i, sock in enumerate((right, left)):
                     try:
-                        record = (
-                            _receive(sock, (left, right)[i], MAX_DATAGRAM)
-                            if ipv4_loopback
-                            else read_local_observation(sock)
-                        )
+                        if rxq_kind is not None:
+                            record, _ = target_b_rxq.read(sock, (left, right)[i], rxq_kind)
+                        elif ipv4_loopback:
+                            record = _receive(sock, (left, right)[i], MAX_DATAGRAM)
+                        else:
+                            record = read_local_observation(sock)
                     except BlockingIOError:
                         continue
                     writers[i].record(record.time, record.data, boundary=record.boundary)
@@ -167,6 +175,13 @@ def run(
                 done.set()
             read_start, read_end = future.result()
         reports = [writer.flush_and_seal() for writer in writers]
+        probes = []
+        if rxq_kind is not None:
+            _wait_until(max(plan.end_us, read_end))
+            for direction, sender, receiver in zip(
+                DIRECTIONS, (left, right), (right, left), strict=True
+            ):
+                probes.append(target_b_rxq.probe(sender, receiver, rxq_kind, direction))
     directions = {}
     for i, (root, direction, report) in enumerate(zip(roots, DIRECTIONS, reports, strict=True)):
         path = root / "offer-outcomes.csv"
@@ -182,6 +197,7 @@ def run(
             "stream_id": STREAMS[i],
             "send_buffer_bytes": send_buffers[i],
             **({"receive_buffer_bytes": receive_buffers[i]} if ipv4_loopback else {}),
+            **({"rxq_probe": probes[i]} if rxq_overflow else {}),
             "outcomes": counts,
             "schedule": asdict(audit(plan, tuple(attempts[i]), collection_complete=True)),
             "writer": asdict(report),
@@ -212,6 +228,7 @@ def main() -> None:
     for name in ("count", "size", "period-us", "tolerance-us", "pause-us"):
         parser.add_argument(f"--{name}", required=True, type=int)
     parser.add_argument("--ipv4-loopback", action="store_true")
+    parser.add_argument("--rxq-overflow", action="store_true")
     args = parser.parse_args()
     try:
         result = run(
@@ -222,6 +239,7 @@ def main() -> None:
             args.tolerance_us,
             args.pause_us,
             ipv4_loopback=args.ipv4_loopback,
+            rxq_overflow=args.rxq_overflow,
         )
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))
