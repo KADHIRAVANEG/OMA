@@ -246,3 +246,73 @@ def test_same_reconnect_may_witness_distinct_profiles_without_overlapping_reads(
         capture_span=span,
     )
     check_control_reuse((a, b))
+
+
+def _interleaved_reconnects(event_a, event_b, *, profile_b="load"):
+    from dataclasses import replace
+
+    from oma.pilot_history import ObservedSpan
+
+    a = replace(
+        _attempt("a"),
+        after=_window("a-after", 240),
+        events=(event_a,),
+        physical_reconnect_id=event_a.event_id,
+        capture_span=ObservedSpan(0, 340),
+    )
+    b = replace(
+        _attempt("b", 100, profile=profile_b),
+        after=_window("b-after", 340, profile=profile_b),
+        events=(event_b,),
+        physical_reconnect_id=event_b.event_id,
+        capture_span=ObservedSpan(100, 440),
+    )
+    return a, b
+
+
+def test_shifted_event_alias_previously_passed_whole_shakedown():
+    import pytest
+
+    from oma.pilot_history import LinkEvent
+    from oma.pilot_reconnect import shakedown
+
+    a, b = _interleaved_reconnects(
+        LinkEvent("a-reset", 205, 215, "copper"), LinkEvent("b-reset", 206, 216, "copper")
+    )
+    # All four observation windows are distinct. Each isolated log claims one reset,
+    # but both complete spans assert incompatible overlapping transition witnesses.
+    idle = (
+        _attempt("i1", 500, profile="linked-idle"),
+        _attempt("i2", 750, profile="linked-idle"),
+    )
+    with pytest.raises(ValueError, match="distinct physical transition witnesses overlap"):
+        shakedown(_plan(), (a, b, *idle))
+
+
+def test_disjoint_reconnects_cannot_disappear_from_overlapping_complete_logs():
+    import pytest
+
+    from oma.pilot_history import LinkEvent
+    from oma.pilot_reconnect import check_control_reuse
+
+    a, b = _interleaved_reconnects(
+        LinkEvent("a-reset", 200, 205, "copper"), LinkEvent("b-reset", 206, 215, "copper")
+    )
+    with pytest.raises(ValueError, match="shared transition omitted"):
+        check_control_reuse((a, b))
+
+
+def test_shared_history_can_retain_both_events_but_single_reset_gate_withholds():
+    from dataclasses import replace
+
+    from oma.pilot_history import LinkEvent
+    from oma.pilot_reconnect import ShakedownBudget, assess_attempt, check_control_reuse
+
+    events = (LinkEvent("a-reset", 200, 205, "copper"), LinkEvent("b-reset", 206, 215, "copper"))
+    a, b = _interleaved_reconnects(*events)
+    a, b = replace(a, events=events), replace(b, events=events)
+    check_control_reuse((a, b))
+    for attempt in (a, b):
+        result = assess_attempt(attempt, ShakedownBudget(1000, 300), settling_min_us=20)
+        assert result.status == "unusable"
+        assert result.issues == ("single_same_medium_reconnect_not_established",)
