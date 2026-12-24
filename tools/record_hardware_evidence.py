@@ -22,6 +22,7 @@ INPUTS = [
     "firmware/src/mega2560.c",
     "firmware/tests/test_protocol.c",
     "firmware/Makefile",
+    "tools/check_firmware.sh",
     "fpga/rtl/oma_prbs7.v",
     "fpga/testbench/tb_prbs7.v",
     "src/oma/engineering.py",

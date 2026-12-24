@@ -1,4 +1,4 @@
-Target A firmware rebuild, December 24 2026. Not a hardware test.
+Target A AVR compiler evidence; not a hardware test.
 avr-gcc (GCC) 7.3.0
 avr-gcc -std=gnu11 -Os -Wall -Wextra -Werror -mmcu=atmega2560 -DF_CPU=16000000UL -Iinclude src/oma_protocol.c src/mega2560.c -o build/oma_mega2560.elf
 avr-objcopy -O ihex -R .eeprom build/oma_mega2560.elf build/oma_mega2560.hex
@@ -16,14 +16,3 @@ section                     size      addr
 .debug_line                 1076         0
 .debug_str                   998         0
 Total                      14413
-
-
-AVR Memory Usage
-----------------
-Device: atmega2560
-
-Program:    4804 bytes (1.8% Full)
-(.text + .data + .bootloader)
-
-Data:        390 bytes (4.8% Full)
-(.data + .bss + .noinit)

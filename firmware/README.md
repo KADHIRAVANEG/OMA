@@ -68,3 +68,8 @@ streams or an AVR timing measurement. A header CRC can collide, and complete
 candidate counters, payload mismatch, UART errors, dropped frames and recovery
 must be retained separately. A real damaged interval cannot be used to claim
 a physical BER or error-free delivery. No endpoint has been flashed or tested.
+
+Run `tools/check_firmware.sh` from the repository root to refresh the two
+recorded software logs only after both the host controls and AVR build pass.
+Then regenerate the evidence summary for the reviewed inputs; neither log is
+physical validation. Preserve prior logs if a tool fails.
