@@ -35,9 +35,9 @@
     "tools/route_prototype.py": "d9ad3f615dff5b58f6e64126ee890e137d831850d8537d20da08ac35d8166866",
     "cad/source/prototype_assembly.py": "2e58fd25b45f38a0ed33e5fd8b3b5fbff2abbf8228ea7a00d8d03800712ca115",
     "firmware/include/oma_protocol.h": "cb8af3fbd890424d50015b6e6d61ed41cea01dc8ed754ec5f2d8d9cb3b35ad30",
-    "firmware/src/oma_protocol.c": "2e6a3844a70712ce82cf60f3fbaf63e2f93df7a2e7a13d102e73e2a089a73ba4",
+    "firmware/src/oma_protocol.c": "31e65679f18613b9355337553c319bdc6552406fcc8266d6833ff4687461b36c",
     "firmware/src/mega2560.c": "267912ab435c0ece05fa559b5fe0118b52bd88edb3adbdea9c9271048833e91c",
-    "firmware/tests/test_protocol.c": "525c2c9c2843f033a1699fb562eb08c8569137bd51e5f1ca78a0ec2f93aa7041",
+    "firmware/tests/test_protocol.c": "298b61161ae524bc38911c1b2342493fbfedd5d58cfb8bb880c9bd9f0029ccd8",
     "firmware/Makefile": "0aaaab4bcb38f315a42800dc8e78d141dc4cab5b01d14282b8f73d81a357783e",
     "tools/check_firmware.sh": "83331c3ac71e9007fc8dc3d5b1751c527c20e0c760c017656bdd696908b7a6f7",
     "fpga/rtl/oma_prbs7.v": "a4440571f2db4be0ee3aca1960b7453b1daa7b6102f2e9b72379aadf7c97e4aa",
@@ -48,7 +48,7 @@
     "docs/verification/erc.json": "cb87e5e9110296ac5fe6d19fbc3c59817d4ac593e7d546653acc0fe765e22254",
     "docs/verification/drc.json": "03e62881944fe2f9f23ac7ec1c7254951cfb9e6eb4b323b22f6e01a1627456b5",
     "photonics/link-budget/prototype-budget.json": "4f7f94ae36bfa161bc7bf6150e83ffbdeeaf08d58439f4862ae69015e30f60da",
-    "docs/verification/firmware-host-test.txt": "6c48b7d06c63cd16440c48aab7f981b0ceb7c94ca441548c32667cdf1c2fcc48",
-    "docs/verification/firmware-build.txt": "2c7b31e08b44c4dad96d4629b61c4d3a656d2cf3d76db4bcb104c4897f7aacd4"
+    "docs/verification/firmware-host-test.txt": "36554d8b64e4d92ae17948dfea8ad428732aeb8b60dbba2d221cbf21acc920cd",
+    "docs/verification/firmware-build.txt": "64110cc6deff966e9f98ceba29ff5fe4d628567b27d74fc8c58b31b4e08b24ce"
   }
 }

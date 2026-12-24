@@ -73,3 +73,17 @@ Run `tools/check_firmware.sh` from the repository root to refresh the two
 recorded software logs only after both the host controls and AVR build pass.
 Then regenerate the evidence summary for the reviewed inputs; neither log is
 physical validation. Preserve prior logs if a tool fails.
+
+## Sequence high-water mark and useful delivery
+
+The older receiver counted a stale/replayed CRC-valid frame as good and moved
+its expected sequence backwards. With accepted sequence 0, 1, stale 0, then 2,
+that behavior produced a false gap and overcounted good payload. The receive
+cursor now advances only for forward modular deltas smaller than half the 32-bit
+space (or the initial candidate), preserves forward gaps, and excludes stale
+or ambiguous half-space candidates from goodput. Late candidates still contribute
+to raw framed-candidate mismatch/CRC evidence; a late frame does not erase the
+previously observed gap. The host controls cover wrap and the ambiguous half-space
+case. A real run must reject epochs with gaps/reorder/CRC/PHY/UART events under
+the existing acceptance rule. This is not an authenticated replay-defense protocol
+or evidence of physical BER.

@@ -12,8 +12,8 @@ artifacts are review envelopes. M3 has no physical evidence.
 | KiCad 10.0.8 ERC | erc.json | 0 reported errors / warnings; see configured checks |
 | KiCad 10.0.8 routed PCB, refilled planes | drc.json | 0 violations; 0 unconnected items |
 | Schematic/PCB parity | drc.json + prototype.net.xml | 0 parity issues; signal nets cross-checked against design.json |
-| C host protocol, GCC ASan/UBSan | firmware-host-test.txt | December 24 host controls: CRC, PRBS, 10000 clean frames and byte-erasure recovery; ASan/UBSan (local leak detection disabled) and separate UBSan pass |
-| AVR GCC 7.3.0 ATmega2560 build | firmware-build.txt | December 24 ELF/HEX built; 4804 program bytes, 390 static data bytes; stack excluded |
+| C host protocol, GCC ASan/UBSan | firmware-host-test.txt | December 24 host controls: CRC, PRBS, 10000 clean frames, byte-erasure recovery, stale/reordered sequence controls; ASan/UBSan (local leak detection disabled) and separate UBSan pass |
+| AVR GCC 7.3.0 ATmega2560 build | firmware-build.txt | December 24 ELF/HEX built; 4838 program bytes, 390 static data bytes; stack excluded |
 | Icarus Verilog 13.0 | rtl simulation report | 1000 bits / two injected errors; gating, reset and saturation pass |
 | OpenCascade OCP 7.8.1.1 | mechanical.json | 20 valid solids; no component-body intersections |
 | STEP import readback | step-readback.txt | Assembled/exploded models each retain 20 valid solids |
@@ -97,3 +97,7 @@ Host controls and the AVR cross-compile were rerun, and the firmware test/build
 report digests and test source are bound in the summary. KiCad and mechanical
 reports are unchanged, and none of this proves operation on actual hardware.
 No firmware has been flashed.
+
+Subsequent December 24 host control fixed the stale-sequence counter defect: a late
+0 after 0,1 no longer advances the cursor backwards, adds goodput or fabricates a
+gap upon receipt of 2. The source/test/build reports were refreshed together.
