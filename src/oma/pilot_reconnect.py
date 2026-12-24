@@ -249,6 +249,35 @@ class ShakedownResult:
     attempts: tuple[AttemptResult, ...]
 
 
+def check_shared_transition_history(attempts: tuple[ReconnectAttempt, ...]) -> None:
+    """Reconcile complete declarations for the same setup and clock before counting controls."""
+    scopes: dict[tuple[str, str], dict[str, LinkEvent]] = {}
+    for attempt in attempts:
+        log = scopes.setdefault((attempt.before.setup_id, attempt.before.clock_id), {})
+        for event in attempt.events:
+            if log.setdefault(event.event_id, event) != event:
+                raise ValueError("shared transition identifier has conflicting evidence")
+    for log in scopes.values():
+        events = sorted(log.values(), key=lambda e: (e.start_us, e.end_us))
+        if any(a.end_us > b.start_us for a, b in zip(events, events[1:], strict=False)):
+            raise ValueError("distinct physical transition witnesses overlap")
+    for attempt in attempts:
+        span = attempt.capture_span
+        if span is None:
+            continue
+        known = scopes[(attempt.before.setup_id, attempt.before.clock_id)]
+        declared = {event.event_id for event in attempt.events}
+        for event in known.values():
+            if (
+                event.start_us < span.end_us
+                and span.start_us < event.end_us
+                and event.event_id not in declared
+            ):
+                raise ValueError(
+                    "shared transition omitted from declared complete observation span"
+                )
+
+
 def check_control_reuse(attempts: tuple[ReconnectAttempt, ...]) -> None:
     """Do not count the same observation or physical event twice within a stratum."""
     if len({a.attempt_id for a in attempts}) != len(attempts):
@@ -285,6 +314,7 @@ def check_control_reuse(attempts: tuple[ReconnectAttempt, ...]) -> None:
             if any(a != attempt_id for _, a in active):
                 raise ValueError("observation time reused across attempts")
             active.append((end, attempt_id))
+    check_shared_transition_history(attempts)
 
 
 def shakedown(plan: ShakedownPlan, attempts: tuple[ReconnectAttempt, ...]) -> ShakedownResult:
