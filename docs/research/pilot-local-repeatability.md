@@ -92,3 +92,56 @@ directional order bias; it does not establish independence or remove
 scheduler, platform and resource effects. No queue capacity is inferred.
 It supports the methodological requirement to preserve planned offers,
 actual attempted sends, admission and useful delivery separately.
+
+## Serial sender chronology in replay
+
+The current acquiring sender is one loop: for each sequence it
+makes the forward decision (and completes any send call), then
+the reverse decision, then advances to the next sequence.
+The collector can report its final drained pass only after
+the sender signals completion. Per-direction counts, a matching
+schedule audit and a recomputed file digest were previously
+insufficient to establish even this internal consistency.
+A local regression retained a real eight-offer IPv4 rehearsal
+and changed the final reverse send-return timestamp to one
+second beyond the reported collector end, recomputing the
+digest and schedule audit. The earlier replay reconciled those
+impossible timestamps. It did not claim physical service.
+
+Replay now reconciles both decision ledgers in actual sender
+order, including skipped opportunities. A previous return
+ceiling more than one microsecond above the next decision
+floor is incompatible with the recorded serial sender.
+One microsecond of overlap is allowed for floor/ceil conversion;
+these are not exact timestamps. Every decision and reported
+return must also be no later than the collector end.
+This rejects contradictory evidence, not all uncertain
+ordering, and is specific to this single-sender acquisition
+implementation. Do not apply it to distinct concurrent senders.
+
+The same narrow chronology requirement applies to successive
+rows of each actual collector output: the file is written
+in read-call order. A second regression swapped the first and
+last raw receipt rows of a valid 40-offer local file and
+recomputed its manifest. The prior replay accepted the retained
+count despite decreasing read timestamps. It now rejects
+impossible per-direction collector chronology, without
+imposing sequence-number order on received datagrams or
+guessing how the two separate files interleaved.
+
+Three bounded software-only sanity runs (40 scheduled offers
+per direction, 1448 useful bytes, 4 ms period, 3.5 ms tolerance)
+replayed successfully under the stricter check: Unix and IPv4
+loopback with no intentional pause each returned and retained
+40 per direction; the Linux IPv4 queue probe with 160 ms
+initial receiver pause returned 40 but retained seven per
+direction. These are local observations in one environment,
+not promised scheduler behavior, Ethernet delivery, or physical
+power/BER evidence. Capture/service qualification remains false.
+
+The regression and the independent rounding-bound controls
+are reproduced by the existing replay test entry point:
+
+```sh
+pytest -q tests/test_pilot_local_independent_replay.py tests/test_target_b_rxq.py
+```
