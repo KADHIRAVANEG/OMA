@@ -1,0 +1,138 @@
+# Target A A1: consolidated dual-window monitor candidate
+
+**Static review only.** This does not change the existing connection
+register, close any physical gate, or authorize hardware wiring.
+The separate LED arm switch and unfiltered B3.3 monitor remain necessary.
+
+The [prior power-state review](target-a-a1-power-state-review.md)
+left the actual MCU A5 threshold divider bias and the combination of
+separately powered RESET outputs unresolved. An alternate replaces the
+A5 and filtered RX3.3 window monitors with one B3.3-powered
+[LTC2962IUD#PBF, ADI Rev A, pp. 2-4, 8-9, 11-16](https://www.analog.com/media/en/technical-documentation/data-sheets/LTC2962-2963-2964.pdf).
+Its four comparators can independently select positive adjustable
+(undervoltage) or negative adjustable (overvoltage) mode. Figure 6
+confirms the positive-rail overvoltage polarity with a ground-referenced
+divider. Use four independent dividers for straightforward review,
+rather than a shared three-resistor ladder. No connection to the
+MCU's supply output except its own high-impedance sensing network.
+The common RST reports all four comparator states, but not which
+channel tripped. This reduces two local reset pull-ups to one, **not**
+complete qualification of all three rails.
+
+## Proposed pin-level review
+
+| LTC2962 IUD 16-pin top view | Candidate connection |
+|---|---|
+| 1 RDIS | B3.3 (normal reset enabled; never ground in trial) |
+| 2 MR | Local B3.3, or reviewed normally-valid local inhibit input |
+| 3 DVCC | Ground (open-drain mode) |
+| 4 VCC | Unfiltered B3.3, 100 nF minimum local bypass |
+| 5 RST | B-local monitor qualification node only; not direct LED_ARM or OE |
+| 6 GND | Local signal return |
+| 7 RT | VCC (fixed nominal 200 ms recovery timeout) |
+| 8 PG4 | GND, -ADJ |
+| 9 PG3 | REF, +ADJ |
+| 10 PG2 | GND, -ADJ |
+| 11 PG1 | REF, +ADJ |
+| 12 REF | Mode programming, no added PG capacitance |
+| 13 V4 | Filtered RX3.3 upper divider tap |
+| 14 V3 | Filtered RX3.3 lower divider tap |
+| 15 V2 | Actual MCU A5 upper divider tap |
+| 16 V1 | Actual MCU A5 lower divider tap |
+| 17 exposed pad | Local ground per package review (source permits no PCB connection) |
+
+Pin numbers are from the 16-pin package drawing, not the 20-pin variants.
+Table 1 permits the REF and GND endpoints to select +ADJ and -ADJ.
+The mode is sampled at startup. Never use the active-low reset-disable
+pin for a normal arm function. Fixed timeout is specified 160-240 ms
+under the table conditions and is not proof of receiver readiness.
+
+## Threshold enclosure
+
+The adjustable comparator reference is specified 497.5-502.5 mV and
+monitor input current +/-15 nA at 0.5 V in adjustable mode under the
+datasheet table conditions. Propose a **total** signed tap-current budget
+of +/-100 nA, including the comparator and board leakage at threshold,
+and +/-0.25% total resistance error on each element, including
+temperature, aging, assembly and tolerance. These combined budgets are
+acceptance targets, not established part/PCB properties. The board
+must qualify leakage, effective resistor values and local ground-drop
+uncertainty before using the enclosure; ground error is not separately
+allocated here. If current drawn from the divider tap into the sense input is positive,
+KCL gives
+
+    Vrail = Vth*(1+Rtop/Rbottom) + Isense*Rtop.
+
+Use independent extrema of the reference, resistance and current
+bounds. The reference and bias are affine with one another fixed;
+the expression is monotone in each resistance at fixed other terms
+and its extrema occur at corners.
+
+| Tap (10 kohm bottom each) | Nominal top | Conditional static threshold |
+|---|---:|---:|
+| A5 undervoltage | 86.6 kohm | 4.775724-4.884644 V |
+| A5 overvoltage | 93.1 kohm | 5.096837-5.213558 V |
+| RX3.3 undervoltage | 53.6 kohm | 3.145454-3.214774 V |
+| RX3.3 overvoltage | 57.6 kohm + 698 ohm | 3.377545-3.452503 V |
+
+A5 is a policy window 4.75-5.25 V, not a measured MCU rail.
+A hypothetical steady qualification subrange 4.90-5.08 V fits
+strictly inside all static thresholds. The RX policy is 3.135-3.465 V;
+the [conditional ADP7102 passive-filter enclosure](target-a-a1-regulator-filter-review.md)
+with 5 mV bounded source deviation (3.216551-3.339397 V) also fits,
+but the lower clearance is only about 1.777 mV. The code rounds the
+assumed lower down and upper up. At 1% total resistance error or a
+1 uA tap-current budget this screening result no longer establishes
+both guards and no-false-trip range. No physical output readiness
+or continuous in-band voltage is inferred.
+
+If the 100 nA bound is also separately established over the whole
+powered rail range, the two divider loads total at most 105.56 uA
+for either rail at its allowed upper edge. Count the RX dividers
+inside, not on top of, the proposed 15 mA total filtered load budget;
+if other loads exhaust that budget, repeat the filter enclosure.
+The datasheet input-current number is not a guarantee over an
+entire arbitrary rail waveform.
+
+Reproduce the corner arithmetic and independent nodal controls:
+
+```sh
+python -m oma.a1_dual_window
+pytest -q tests/test_a1_dual_window.py
+```
+
+## Remaining integration holds
+
+- The monitor runs from B3.3 (specified VCC 2.25-5.5 V). A5 may be
+  live when B is off: the source's input absolute maximum is not a
+  powered-off leakage guarantee. Divider resistance limits current,
+  but actual injection, B back-bias and behavior at intermediate
+  supply levels remain open. No assumption of zero leakage.
+  For illustration, with A5 <= 5.25 V and nonnegative sense nodes,
+  the two intact top resistances bound total positive A5 feed into
+  the dividers by 5.25/(86600*0.9975)+5.25/(93100*0.9975) =
+  117.308 uA. If all of it could reach an otherwise unpowered B
+  node with only the prior 2222 ohm maximum bleed, the static
+  upper enclosure would be 0.261 V, not below the TXU 0.1 V
+  disconnect criterion. Even in this simplified worst-feed model
+  Rbleed would have to be strictly below 852.46 ohm to establish
+  <0.1 V, before additional sources and transients. This is a
+  conditional path-budget warning, not evidence of actual clamp
+  behavior, a selected bleeder or a power-off prescription.
+- The unfiltered B window still needs a separate monitor. RST is
+  internally pulled weakly to B; the source bounds this pull-up
+  current at 4-10 uA under its test conditions. If wired with the
+  TPS3703 reset node, account for that current plus any external
+  pull-up, logic and other leakage at its 15 uA VPOR sink condition.
+  Do not tie reset outputs to independent live rails. No shared
+  pull-up, deliberate arm latch, or TXU OE interface is selected.
+- Comparator propagation delay maximum 40 us applies at 10% overdrive;
+  this is not a dynamic limit for smaller threshold excursions.
+  At RX nominal 3.18/3.4149 V thresholds the corresponding 10%
+  examples are 2.862/3.75639 V, outside the receiver policy range.
+  Filtered short glitches need calibrated common-timebase rail
+  observation, not merely a quiet reset log.
+- Startup, holdoff, sensor bias, boot and brownout coverage, actual
+  threshold/arm/optical behavior, regulator/filter interactions and
+  all six verification gates remain open. No new hardware selected
+  for purchase or fabrication.
