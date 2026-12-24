@@ -277,3 +277,72 @@ sequences. Coupled LED loading of the source, unidentified
 parasitics and actual receiver readiness remain open. This
 does not establish continuous physical valid rail or any
 fabrication, release, or physical service claim.
+
+### Conditional bounded source waveform
+
+The static regulator interval is across allowed fixed reference
+voltages, not a measured time-dependent ripple amplitude.
+For a fixed reference V0 in that interval, let Vs(t)=V0+dVs(t),
+where the actual source history satisfies |dVs(t)|<=d. Keep the
+same constant passive RLC section and bounded receiver current
+history as above. Superposition gives the independent source
+transfer H(s)=1/(LC*s^2+RC*s+1). This is an external-input
+enclosure, not a regulator/control-loop model.
+
+In normalized time u=t/sqrt(LC), the source impulse density is
+
+    h(u) = exp(-zeta*u)*sin(b*u)/b, b=sqrt(1-zeta^2)
+
+for 0<zeta<1. Successive signed half-lobe magnitudes decrease
+by q=exp(-zeta*pi/b). The total signed area is unity (DC gain);
+the first positive lobe therefore has area 1+q, and the sum of
+negative lobe magnitudes is q/(1-q). The absolute integral is
+
+    G = 1+2*q/(1-q).
+
+At critical damping h=u*exp(-u); for overdamping the difference
+of two decaying exponentials is nonnegative, so G=1.
+The underdamped case tends continuously to unity as zeta approaches
+one. G decreases as zeta increases, so its maximum over the
+proposed independent component box occurs at R_min,L_max,C_min:
+1.108063011. The output contribution of the source disturbance
+is bounded in magnitude by G*d (convolution with a bounded
+input). The prior repeated-load interval can therefore expand
+by this amount on each side, even if source and load vary
+simultaneously. Additional homogeneous energy from startup or
+inconsistent initial charge is not included.
+
+| Assumed absolute source deviation | Ideal ADP7102 receiver interval | Inside static recovery band? |
+|---|---|---|
+| 0 mV | 3.222091-3.333857 V | Yes |
+| 5 mV | 3.216551-3.339397 V | Yes |
+| 6 mV | 3.215443-3.340505 V | Not established |
+
+The lower recovery margin divided by G is 5.770264 mV,
+the limiting conservative ceiling on d for strict containment.
+It is not a guaranteed allowable physical ripple specification:
+5 mV leaves only about 0.854 mV of ideal lower margin; a 6 mV
+bound failing containment does not establish a physical trip.
+The older LT1763 case is not contained even at zero deviation.
+
+Independent midpoint quadrature verifies signed and absolute
+areas across underdamped, critical and overdamped cases.
+An original-state RK4 control uses the distinct source and load
+kernel zero crossings as historical switching boundaries and
+attains both fixed-corner ideal extrema with sign-selected,
+synthetic source and load inputs. Reproduce:
+
+```sh
+python -m oma.a1_source_waveform
+pytest -q tests/test_a1_source_waveform.py
+```
+
+Before a physical acceptance decision, establish the actual B3.3
+reference for the unit and conditions, including drift, and
+bound its deviation with calibrated common-timebase measurements,
+bandwidth/coverage and uncertainty. Separately measure RX3.3,
+receiver current and effective passive parameters, qualify the
+regulator's load interaction and startup, and retain reset/arm
+and optical metrology gates. No bound on unseen excursions,
+actual measured ripple, stability, fabrication readiness, or
+receiver operation is established here.
