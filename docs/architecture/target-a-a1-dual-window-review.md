@@ -191,3 +191,86 @@ pytest -q tests/test_a1_probe_loading.py
 
 No actual scope, probe, lab access or physical performance
 is established by this control.
+
+## Higher-impedance A5 taps: a bounded feed alternative
+
+The first two A5 dividers leave too much possible feed through
+their upper resistances to establish the B-off condition in
+the simplified bleed-only screen. A **candidate alternate**
+changes the A5 taps alone (not either RX divider or wiring
+register): 348 kohm / 40.2 kohm for UV, 374 kohm / 40.2 kohm
+for OV. The intended ratio remains close to the earlier
+design while upper-path resistance increases by about four.
+This is not a selected fabrication circuit.
+
+[Vishay TNPU e3, document 28779, 04-Mar-2025, pp. 2-3 and 6](https://www.vishay.com/docs/28779/tnpue3.pdf)
+lists TNPU1206 E24/E192 parts at 0.05% initial tolerance
+with 5 ppm/K TCR across its 100 ohm to 511 kohm range.
+The proposed 348k, 374k and 40.2k values fit that option.
+The part-number coding in the document suggests
+TNPU1206348KAZEA00, TNPU1206374KAZEA00 and TNPU120640K2AZEA00
+as candidate ordering strings; availability and exact parts
+are not established, and no procurement is authorized.
+For an assumed film-temperature range 0-85 C relative to
+the 20 C TCR test reference, initial tolerance plus TCR
+uses at most 0.0825%. The 1000 h endurance test at
+70 C rated dissipation adds a separate 0.05% R + 0.01 ohm
+criterion. A conservative addition under these limited
+conditions leaves about 0.117% of the proposed 0.25% total
+allowance for other effects. The endurance row is not a
+guarantee for combined humidity, assembly, temperature,
+and lifetime exposure; verify the actual resistance budget.
+
+High impedance also requires a tighter **total** signed
+sense-current acceptance of +/-50 nA at threshold, rather
+than the earlier +/-100 nA. The LTC2962 source's +/-15 nA
+at 0.5 V leaves only 35 nA for board and measurement paths.
+For example, a single leakage path from 5.0 V to a 0.5 V
+tap would need effective resistance above 128.6 Mohm to
+consume less than that remainder. Multiple paths must be
+budgeted together over the proposed environmental range.
+No such PCB isolation or current bound has been measured.
+
+| Conditional static metric | Earlier A5 | Higher-impedance A5 |
+|---|---:|---:|
+| UV threshold interval | 4.775724-4.884644 V | 4.765380-4.891748 V |
+| OV threshold interval | 5.096837-5.213558 V | 5.084245-5.219680 V |
+| Upper positive feed through both tops, A5 <= 5.25 V | 117.308 uA | 29.197 uA |
+| B equilibrium upper, 2222 ohm bleed, all top feed to B, no other source | 0.260658 V | 0.064875 V |
+
+The conditional 4.90-5.08 V steady subrange lies inside
+all higher-impedance thresholds, though high-side clearance
+is only about 4.245 mV. At the original +/-100 nA budget
+the higher-impedance screen fails; reducing feed is not
+a free improvement. Also, a nominal 10 Mohm sense-tap probe
+with 9.95 Mohm minimum resistance can shift the higher
+UV threshold upward by 17.619 mV, larger than its conditional
+8.252 mV low-side steady clearance. The
+[probe-loading control](#sense-tap-measurement-loading)
+still applies; review total loading, not probe bandwidth alone.
+
+For the intact top resistances and nonnegative taps,
+the conditional total source feed is bounded above by
+5.25 times the sum of their minimum conductances. In the
+single unpowered B-node equilibrium with 2222 ohm maximum
+bleed, the remaining **other feed** must be strictly less than
+0.1/2222 - 29.197 uA = 15.808 uA to preserve B <0.1 V.
+An assumed additional 10 uA yields 0.087095 V; 20 uA yields
+0.109315 V and does not establish containment. This is an
+all-top-feed upper bound regardless of how the actual
+sense clamp distributes current; it is not a physical
+leakage, TXU disconnect or dark-state measurement. Any
+negative tap, shorted top resistor, other powered path,
+different bleed, stored charge or active regulator invalidates
+the stated model. Independent power-off path review and actual
+measurements are still required for B and RX separately.
+
+Reproduce the exact rational corner calculations:
+
+```sh
+python -m oma.a1_a5_offfeed
+pytest -q tests/test_a1_a5_offfeed.py
+```
+
+No arm circuit, gate closure, hardware purchase, or dynamic
+qualification follows from this conditional alternative.
