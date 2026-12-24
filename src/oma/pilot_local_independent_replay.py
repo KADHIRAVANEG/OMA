@@ -4,7 +4,7 @@ import argparse
 import csv
 import io
 import json
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -49,15 +49,54 @@ def _verified(path: Path, record: object) -> str:
     return data.decode("utf-8")
 
 
+@dataclass(frozen=True)
+class Decision:
+    """Floor of the ordered sender decision; ceil of return if attempted."""
+
+    before_us: int
+    after_us: int | None
+
+
+def _serial_chronology(
+    ledgers: tuple[tuple[Decision, ...], tuple[Decision, ...]], *, collector_end_us: int
+) -> None:
+    """The acquiring sender visits forward then reverse for each sequence.
+
+    A previous return ceiling may be one microsecond above the next
+    decision floor even for a valid order. This only rejects impossible
+    bounds, not uncertainty at that rounding boundary.
+    """
+    previous: Decision | None = None
+    for pair in zip(*ledgers, strict=True):
+        for decision in pair:
+            if decision.before_us > collector_end_us or (
+                decision.after_us is not None and decision.after_us > collector_end_us
+            ):
+                raise ValueError("collector drained before sender completed")
+            if previous is not None and (
+                decision.before_us < previous.before_us
+                or (previous.after_us is not None and previous.after_us > decision.before_us + 1)
+            ):
+                raise ValueError("offer ledger contradicts serial sender chronology")
+            previous = decision
+
+
+def _receipt_order(previous: TimeBounds | None, current: TimeBounds) -> None:
+    """Successive reads on one collector cannot run out of recorded order."""
+    if previous is not None and (current.lo < previous.lo or previous.hi > current.lo + 1):
+        raise ValueError("receipt ledger contradicts serial collector chronology")
+
+
 def _offers(
     text: str, plan: OfferSchedule, size: int
-) -> tuple[dict[str, int], dict[int, TimeBounds], tuple[AttemptTime, ...]]:
+) -> tuple[dict[str, int], dict[int, TimeBounds], tuple[AttemptTime, ...], tuple[Decision, ...]]:
     reader = csv.reader(io.StringIO(text), strict=True)
     if next(reader, None) != COLUMNS:
         raise ValueError("expected offer outcome ledger header")
     counts = dict.fromkeys(("returned", "would_block", "skipped_late"), 0)
     successes = {}
     attempts = []
+    decisions = []
     for seq in range(plan.roster.start, plan.roster.end):
         row = next(reader, None)
         if row is None or len(row) != len(COLUMNS):
@@ -70,11 +109,13 @@ def _offers(
         if outcome == "skipped_late":
             if tick <= plan.due(seq) + plan.tolerance_us or after or returned:
                 raise ValueError("invalid skipped decision")
+            decisions.append(Decision(tick, None))
             continue
         if not plan.due(seq) <= tick <= plan.due(seq) + plan.tolerance_us:
             raise ValueError("send begins outside declared decision policy")
         stamp = TimeBounds(tick, int(after))
         attempts.append(AttemptTime(seq, stamp))
+        decisions.append(Decision(tick, stamp.hi))
         if outcome == "returned":
             if int(returned) != size + FRAME_OVERHEAD:
                 raise ValueError("send return length differs from plan")
@@ -83,7 +124,7 @@ def _offers(
             raise ValueError("refused offer has returned octets")
     if next(reader, None) is not None:
         raise ValueError("extra offer outcome row")
-    return counts, successes, tuple(attempts)
+    return counts, successes, tuple(attempts), tuple(decisions)
 
 
 def replay(
@@ -129,9 +170,14 @@ def replay(
     if report["plan"] != asdict(plan):
         raise ValueError("relative plan differs from report")
     read_start, read_end = report["collector_read_loop_us"]
-    if not start + pause_us <= read_start <= read_end:
+    if (
+        type(read_start) is not int
+        or type(read_end) is not int
+        or not start + pause_us <= read_start <= read_end
+    ):
         raise ValueError("collector interval contradicts planned initial pause")
     directions = {}
+    decision_ledgers = []
     for direction, stream in zip(DIRECTIONS, STREAMS, strict=True):
         entry = report["directions"][direction]
         if entry["stream_id"] != stream:
@@ -143,11 +189,13 @@ def replay(
         root = directory / direction
         offers = _verified(root / "offer-outcomes.csv", entry["offers"])
         raw = _verified(root / "raw-receipts.csv", entry["raw"])
-        counts, successes, attempts = _offers(offers, plan, size)
+        counts, successes, attempts, decisions = _offers(offers, plan, size)
+        decision_ledgers.append(decisions)
         schedule = asdict(audit(plan, attempts, collection_complete=True))
         if counts != entry["outcomes"] or schedule != entry["schedule"]:
             raise ValueError("offer audit differs from report")
         seen = set()
+        previous_arrival: TimeBounds | None = None
         for observed in iter_raw_receipts(
             io.StringIO(raw),
             capture=capture,
@@ -157,6 +205,8 @@ def replay(
             max_rows=count,
             local_duplex_payload_octets=size,
         ):
+            _receipt_order(previous_arrival, observed.arrival_us)
+            previous_arrival = observed.arrival_us
             seq = observed.receipt.seq
             if (
                 seq not in successes
@@ -209,6 +259,7 @@ def replay(
             "exact_retained": len(seen),
             "exact_retained_useful_bits": len(seen) * size * 8,
         }
+    _serial_chronology((decision_ledgers[0], decision_ledgers[1]), collector_end_us=read_end)
     return {
         "classification": (
             "reconciled_ipv4_loopback_files_only"

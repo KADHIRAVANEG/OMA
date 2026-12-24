@@ -106,3 +106,58 @@ def test_ipv4_replay_rejects_unreconciled_writer(tmp_path: Path) -> None:
     report_path.write_text(json.dumps(report))
     with pytest.raises(ValueError, match="writer report"):
         replay(dest, 4, 64, 4000, 3500, 0, ipv4_loopback=True)
+
+
+def test_rehashed_last_offer_after_collector_end_rejected(tmp_path: Path) -> None:
+    import csv
+    from dataclasses import asdict
+
+    from oma.pilot_offer_schedule import audit
+
+    dest = tmp_path / "impossible"
+    run(dest, 8, 64, 5000, 4500, 0, ipv4_loopback=True)
+    report_path = dest / REPORT
+    report = json.loads(report_path.read_text())
+    path = dest / "reverse" / "offer-outcomes.csv"
+    with path.open(newline="") as f:
+        rows = list(csv.reader(f))
+    row = rows[-1]
+    # Works even if a busy scheduler skipped the last decision.
+    end = report["collector_read_loop_us"][1]
+    row[2 if row[4] == "skipped_late" else 3] = str(end + 1_000_000)
+    with path.open("w", newline="") as f:
+        csv.writer(f, lineterminator="\n").writerows(rows)
+    data = path.read_bytes()
+    leg = report["directions"]["reverse"]
+    leg["offers"].update(size_bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+    plan = OfferSchedule(**report["plan"])
+    _, _, attempts, _ = _offers(data.decode(), plan, 64)
+    leg["schedule"] = asdict(audit(plan, attempts, collection_complete=True))
+    report_path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="collector drained before"):
+        replay(dest, 8, 64, 5000, 4500, 0, ipv4_loopback=True)
+
+
+def test_serial_chronology_checks_cross_direction_with_quantization():
+    from oma.pilot_local_independent_replay import Decision, _serial_chronology
+
+    # A ceil=101 can precede floor=100; this overlap isn't proof of contradiction.
+    _serial_chronology(
+        ((Decision(100, 101), Decision(200, None)), (Decision(100, 102), Decision(200, 201))),
+        collector_end_us=201,
+    )
+    with pytest.raises(ValueError, match="serial sender"):
+        _serial_chronology(((Decision(100, 102),), (Decision(100, 103),)), collector_end_us=103)
+    with pytest.raises(ValueError, match="serial sender"):
+        _serial_chronology(((Decision(100, None),), (Decision(99, None),)), collector_end_us=101)
+
+
+def test_serial_receipt_chronology_checks_floor_ceil_overlap():
+    from oma.pilot_deadline import TimeBounds
+    from oma.pilot_local_independent_replay import _receipt_order
+
+    _receipt_order(TimeBounds(100, 101), TimeBounds(100, 102))
+    with pytest.raises(ValueError, match="serial collector"):
+        _receipt_order(TimeBounds(100, 102), TimeBounds(100, 103))
+    with pytest.raises(ValueError, match="serial collector"):
+        _receipt_order(TimeBounds(100, 101), TimeBounds(99, 100))
