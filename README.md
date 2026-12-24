@@ -254,53 +254,65 @@ Simulation outputs must distinguish theoretical assumptions from experimentally 
 
 ## 11. Development Roadmap
 
-### Phase 0 — Research Foundation
+Status reviewed 24 December 2026. A checked item means the stated research
+deliverable exists at the indicated level of evidence. A model, conceptual CAD
+or local software test does not establish physical hardware performance.
 
-- [ ] Establish the project structure
-- [ ] Document architecture assumptions
-- [ ] Build a reference bibliography
-- [ ] Define the initial system model
-- [ ] Identify intellectual-property and disclosure boundaries
+### Phase 0 - Research Foundation
 
-### Phase 1 — Architecture Modeling
+- [x] Establish the project structure
+- [x] Document architecture assumptions ([assumptions](docs/research/assumptions.md))
+- [x] Build a reference bibliography ([bibliography](references/bibliography.md))
+- [x] Define the initial system model ([model equations](docs/research/models.md))
+- [x] Identify intellectual-property and disclosure boundaries ([review boundaries](docs/verification/disclosure-review.md); future disclosures still require review)
 
-- [ ] Model electrical and optical communication links
-- [ ] Develop optical fabric topology models
-- [ ] Define link performance metrics
-- [ ] Implement parameterized simulations
-- [ ] Add reproducible unit tests
+### Phase 1 - Architecture Modeling
 
-### Phase 2 — Comparative Analysis
+- [x] Model electrical and optical communication links ([matched-link study](docs/research/matched-link.md))
+- [x] Develop optical fabric topology models ([graph abstraction](src/oma/topology.py))
+- [x] Define link performance metrics ([model equations](docs/research/models.md))
+- [x] Implement parameterized simulations ([software milestone](docs/roadmap.md#completed-software-milestone))
+- [x] Add reproducible unit tests ([tests](tests/))
 
-- [ ] Compare bandwidth and latency
-- [ ] Compare energy efficiency
-- [ ] Evaluate conversion overhead
-- [ ] Investigate scaling limitations
-- [ ] Document feasibility findings
+### Phase 2 - Comparative Analysis
 
-### Phase 3 — Experimental Prototype
+- [x] Compare bandwidth and latency in the declared model ([model equations](docs/research/models.md))
+- [x] Compare energy efficiency in the declared model ([matched-link study](docs/research/matched-link.md))
+- [x] Evaluate conversion overhead in the declared model ([assumptions](docs/research/assumptions.md))
+- [x] Investigate modeled scaling limitations ([initial feasibility](docs/feasibility/assessment.md))
+- [x] Document feasibility findings ([limitations](docs/research/limitations.md))
 
-- [ ] Select suitable optical transceivers
-- [ ] Design a controlled optical link experiment
-- [ ] Measure throughput and errors
-- [ ] Validate simulation assumptions
+The completed 20-case study is hypothetical and reproducible. It does not
+validate a 32 Gb/s implementation or establish a measured energy crossover.
+
+### Phase 3 - Experimental Prototype
+
+- [ ] Select suitable optical transceivers (candidate interfaces identified; actual equipment and qualification pending)
+- [x] Design a controlled optical link experiment ([operator run card](docs/research/pilot-operator-run-card.md))
+- [ ] Measure throughput and errors on physical hardware (local software rehearsal is not a link measurement)
+- [ ] Validate simulation assumptions against physical measurements
 - [ ] Publish approved experimental findings
 
-### Phase 4 — Optical PCB Research
+### Phase 4 - Optical PCB Research
 
-- [ ] Investigate embedded waveguide fabrication
+- [ ] Investigate embedded waveguide fabrication (literature review started; physical process not selected)
 - [ ] Evaluate coupling and alignment methods
-- [ ] Develop conceptual PCB layer structures
-- [ ] Investigate thermal and mechanical reliability
+- [x] Develop conceptual PCB layer structures ([layer model](docs/architecture/pcb-layer-model.md))
+- [ ] Investigate thermal and mechanical reliability (nominal fit gauge only; actual assembly and thermal tests pending)
 - [ ] Explore hardware manufacturing partnerships
 
-### Phase 5 — System Integration
+### Phase 5 - System Integration
 
-- [ ] Investigate multi-endpoint optical communication
-- [ ] Evaluate protocol integration
-- [ ] Develop system-level architecture models
-- [ ] Compare against conventional motherboard designs
+- [x] Investigate multi-endpoint optical communication at the model level ([graph abstraction](src/oma/topology.py))
+- [ ] Evaluate protocol integration (experimental Link and Fabric tracks are planned)
+- [x] Develop conceptual system-level architecture models ([architecture](docs/architecture/overview.md))
+- [ ] Compare against conventional motherboard designs at system level
 - [ ] Assess commercialization feasibility
+
+**Current stage:** Phase 2 simulation analysis complete for the declared study;
+Phase 3 pre-experiment work underway. Phase 4 and 5 concept work overlaps this
+sequence. See the [detailed research roadmap](docs/roadmap.md) for upcoming
+acceptance gates.
 
 ## 12. Current Project Status
 
@@ -400,7 +412,7 @@ No guarantees are made regarding performance, reliability, manufacturability, co
 
 ---
 
-**OMA — Exploring the future of optical-first motherboard communication.**
+**OMA - Exploring the future of optical-first motherboard communication.**
 
 ## Working research foundation and interactive workbench
 
