@@ -25,6 +25,7 @@ from oma.pilot_local_independent import (
 )
 from oma.pilot_local_stream import DIRECTIONS, EPOCH, STREAMS
 from oma.pilot_offer_schedule import AttemptTime, OfferSchedule, audit
+from oma.strict_json import decode_json
 
 # Larger than the maximum local 400 * 1472 byte hex export plus metadata.
 FILE_CAP = 2_000_000
@@ -38,13 +39,37 @@ def _read(path: Path) -> bytes:
     return data
 
 
+def _same_json(value: object, expected: object) -> bool:
+    """JSON equality with exact scalar types, including bool versus int."""
+    if type(value) is not type(expected):
+        return False
+    if isinstance(expected, dict) and isinstance(value, dict):
+        return value.keys() == expected.keys() and all(
+            _same_json(value[k], expected[k]) for k in expected
+        )
+    if isinstance(expected, list) and isinstance(value, list):
+        return len(value) == len(expected) and all(
+            _same_json(a, b) for a, b in zip(value, expected, strict=True)
+        )
+    return bool(value == expected)
+
+
+def _object(value: object, keys: set[str], context: str) -> dict[str, Any]:
+    if not isinstance(value, dict) or set(value) != keys:
+        raise ValueError(f"invalid {context} fields")
+    return value
+
+
 def _verified(path: Path, record: object) -> str:
     data = _read(path)
-    if record != {
-        "name": path.name,
-        "size_bytes": len(data),
-        "sha256": sha256(data).hexdigest(),
-    }:
+    if not _same_json(
+        record,
+        {
+            "name": path.name,
+            "size_bytes": len(data),
+            "sha256": sha256(data).hexdigest(),
+        },
+    ):
         raise ValueError(f"file manifest mismatch: {path.name}")
     return data.decode("utf-8")
 
@@ -153,37 +178,80 @@ def replay(
         raise ValueError("queue probe requires explicit IPv4 loopback mode")
     capture = IPV4_CAPTURE if ipv4_loopback else CAPTURE
     classification = IPV4_CLASSIFICATION if ipv4_loopback else UNIX_CLASSIFICATION
-    report: Any = json.loads(_read(directory / REPORT))
+    report = _object(
+        decode_json(_read(directory / REPORT)),
+        {
+            "classification",
+            "capture",
+            "epoch",
+            "plan",
+            "useful_octets",
+            "planned_pause_us",
+            "collector_read_loop_us",
+            "directions",
+            "capture_complete",
+            "service_qualified",
+        },
+        "report",
+    )
     if (
         report["classification"] != classification
         or report["capture"] != capture
         or report["epoch"] != EPOCH
         or report["capture_complete"] is not False
         or report["service_qualified"] is not False
-        or report["useful_octets"] != size
-        or report["planned_pause_us"] != pause_us
-        or set(report["directions"]) != set(DIRECTIONS)
+        or not _same_json(report["useful_octets"], size)
+        or not _same_json(report["planned_pause_us"], pause_us)
     ):
         raise ValueError("report scope does not match local rehearsal")
-    start = report["plan"]["start_us"]
+    raw_plan = _object(
+        report["plan"],
+        {"start_us", "end_us", "period_us", "tolerance_us", "first_sequence"},
+        "plan",
+    )
+    start = raw_plan["start_us"]
+    if type(start) is not int:
+        raise ValueError("invalid plan start")
     plan = OfferSchedule(start, start + count * period_us, period_us, tolerance_us)
-    if report["plan"] != asdict(plan):
+    if not _same_json(raw_plan, asdict(plan)):
         raise ValueError("relative plan differs from report")
-    read_start, read_end = report["collector_read_loop_us"]
+    read_interval = report["collector_read_loop_us"]
+    if not isinstance(read_interval, list) or len(read_interval) != 2:
+        raise ValueError("invalid collector interval")
+    read_start, read_end = read_interval
     if (
         type(read_start) is not int
         or type(read_end) is not int
         or not start + pause_us <= read_start <= read_end
     ):
         raise ValueError("collector interval contradicts planned initial pause")
+    report_directions = _object(report["directions"], set(DIRECTIONS), "direction roster")
     directions = {}
     decision_ledgers = []
     for direction, stream in zip(DIRECTIONS, STREAMS, strict=True):
-        entry = report["directions"][direction]
-        if entry["stream_id"] != stream:
+        fields = {
+            "stream_id",
+            "send_buffer_bytes",
+            "outcomes",
+            "schedule",
+            "writer",
+            "raw",
+            "offers",
+        }
+        if ipv4_loopback:
+            fields.add("receive_buffer_bytes")
+        if rxq_overflow:
+            fields.add("rxq_probe")
+        candidate = report_directions[direction]
+        if isinstance(candidate, dict) and ("rxq_probe" in candidate) != rxq_overflow:
+            raise ValueError("queue probe mode does not match independently declared plan")
+        entry = _object(candidate, fields, "direction")
+        if not _same_json(entry["stream_id"], stream):
             raise ValueError("wrong stream")
+        if type(entry["send_buffer_bytes"]) is not int or entry["send_buffer_bytes"] <= 0:
+            raise ValueError("missing actual send buffer size")
         if ipv4_loopback and (
-            type(entry.get("receive_buffer_bytes")) is not int or entry["receive_buffer_bytes"] <= 0
+            type(entry["receive_buffer_bytes"]) is not int or entry["receive_buffer_bytes"] <= 0
         ):
             raise ValueError("missing actual receive buffer size")
         root = directory / direction
@@ -192,7 +260,7 @@ def replay(
         counts, successes, attempts, decisions = _offers(offers, plan, size)
         decision_ledgers.append(decisions)
         schedule = asdict(audit(plan, attempts, collection_complete=True))
-        if counts != entry["outcomes"] or schedule != entry["schedule"]:
+        if not _same_json(entry["outcomes"], counts) or not _same_json(entry["schedule"], schedule):
             raise ValueError("offer audit differs from report")
         seen = set()
         previous_arrival: TimeBounds | None = None
@@ -224,19 +292,20 @@ def replay(
         # retains its original stricter local queue reconciliation contract.
         if not ipv4_loopback and seen != set(successes):
             raise ValueError("returned offer missing exact retained receipt")
-        if entry["writer"] != {
-            "observed": len(seen),
-            "written": len(seen),
-            "truncated": 0,
-            "unresolved": 0,
-            "incompatible_length": 0,
-            "over_row_limit": 0,
-            "write_failed_records": 0,
-            "state": "flushed",
-        }:
+        if not _same_json(
+            entry["writer"],
+            {
+                "observed": len(seen),
+                "written": len(seen),
+                "truncated": 0,
+                "unresolved": 0,
+                "incompatible_length": 0,
+                "over_row_limit": 0,
+                "write_failed_records": 0,
+                "state": "flushed",
+            },
+        ):
             raise ValueError("writer report not reconciled")
-        if ("rxq_probe" in entry) != rxq_overflow:
-            raise ValueError("queue probe mode does not match independently declared plan")
         telemetry = (
             target_b_rxq.reconcile(
                 entry["rxq_probe"],
