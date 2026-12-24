@@ -16,3 +16,12 @@ specified. These are implementation dependencies, not empty verified interfaces.
 
 Target A validates only the engineering method for asynchronous framed transport.
 It cannot validate any commercial processor or memory interface by analogy.
+
+## First supported service boundary
+
+The [staged CM5 Ethernet design](../../../docs/interfaces/target-b-cm5-ethernet-stage.md)
+selects a Linux UDP application boundary using the stock CM5 and CM5IO Ethernet
+path. Optical conversion occurs only in external switch SFPs. A bounded loopback
+control verifies OMA1 datagram handling and file replay; no board or switch has
+been tested. This route leaves all processor, memory, PCIe and coherency interface
+requirements above open; it neither replaces those transports nor closes them.

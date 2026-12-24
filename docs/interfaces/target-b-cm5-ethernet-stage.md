@@ -3,7 +3,7 @@
 **Status: proposed.** This is a finite first Target B interface, not a
 motherboard bridge implementation. The existing [bridge requirements](../../hardware/motherboard/interfaces/bridge-contract.md)
 retain the separate PCIe, DDR, accelerator, and storage research gates.
-The 250 kb/s Target A UART prototype does not validate those interfaces
+The 250 kbaud Target A UART prototype does not validate those interfaces
 or this Gigabit Ethernet design.
 
 ## Exact boundary
@@ -123,3 +123,38 @@ alone; no hardware was tested for this design.
   and [Catalyst 1200/1300 switch transceiver documentation](https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/Administration-Guide/catalyst-1200-admin-guide/status-and-statistics.html).
 - IETF [UDP usage guidelines, RFC 8085](https://www.rfc-editor.org/rfc/rfc8085)
   and [Linux UDP API](https://man7.org/linux/man-pages/man7/udp.7.html).
+
+## B0 first socket and file-replay control (Linux development host)
+
+```sh
+export PYTHONPATH=src
+scratch=$(mktemp -d)
+python -m oma.target_b_loopback "$scratch/rehearsal"
+python -m oma.target_b_loopback --replay "$scratch/rehearsal"
+pytest -q tests/test_target_b_loopback.py
+```
+
+The fixed roster creates only two mutually connected IPv4 UDP endpoints on
+127.0.0.1 with ephemeral ports and bounded read timeouts. This is not the
+scheduled B0 acquisition yet. Four admitted datagrams (two each direction)
+are generated from the existing deterministic OMA1 payload, with two
+separate negative controls: a complete old-stream datagram and a full
+datagram copied into a buffer four octets too short. The latter must report
+`MSG_TRUNC`; its excluded copied prefix is not promoted into the raw
+application-datagram CSV. The old stream is preserved under a distinct
+probe scope, rejected under the current stream identity, and independently
+replayed against its original expected identifier and payload.
+
+Observed on the Linux development host: each direction retained two exact
+1448-byte useful payloads (2896 useful octets per direction); the old
+stream retained one exact datagram under its own probe scope but added zero
+current-stream octets; one truncation was recorded with zero admitted
+rows and octets. Each closed bundle's original raw bytes and SHA-256
+manifest were independently reopened through the existing normalization
+and replay helper, yielding the identical summary. The manifest's
+truncation count records the local adapter's report, not an independent
+kernel trace, and file agreement cannot authenticate capture provenance.
+The tests also reject modified retained bytes and swapped scope bundles.
+No acquisition coverage, pacing, throughput or physical link qualification
+is claimed. The fixed-count local read timestamps are not wire arrival
+times; no CM5, Ethernet NIC, power meter or fiber was involved.
