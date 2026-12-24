@@ -1,5 +1,4 @@
-make: Entering directory '/home/kadhir/Projects/OMA/firmware'
+Target A host controls, December 24 2026. ASan/UBSan; LeakSanitizer disabled because the local sandbox disallows ptrace. Separately compiled and passed with UBSan only. Not a hardware test.
 cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iinclude src/oma_protocol.c tests/test_protocol.c -o build/test_protocol
 ./build/test_protocol
-PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error and 10000-frame stream
-make: Leaving directory '/home/kadhir/Projects/OMA/firmware'
+PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery and 10000-frame stream

@@ -3,6 +3,66 @@
 #include <stdio.h>
 #include <string.h>
 static void feed(struct oma_receiver *r,uint8_t *frame){for(size_t i=0;i<OMA_FRAME;i++)oma_receive(r,frame[i]);}
+static void check_recovery_after_erased_byte(void) {
+    struct oma_receiver r;oma_receiver_reset(&r);uint8_t f[OMA_FRAME];
+    oma_frame(0,f);feed(&r,f);
+    oma_frame(1,f);
+    /* A UART error or ring overrun can remove a byte without marking its position. */
+    for(size_t i=0;i<OMA_FRAME;i++)if(i!=15u)oma_receive(&r,f[i]);
+    oma_frame(2,f);feed(&r,f);oma_frame(3,f);feed(&r,f);
+    assert(r.count.good_frames==3 && r.count.frames==4);
+    assert(r.count.bad_crc==1 && r.count.sequence_gaps==0 && r.expected_sequence==4);
+    assert(r.count.bit_errors>0); /* Byte erasure is not a physical bit flip. */
+
+    /* Across the whole PRBS seed cycle, recover after losing one or several
+     * contiguous payload bytes. Exercise a retained sync, partial header and
+     * a full CRC-checked next header without any new wire format. */
+    const size_t erased[]={1,2,7,8,16};
+    for(uint32_t seq=0;seq<127;seq++) {
+        for(size_t k=0;k<sizeof(erased)/sizeof(erased[0]);k++) {
+            oma_receiver_reset(&r);
+            oma_frame(seq,f);feed(&r,f);
+            oma_frame(seq+1,f);
+            for(size_t i=0;i<OMA_FRAME;i++)
+                if(i<15 || i>=15+erased[k])oma_receive(&r,f[i]);
+            oma_frame(seq+2,f);feed(&r,f);oma_frame(seq+3,f);feed(&r,f);
+            assert(r.count.good_frames==3 && r.count.frames==4);
+            assert(r.count.bad_crc==1 && r.count.sequence_gaps==0);
+            assert(r.expected_sequence==seq+4);
+        }
+    }
+
+    for(uint32_t seq=0;seq<127;seq++) {
+        for(size_t erased_at=8;erased_at<OMA_FRAME;erased_at++) {
+            oma_receiver_reset(&r);
+            oma_frame(seq,f);feed(&r,f);
+            oma_frame(seq+1,f);
+            for(size_t i=0;i<OMA_FRAME;i++)if(i!=erased_at)oma_receive(&r,f[i]);
+            oma_frame(seq+2,f);feed(&r,f);oma_frame(seq+3,f);feed(&r,f);
+            if(r.count.good_frames!=3 || r.count.frames!=4) {
+                fprintf(stderr,"erasure seq=%lu offset=%zu good=%lu frames=%lu\n",
+                    (unsigned long)(seq+1),erased_at,(unsigned long)r.count.good_frames,
+                    (unsigned long)r.count.frames);
+                assert(false);
+            }
+        }
+    }
+    /* Concrete CRC collision: one erased byte can leave the CRC accepted,
+     * even though the deterministic payload comparison detects corruption. */
+    oma_receiver_reset(&r);oma_frame(124,f);feed(&r,f);
+    oma_frame(125,f);
+    for(size_t i=0;i<OMA_FRAME;i++)if(i!=30u)oma_receive(&r,f[i]);
+    oma_frame(126,f);feed(&r,f);oma_frame(127,f);feed(&r,f);
+    assert(r.count.good_frames==3 && r.count.frames==4);
+    assert(r.count.bad_crc==0 && r.count.bit_errors==168 && r.count.sequence_gaps==0);
+
+    /* A truncated false header containing the start of the actual header. */
+    oma_receiver_reset(&r);
+    oma_receive(&r,0xaa);oma_receive(&r,0x55);oma_receive(&r,0x42);
+    oma_frame(9,f);feed(&r,f);
+    assert(r.count.bad_headers==1 && r.count.good_frames==1);
+    assert(r.expected_sequence==10);
+}
 int main(void) {
     assert(oma_crc16((const uint8_t*)"123456789",9)==0x29b1);
     uint8_t state=1,seen[128]={0};
@@ -18,5 +78,6 @@ int main(void) {
     oma_receiver_reset(&r);oma_frame(0xffffffffUL,f);feed(&r,f);oma_frame(0,f);feed(&r,f);assert(r.count.sequence_gaps==0);
     oma_receiver_reset(&r);oma_frame(7,f);f[73]^=1;feed(&r,f);assert(r.count.bad_crc==1 && r.count.bit_errors==0 && r.count.good_frames==0);
     oma_receiver_reset(&r);for(unsigned n=0;n<10000;n++){oma_frame(n,f);feed(&r,f);}assert(r.count.good_frames==10000 && r.count.bit_errors==0);
-    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error and 10000-frame stream");
+    check_recovery_after_erased_byte();
+    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery and 10000-frame stream");
 }

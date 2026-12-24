@@ -45,3 +45,26 @@ error injection, sequence loss/wrap and a 10000-frame stream. AVR compilation
 checks toolchain compatibility, not interrupts, sustainable throughput or hardware.
 Reported static RAM excludes stack; local frame/diagnostic/checker structures and
 ISR stack also consume RAM. Increase ring/diagnostic sizing only with a stack review.
+
+## Byte erasure recovery (host controls)
+
+After a bad header, CRC failure, or deterministic payload mismatch, retain the
+earliest plausible suffix from the failed candidate. A complete embedded header
+must pass its header CRC; an incomplete candidate waits for the remaining bytes.
+The wire format is unchanged. This prevents the parser from discarding a following
+sync byte already consumed to fill a shortened frame.
+
+A regression on the older parser dropped frame 2 when byte 15 of frame 1 was
+removed. The revised host tests exercise one-byte losses at every payload/CRC
+offset for the 127 PRBS seeds, several multi-byte erasures, and a truncated
+false header. In one concrete host case (sequence 125, erased byte 30) the shifted
+candidate has 168 payload mismatches while its CRC still passes. The receiver
+must use the deterministic comparison as well as CRC before accepting a frame.
+The next intact frame is recovered in that case without counting the corrupted
+candidate as good. The 168 mismatched bit positions are not 168 physical bit flips.
+
+This is bounded parser recovery evidence, not a proof for arbitrary corrupted
+streams or an AVR timing measurement. A header CRC can collide, and complete
+candidate counters, payload mismatch, UART errors, dropped frames and recovery
+must be retained separately. A real damaged interval cannot be used to claim
+a physical BER or error-free delivery. No endpoint has been flashed or tested.

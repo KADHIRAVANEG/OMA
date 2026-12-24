@@ -1,16 +1,29 @@
-make: Entering directory '/home/kadhir/Projects/OMA/firmware'
-/home/kadhir/.cache/oma-engineering-tools/avr/bin/avr-gcc -std=gnu11 -Os -Wall -Wextra -Werror -mmcu=atmega2560 -DF_CPU=16000000UL -Iinclude src/oma_protocol.c src/mega2560.c -o build/oma_mega2560.elf
-/home/kadhir/.cache/oma-engineering-tools/avr/bin/avr-objcopy -O ihex -R .eeprom build/oma_mega2560.elf build/oma_mega2560.hex
-/home/kadhir/.cache/oma-engineering-tools/avr/bin/avr-size -C --mcu=atmega2560 build/oma_mega2560.elf
+Target A firmware rebuild, December 24 2026. Not a hardware test.
+avr-gcc (GCC) 7.3.0
+avr-gcc -std=gnu11 -Os -Wall -Wextra -Werror -mmcu=atmega2560 -DF_CPU=16000000UL -Iinclude src/oma_protocol.c src/mega2560.c -o build/oma_mega2560.elf
+avr-objcopy -O ihex -R .eeprom build/oma_mega2560.elf build/oma_mega2560.hex
+avr-size -A build/oma_mega2560.elf
+build/oma_mega2560.elf  :
+section                     size      addr
+.data                        120   8389120
+.text                       4684         0
+.bss                         270   8389240
+.comment                      17         0
+.note.gnu.avr.deviceinfo      64         0
+.debug_aranges               192         0
+.debug_info                 4030         0
+.debug_abbrev               2962         0
+.debug_line                 1076         0
+.debug_str                   998         0
+Total                      14413
+
+
 AVR Memory Usage
 ----------------
 Device: atmega2560
 
-Program:    4578 bytes (1.7% Full)
+Program:    4804 bytes (1.8% Full)
 (.text + .data + .bootloader)
 
 Data:        390 bytes (4.8% Full)
 (.data + .bss + .noinit)
-
-
-make: Leaving directory '/home/kadhir/Projects/OMA/firmware'
