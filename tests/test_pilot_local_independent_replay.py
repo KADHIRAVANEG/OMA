@@ -161,3 +161,50 @@ def test_serial_receipt_chronology_checks_floor_ceil_overlap():
         _receipt_order(TimeBounds(100, 102), TimeBounds(100, 103))
     with pytest.raises(ValueError, match="serial collector"):
         _receipt_order(TimeBounds(100, 101), TimeBounds(99, 100))
+
+
+def test_strict_json_manifest_rejects_duplicate_conflicting_flags(tmp_path: Path) -> None:
+    dest = tmp_path / "duplicate"
+    run(dest, 4, 64, 4000, 3500, 0)
+    report_path = dest / REPORT
+    original = report_path.read_text()
+    report_path.write_text(original.replace("{", '{"service_qualified":true,', 1))
+    with pytest.raises(ValueError, match="duplicate field"):
+        replay(dest, 4, 64, 4000, 3500, 0)
+    report_path.write_text(original.replace('"stream_id":', '"stream_id":NaN,"stream_id":', 1))
+    with pytest.raises(ValueError, match="finite JSON"):
+        replay(dest, 4, 64, 4000, 3500, 0)
+
+
+def test_typed_manifest_counts_flags_and_buffers(tmp_path: Path) -> None:
+    dest = tmp_path / "wrong-types"
+    run(dest, 4, 64, 4000, 3500, 0)
+    report_path = dest / REPORT
+    original = report_path.read_text()
+    for key, value, match in [
+        ("pause", False, "scope"),
+        ("stream", 101.0, "wrong stream"),
+        ("counter", False, "writer report"),
+        ("schedule", 1, "offer audit"),
+        ("buffer", False, "send buffer"),
+        ("extra", None, "invalid report fields"),
+    ]:
+        obj = json.loads(original)
+        forward = obj["directions"]["forward"]
+        if key == "pause":
+            obj["planned_pause_us"] = value
+        elif key == "stream":
+            forward["stream_id"] = float(forward["stream_id"])
+        elif key == "counter":
+            forward["writer"]["truncated"] = value
+        elif key == "schedule":
+            forward["schedule"]["collection_complete"] = value
+        elif key == "buffer":
+            forward["send_buffer_bytes"] = value
+        else:
+            obj["extra"] = value
+        report_path.write_text(json.dumps(obj))
+        with pytest.raises(ValueError, match=match):
+            replay(dest, 4, 64, 4000, 3500, 0)
+    report_path.write_text(original)
+    assert replay(dest, 4, 64, 4000, 3500, 0)["service_qualified"] is False

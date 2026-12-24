@@ -145,3 +145,32 @@ are reproduced by the existing replay test entry point:
 ```sh
 pytest -q tests/test_pilot_local_independent_replay.py tests/test_target_b_rxq.py
 ```
+
+## Unambiguous manifest decoding
+
+A digest proves consistency with the bytes it covers, not that
+the manifest has one interpretation. An independent local
+regression inserted conflicting duplicate `service_qualified`
+fields (one true, one false) into an otherwise valid report.
+The previous decoder silently kept the last value and replay
+accepted the report. Another regression substituted a JSON
+boolean for the zero pause/count and a floating-point number
+for an integer stream identifier. Ordinary Python equality
+still accepted those substitutions.
+
+Replay uses the existing bounded strict JSON decoder, rejects
+duplicate fields at every nesting level and nonfinite numbers,
+and requires exact report, plan and per-direction field sets.
+It compares independently recomputed counters, flags, schedules,
+file records and stream identifiers by exact JSON type as well
+as value. Socket buffer sizes must be positive integers.
+The format remains the original local-rehearsal report; no
+change to acquisition or the independently declared plan is
+required. A valid JSON file with a recomputed digest is still
+not authenticated evidence. This is a schema/consistency
+control, not an assurance of complete capture, physical
+delivery or measurement accuracy.
+
+```sh
+pytest -q tests/test_pilot_local_independent_replay.py tests/test_target_b_rxq.py
+```
