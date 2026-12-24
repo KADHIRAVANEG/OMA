@@ -3,11 +3,23 @@
   "optical_reference_budget": {
     "received_min_dbm": -17.0,
     "received_max_dbm": -8.1,
-    "sensitivity_margin_db": 4.600000000000001,
-    "overload_margin_db": -1.4000000000000004,
-    "sensitivity_reserve_db": 3.6000000000000014,
-    "overload_reserve_db": -2.4000000000000004,
+    "sensitivity_margin_db": 4.6,
+    "overload_margin_db": -1.4,
+    "sensitivity_reserve_db": 3.6,
+    "overload_reserve_db": -2.4,
     "window_closed": false
+  },
+  "optical_reference_loss_window": {
+    "min_total_added_loss_db": 2.9,
+    "max_total_added_loss_db": 4.1,
+    "nonnegative_window_exists": true,
+    "assumed_added_loss_meets_window": false
+  },
+  "optical_drive_evidence_gate": {
+    "datasheet_reference_current_a": 0.06,
+    "datasheet_drive_range_qualified": false,
+    "optical_power_window_qualified": false,
+    "reason": "The A0 resistor estimate uses diode limits specified at one drive current; neither it nor a passing reference loss calculation qualifies actual optical power."
   },
   "led_resistor_screen": {
     "min_a": 0.04164332399626517,
@@ -36,7 +48,7 @@
     "status": "Proposed conservative estimate; must measure"
   },
   "release_blockers": [
-    "Short-link receiver overdrive window is not closed",
+    "Short-link receiver overdrive/sensitivity window is not closed",
     "60-mA optical guarantees do not cover the full resistor-driven current range",
     "Footprints, rail tolerance and endpoint levels need independent review",
     "No procurement, physical assembly or measured operation"
