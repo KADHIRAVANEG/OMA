@@ -173,3 +173,7 @@ current, off-state output, 0x00/0x55/0xFF patterns, calibrated optical
 bright/weak margins and receiver readiness at 250 kbaud. Record acquisition
 coverage and uncertainty, then start a fresh diagnostic epoch. The
 existing six A1 gates remain open; the connection register is unchanged.
+
+The [optical metrology review](../verification/target-a-optical-metrology.md)
+separates the DC calibration transfer, fast pulse extrema and off-state
+measurement; it supplies no physical evidence for this candidate.

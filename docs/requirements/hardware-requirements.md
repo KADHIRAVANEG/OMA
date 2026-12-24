@@ -11,7 +11,7 @@ Target B remains a system research architecture, with explicit bridge dependenci
 | A-02 | UART 250000 bit/s, 8N1; useful payload ≥100000 bit/s per direction | Payload counter / monotonic measurement interval; no errors/erasures |
 | A-03 | Electrical rails at every receiver/driver 4.75–5.25 V | Calibrated DMM plus oscilloscope at idle and continuous activity |
 | A-04 | Maximum LED DC current <80 mA; resistor dissipation derated | Worst-case calculation plus current measurement |
-| A-05 | Received optical power strictly within −21.6…−9.5 dBm with ≥1 dB reserve each side | Calibrated 660-nm-compatible meter / controlled attenuation measurement |
+| A-05 | Received optical power strictly within −21.6…−9.5 dBm with ≥1 dB reserve each side | Calibrated on-state extrema and separate off-state evidence with uncertainty; [optical detector chain](../verification/target-a-optical-metrology.md), not average power alone |
 | A-06 | Zero observed payload bit errors, zero frame/overrun/sequence-loss events in at least 3 million evaluated payload bits **per direction** | Separate conditional 95% payload mismatch upper limit about 1e-6; zero erasures and reconciled complete epochs in both directions |
 | A-07 | Stretch conditional 95% payload mismatch upper limit at most 1e-9 **per direction** | At least 2.996e9 evaluated payload bits per direction, zero errors/erasures, complete reconciled epochs; not PHY BER |
 | A-08 | Physical electrical-input-to-output latency ≤10 us at agreed probe thresholds | Two-channel scope; separate serialization and software timing |
