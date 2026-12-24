@@ -1,4 +1,4 @@
-# Prototype release gate — NOT RELEASED
+# Prototype release gate - NOT RELEASED
 
 The editable PCB is a design candidate. ERC/DRC are necessary but insufficient.
 No Gerber, drill, assembly-position or production drawing release is authorized.

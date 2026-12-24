@@ -47,7 +47,7 @@ def plate():
     mesh = bpy.data.meshes.new("R2 envelope")
     mesh.from_pydata(vertices, [], faces)
     mesh.update()
-    obj = bpy.data.objects.new("OMA CM5 fit plate — NO COPPER", mesh)
+    obj = bpy.data.objects.new("OMA CM5 fit plate - NO COPPER", mesh)
     bpy.context.collection.objects.link(obj)
     bpy.context.view_layer.objects.active = obj
     for x, y in BOARD_HOLES:

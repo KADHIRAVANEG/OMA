@@ -172,7 +172,7 @@ def generate() -> None:
     for i, net in enumerate(["VIN_PROTECTED", "GND"]):
         symbol("#FLG" + str(i + 1), {"1": net}, "Bench power reference", len(parts) + 4 + i, net)
     schematic = f'''(kicad_sch (version 20250114) (generator "oma_engineering") (uuid "{sheet_id}") (paper "A3")
-      (title_block (title "OMA Target A optical adapter — DESIGN REVIEW ONLY") (rev "A0") (company "Kadhiravan EG — All Rights Reserved"))
+      (title_block (title "OMA Target A optical adapter - DESIGN REVIEW ONLY") (rev "A0") (company "Kadhiravan EG - All Rights Reserved"))
       (lib_symbols {"".join(symbols)}) {"".join(instances)}
       (text "NOT FOR FABRICATION. Optical operating window and component footprints require independent review." (at 40.64 231.14 0) (effects (font (size 1.27 1.27)) (justify left)))
       (sheet_instances (path "/" (page "1"))))'''
@@ -277,12 +277,12 @@ def generate() -> None:
             }
         )
     pcb = f"""(kicad_pcb (version 20241229) (generator "oma_engineering") (general (thickness 1.6)) (paper "A4")
-      (title_block (title "OMA optical adapter — DESIGN REVIEW ONLY") (rev "A0"))
+      (title_block (title "OMA optical adapter - DESIGN REVIEW ONLY") (rev "A0"))
       (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (36 "B.SilkS" user "b.silkscreen") (37 "F.SilkS" user "f.silkscreen") (38 "B.Mask" user) (39 "F.Mask" user) (44 "Edge.Cuts" user) (46 "B.CrtYd" user "b.courtyard") (47 "F.CrtYd" user "f.courtyard") (48 "B.Fab" user) (49 "F.Fab" user))
       (setup (pad_to_mask_clearance 0))
       {"".join(f'(net {i} "{name if name.startswith("unconnected-") else "/" + name}")' for name, i in net_id.items())}
       {"".join(footprints)} {"".join(edges)}
-      (gr_text "OMA A0 — REVIEW ONLY" (at 42 3) (layer "F.SilkS") (effects (font (size 1 1) (thickness .15))))
+      (gr_text "OMA A0 - REVIEW ONLY" (at 42 3) (layer "F.SilkS") (effects (font (size 1 1) (thickness .15))))
       (gr_text "TX" (at 48 34) (layer "F.SilkS") (effects (font (size 1 1) (thickness .15))))
       (gr_text "RX" (at 69 34) (layer "F.SilkS") (effects (font (size 1 1) (thickness .15))))
       )"""

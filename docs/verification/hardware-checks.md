@@ -51,3 +51,18 @@ cost/availability quotes. Physical acceptance and all actual measurements remain
 pending. No Gerbers, drill or assembly-position release files were generated.
 
 VERDICT: PASS
+
+## Typography-only refresh (24 December 2026)
+
+The title-block and silkscreen label separators were changed from U+2014 to
+ASCII hyphens. KiCad 10.0.8 was rerun against the edited native files:
+ERC, DRC, unconnected items and schematic parity each reported zero issues.
+The new native reports differ from the prior recorded reports only in their
+actual run dates. DRC was run against the existing saved board and zone fill,
+without rewriting the board. The schematic SVG was regenerated from the
+edited schematic; its changed strokes are confined to the two affected title
+block labels. No electrical definitions, PCB routing, mechanical geometry,
+firmware or HDL changed. The CAD generator changes only the text in the
+top-view SVG. Input hashes now bind the typography-only revision; all earlier
+firmware, HDL and mechanical evidence remains the previously recorded
+evidence, not a fresh run. Hardware validation remains unavailable.

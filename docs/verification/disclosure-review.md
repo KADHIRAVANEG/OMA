@@ -1,4 +1,4 @@
-# Maintainer review packet — Feature branch publication
+# Maintainer review packet - Feature branch publication
 
 This iteration adds an original generic adapter implementation using established
 published LED interfaces. No novelty, patentability or freedom-to-operate opinion

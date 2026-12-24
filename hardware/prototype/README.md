@@ -1,4 +1,4 @@
-# Target A optical adapter A0 — design review candidate
+# Target A optical adapter A0 - design review candidate
 
 © 2026 Kadhiravan EG. All Rights Reserved. **NOT FOR FABRICATION OR ASSEMBLY RELEASE.**
 

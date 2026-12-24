@@ -1,4 +1,4 @@
-# Target A controlled build and laboratory procedure — Proposed
+# Target A controlled build and laboratory procedure - Proposed
 
 No material has been purchased, fabricated, assembled or measured. Authorized
 people/facilities must execute these steps after the release gate is signed.

@@ -74,6 +74,6 @@
 <circle cx="67" cy="21" r=".45" fill="#9b7a3c"/>
 <circle cx="39" cy="20" r=".45" fill="#9b7a3c"/>
 <circle cx="32" cy="33" r=".45" fill="#9b7a3c"/>
-<text x="0" y="62">OMA Target A A0 — 80 × 50 × 1.6 mm; holes Ø3.2 at (3,3),(77,3),(3,47),(77,47)</text>
-<text x="0" y="67">© 2026 Kadhiravan EG. All Rights Reserved. DESIGN REVIEW ONLY — NOT FOR FABRICATION</text>
+<text x="0" y="62">OMA Target A A0 - 80 × 50 × 1.6 mm; holes Ø3.2 at (3,3),(77,3),(3,47),(77,47)</text>
+<text x="0" y="67">© 2026 Kadhiravan EG. All Rights Reserved. DESIGN REVIEW ONLY - NOT FOR FABRICATION</text>
 <text x="0" y="72">Top view / PCB coordinates. Part bodies are clearance envelopes; supplier fit review outstanding.</text></g></svg>
