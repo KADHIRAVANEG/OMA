@@ -1,0 +1,41 @@
+{
+  "evidence_kind": "synthetic_control",
+  "a_to_b": {
+    "tx_completed_frames": 2930,
+    "received_candidate_frames": 2930,
+    "good_frames": 2930,
+    "evaluated_payload_bits": 1500160,
+    "payload_mismatch_bits": 0,
+    "bad_headers": 0,
+    "bad_crc": 0,
+    "sequence_gaps": 0,
+    "reordered": 0,
+    "uart_errors": 0,
+    "overruns": 0,
+    "diagnostic_faults": 0,
+    "reset_refusals": 0,
+    "epoch_contiguous": true,
+    "capture_complete": true,
+    "both_paused_and_drained": true,
+    "sequence_reconciled": true
+  },
+  "b_to_a": {
+    "tx_completed_frames": 2930,
+    "received_candidate_frames": 2930,
+    "good_frames": 2930,
+    "evaluated_payload_bits": 1500160,
+    "payload_mismatch_bits": 0,
+    "bad_headers": 0,
+    "bad_crc": 0,
+    "sequence_gaps": 0,
+    "reordered": 0,
+    "uart_errors": 0,
+    "overruns": 0,
+    "diagnostic_faults": 0,
+    "reset_refusals": 0,
+    "epoch_contiguous": true,
+    "capture_complete": true,
+    "both_paused_and_drained": true,
+    "sequence_reconciled": true
+  }
+}

@@ -37,7 +37,10 @@ Goodput = delta(good)*512 / elapsed seconds from endpoint ms, with a separately
 calibrated time reference. UART framing/parity/overrun, discarded headers, sequence
 loss and CRC-only errors must be reported independently. Payload BER denominator
 includes only header-validated received frames; missing frames are erasures, not
-zero-error samples. BER acceptance requires zero erasures as well as bit errors.
+zero-error samples. Error-free payload acceptance requires zero erasures as well as bit errors,
+**in each direction independently**. Do not pool A and B receiver counters.
+Use the [directional exposure control](../docs/verification/target-a-directional-exposure.md)
+only after TX/RX epoch reconciliation; its conditional bound is not PHY BER.
 The software does not claim to measure line bit errors inside start/stop bits.
 
 Host tests use ASan/UBSan and an independent standard CRC vector, PRBS period,
