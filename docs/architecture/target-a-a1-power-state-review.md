@@ -233,3 +233,5 @@ idle drive, reset and data synchronization. The LED-current envelope,
 optical peak and off-state limits, and 250-kbaud service criterion
 need separate qualification. No known component or arithmetic result
 in this note establishes a released design.
+
+A separate [LED branch inhibit alternate](target-a-a1-led-inhibit-review.md) examines a noninverting open-drain sink, separately switched anode feed and an intact-series-resistor current ceiling. It remains a review candidate, with the arm and physical gates open.
