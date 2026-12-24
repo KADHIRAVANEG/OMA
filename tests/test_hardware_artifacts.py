@@ -64,3 +64,59 @@ def test_design_evidence_is_not_stale():
     assert record["hardware_validation"] == "Not available"
     for name, digest in record["inputs_sha256"].items():
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
+
+
+def test_summary_is_consistent_and_separates_verdicts():
+    import subprocess
+    import sys
+
+    record = json.loads((ROOT / "docs/verification/artifact-evidence.json").read_text())
+    assert record["tool_execution"]["status"] == "Recorded reports present"
+    assert record["design_rule_checks"]["status"] == "PASS"
+    assert record["requirement_closure"]["status"] == "BLOCKED"
+    assert record["requirement_closure"]["reference_optical_window_A05"] == "FAIL"
+    assert record["hardware_validation"] == "Not available"
+    assert record["fabrication_release"] == "NOT RELEASED"
+    assert "status" not in record
+    subprocess.run(
+        [sys.executable, str(ROOT / "tools/record_hardware_evidence.py"), "--verify"],
+        check=True,
+    )
+
+
+def test_summary_never_promotes_a_rule_or_optical_pass_to_hardware_release(tmp_path):
+    import runpy
+    import shutil
+
+    import pytest
+
+    module = runpy.run_path(str(ROOT / "tools/record_hardware_evidence.py"))
+    for name in module["INPUTS"] + module["REPORTS"]:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, path)
+    summarize = module["summarize"]
+    drc_path = tmp_path / module["REPORTS"][1]
+    drc = json.loads(drc_path.read_text())
+    drc["violations"] = [{"type": "synthetic verification fixture"}]
+    drc_path.write_text(json.dumps(drc))
+    result = summarize(tmp_path)
+    assert result["design_rule_checks"]["status"] == "FAIL"
+    assert result["design_rule_checks"]["finding_counts"]["drc"] == 1
+    assert result["requirement_closure"]["reference_optical_window_A05"] == "FAIL"
+
+    budget_path = tmp_path / module["REPORTS"][2]
+    budget = json.loads(budget_path.read_text())
+    budget["optical_reference_budget"]["window_closed"] = True
+    budget["release_blockers"] = []
+    budget_path.write_text(json.dumps(budget))
+    result = summarize(tmp_path)
+    assert result["requirement_closure"]["reference_optical_window_A05"] == "PASS"
+    assert result["requirement_closure"]["status"] == "BLOCKED"
+    assert result["fabrication_release"] == "NOT RELEASED"
+    assert result["hardware_validation"] == "Not available"
+
+    del drc["schematic_parity"]
+    drc_path.write_text(json.dumps(drc))
+    with pytest.raises(KeyError):
+        summarize(tmp_path)
