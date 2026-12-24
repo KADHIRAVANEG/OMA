@@ -156,3 +156,5 @@ and path variation; then the paired 250-kbaud framed trial under an
 explicit service criterion. Preserve raw evidence for each direction,
 part/environment/path conditions and uncertainty. A successful link
 trial does not establish 32 Gb/s feasibility.
+
+The separate [A1 power-state candidate review](target-a-a1-power-state-review.md) compares local-source isolation, regulator reverse behavior and supervisor threshold tolerances. Its preferred split-rail boundary changes the receive conditioning stage and therefore is not yet wired in this register. Close the hardware enable and optical-drive gates before schematic release.
