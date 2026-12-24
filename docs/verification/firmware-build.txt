@@ -5,9 +5,9 @@ avr-objcopy -O ihex -R .eeprom build/oma_mega2560.elf build/oma_mega2560.hex
 avr-size -A build/oma_mega2560.elf
 build/oma_mega2560.elf  :
 section                     size      addr
-.data                        120   8389120
-.text                       4684         0
-.bss                         270   8389240
+.data                        202   8389120
+.text                       5408         0
+.bss                         270   8389322
 .comment                      17         0
 .note.gnu.avr.deviceinfo      64         0
 .debug_aranges               192         0
@@ -15,4 +15,4 @@ section                     size      addr
 .debug_abbrev               2962         0
 .debug_line                 1076         0
 .debug_str                   998         0
-Total                      14413
+Total                      15219

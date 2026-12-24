@@ -55,11 +55,15 @@ bool oma_receive(struct oma_receiver *r,uint8_t byte) {
     r->used=0;
     uint32_t seq=0;
     for(uint8_t i=0;i<4;i++)seq|=(uint32_t)r->buffer[2+i]<<(8*i);
-    if(r->sequence_valid && seq!=r->expected_sequence) {
-        uint32_t delta=seq-r->expected_sequence;
-        if(delta<0x80000000UL)r->count.sequence_gaps+=delta;else r->count.reordered++;
+    /* Advance the high-water mark only for forward traffic, including wrap. */
+    uint32_t delta=seq-r->expected_sequence;
+    bool in_order_or_ahead=!r->sequence_valid || delta<UINT32_C(0x80000000);
+    if(in_order_or_ahead) {
+        if(r->sequence_valid)r->count.sequence_gaps+=delta;
+        r->sequence_valid=true;r->expected_sequence=seq+1;
+    } else {
+        r->count.reordered++;
     }
-    r->sequence_valid=true;r->expected_sequence=seq+1;
     uint8_t state=(uint8_t)((seq%127u)+1u);uint16_t errors=0;
     for(uint8_t i=0;i<OMA_PAYLOAD;i++) {
         uint8_t difference=oma_prbs_byte(&state)^r->buffer[8+i];
@@ -70,6 +74,26 @@ bool oma_receive(struct oma_receiver *r,uint8_t byte) {
     r->count.frames++;r->count.evaluated_bits+=(uint64_t)OMA_PAYLOAD*8;r->count.bit_errors+=errors;
     if(!crc_good)r->count.bad_crc++;
     if(!crc_good || errors!=0)retain_header_suffix(r,OMA_FRAME);
-    if(crc_good && errors==0)r->count.good_frames++;
+    if(in_order_or_ahead && crc_good && errors==0)r->count.good_frames++;
     return true;
+}
+
+bool oma_tx_can_queue(const struct oma_tx_gate *gate) {
+    return !gate->pause_requested || gate->offset!=0;
+}
+bool oma_tx_note_queued(struct oma_tx_gate *gate) {
+    /* Called once after a byte was actually queued and TXC cleared. */
+    gate->pending_tail=true;
+    if(++gate->offset==OMA_FRAME){gate->offset=0;return true;}
+    return false;
+}
+void oma_tx_note_complete(struct oma_tx_gate *gate) {
+    /* Caller must observe a fresh hardware TXC, not merely UDRE. */
+    gate->pending_tail=false;
+}
+bool oma_tx_is_paused(const struct oma_tx_gate *gate) {
+    return gate->pause_requested && gate->offset==0 && !gate->pending_tail;
+}
+bool oma_rx_reset_allowed(const struct oma_tx_gate *gate,bool ring_empty,bool rx_pending) {
+    return oma_tx_is_paused(gate) && ring_empty && !rx_pending;
 }
