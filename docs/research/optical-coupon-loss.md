@@ -146,3 +146,55 @@ or measured, and no change to the frozen model follows from this control.
 
 Replay the existing slope/holdout counterexample and exact crossed arithmetic
 with `python -m pytest -q tests/test_coupon_geometry_control.py`.
+
+## Manufacturing and stress evidence: preserve the measured specimen
+
+The following primary reports establish why a material name or visual
+inspection is not enough to qualify a production optical PCB.
+
+- [Kim et al., Optics Express 16 (2008), 16798-16805](https://doi.org/10.1364/oe.16.016798)
+  ([author abstract](https://pubmed.ncbi.nlm.nih.gov/18852788/)): the tested
+  UV-cured epoxy guide survived one hour at 200 C without reported physical
+  damage, but the 850 nm cutback coefficient rose from 0.16
+  to 0.26 dB/cm. For a hypothetical 10 cm path at those coefficients the
+  propagation-only term would rise by 1 dB (62.5%); this is calculated,
+  not a measurement of a 10 cm OMA path or of coupling.
+- [John et al., JLT 33(4), 814-819 (2015), author abstract](https://opg.optica.org/jlt/abstract.cfm?uri=jlt-33-4-814):
+  the tested silicone system included eight 1.2 m spirals within a
+  six-layer PCB process and solder-bath exposure at 288 C. They report
+  less than 3% loss variation across fabrication and a final normalized
+  value of 0.052 +/- 0.002 dB/cm. The abstract does not establish a
+  universal production tolerance for other materials and geometries.
+- [Shen et al., Polymer Waveguides for Co-Packaged Optics, Fig. 3 and Sec. IV](https://www.ttm.com/sites/default/files/documents/Polymer-Waveguides-for-Co-Packaged-Optics.pdf#page=3):
+  the 850 nm Type A multimode wafer cutback used 4-10 cm lengths, with
+  fitted 0.088 dB/cm slope and approximately 0.33 dB intercept under
+  index-matched laboratory coupling. The reflow (10 cycles) and
+  humidity/temperature (1000 h, 85 C/85% RH) results instead refer to
+  single-mode CYCLOTENE 6505 at 1310 nm; Type A reliability work was
+  ongoing. Do not combine the Type A loss slope with the other material's
+  reliability percentage or infer a production connector loss.
+- [Immonen et al., Microelectronics Reliability 47 (2007), 363-371](https://doi.org/10.1016/j.microrel.2006.02.020)
+  (author abstract): among the studied constructions, optical surface
+  build-up was more vulnerable to thermal shock than an embedded layer;
+  a buffer layer improved stability. A change of layer location is
+  therefore a distinct construction, not merely another sample label.
+
+For a later specimen-level test, preserve lot, structure, actual path
+length, wavelength, end-treatment, reference planes and stress history.
+Assess irreversible stress change and operating-temperature loss separately.
+The same specimen must have compatible before/after length bounds. An
+absolute-loss treated/control contrast also requires a common admissible
+length across the four observations. Overlap does not establish actual
+geometry equivalence; comparable handling remains an independent gate.
+Cutback is deliberately destructive length variation and is a separate
+experiment, rather than an after-stress observation of a fixed path.
+
+A synthetic regression: a 100 mm treated route with 3.0 dB initial loss
+and a 50 mm after-route at 2.9 dB would previously be reported within a
+zero excess allowance against an unchanged 100 mm control at 3.0 dB.
+It now rejects the inconsistent specimen history. Under unchanged path
+geometry, a positive material loss change could have been masked by
+shortening. The comparison also withholds a verdict if each specimen's
+own intervals overlap but there is no common length across both. This is
+an evidence-consistency screen, not a calibration or reliability verdict.
+No OMA material, thermal exposure, sample or operating result was acquired.

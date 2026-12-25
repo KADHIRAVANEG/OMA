@@ -21,6 +21,10 @@ class CouponChange:
             raise ValueError("optical setup changed within a coupon")
         if self.before.trace == self.after.trace:
             raise ValueError("before and after need distinct traces")
+        if max(self.before.length_mm.lower, self.after.length_mm.lower) > min(
+            self.before.length_mm.upper, self.after.length_mm.upper
+        ):
+            raise ValueError("before and after coupon length bounds are disjoint")
 
     @property
     def change_mdb(self) -> Bounds:
@@ -59,6 +63,13 @@ def compare(
     treated_delta, control_delta = treated.change_mdb, control.change_mdb
     if handling_comparable is not True:
         return Contrast(treated_delta, control_delta, None, "handling_unverified")
+    # This is an absolute-loss comparison of matched-length coupons, not a
+    # per-unit-length normalization. Incompatible observed lengths cannot
+    # support it. Overlap alone does not prove matched geometry.
+    if max(row.length_mm.lower for row in observations) > min(
+        row.length_mm.upper for row in observations
+    ):
+        return Contrast(treated_delta, control_delta, None, "length_unmatched")
     excess = _subtract(treated_delta, control_delta)
     if excess.lower > allowance_mdb:
         status = "above_allowance"
