@@ -63,3 +63,10 @@ electrical demonstrations, not an OMA calibration or optical comparison.
 uses exact synthetic logical codeword masks to distinguish raw bit errors,
 error-only correction radius and actual delivered service. No PHY/FEC
 implementation or OMA hardware result is claimed.
+
+## PCIe channel allocation and useful throughput
+
+[Processor-to-accelerator reference-plane and payload evidence](pcie-channel-payload-evidence.md)
+documents published PCI-SIG system allocations and an Intel GPU benchmark
+accounting example. These explain why the hypothetical 32 Gb/s model
+cannot be treated as an implemented PCIe profile or a measured payload rate.
