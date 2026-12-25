@@ -39,7 +39,9 @@ error totals. Record the firmware revision and do not combine older and revised
 sequence-counter definitions in one epoch.
 
 Goodput = delta(good)*512 / elapsed seconds from endpoint ms, with a separately
-calibrated time reference. UART framing/parity/overrun, discarded headers, sequence
+calibrated time reference. The [clock-only screen](../docs/interfaces/prototype-uart.md#clock-only-qualification-screen-offline)
+shows why comparing local UART timing with the local timer is not independent
+calibration. UART framing/parity/overrun, discarded headers, sequence
 loss and CRC-only errors must be reported independently. Payload BER denominator
 includes only header-validated received frames; missing frames are erasures, not
 zero-error samples. Error-free payload acceptance requires zero erasures as well as bit errors,
