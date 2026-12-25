@@ -84,3 +84,65 @@ A single pair is a fixture-level comparison, not a reliability
 estimate, a way to separate propagation from coupler drift, or proof
 of high-speed error performance. Nor is this a prerequisite for the
 Gigabit switch pilot. No coupon, stress exposure, or switch was tested.
+
+## Independently vary path length and bend geometry
+
+[Evertz et al. (2024), §2.2](https://doi.org/10.1088/2058-8585/ad5c7b)
+used sequential cutback on fabricated guides to distinguish attenuation
+associated with length from end-quality offset. [Papakonstantinou et al.
+(2007), author abstract](https://pubmed.ncbi.nlm.nih.gov/19532290/)
+([DOI](https://doi.org/10.1364/OE.15.000669)) characterized bends and
+separated transition, radiation and propagation effects for their particular
+geometry. This motivates a design constraint, not transferring their
+loss coefficients to OMA.
+
+A length-only fit can be misleading even with exact readings and fixed
+coupling. For an explicitly synthetic route family, let its loss in dB
+be 2 + 0.08 L + 0.60 N, where L is the actual path length in cm and N is
+the number of identical bend blocks. A bend block here denotes a fixed
+geometry including its transitions, not an arbitrary count of corners.
+
+| Actual length (cm) | Bend blocks | Invented loss (dB) |
+| --- | --- | --- |
+| 5 | 0 | 2.40 |
+| 15 | 1 | 3.80 |
+| 25 | 2 | 5.20 |
+
+The length-only relation 1.70 + 0.14 L fits every row perfectly, including
+the intermediate holdout; it overstates the toy propagation slope by 75%.
+Every additional route satisfying N = (L - 5) / 10 has the same ambiguity:
+length and bend count give linearly dependent design columns. The existing
+coupon replay accepts the declared same-regime labels and exact zero coupling
+difference in this constructed example; it cannot know the reported routes
+have different geometry. On an untested straight 15 cm path the two
+models predict 3.20 and 3.80 dB respectively.
+
+Predeclare crossed lengths and bend geometry rather than fitting only that
+diagonal. For the same toy, a four-cell design gives:
+
+| Actual path length (cm) | Straight (dB) | One fixed bend block (dB) |
+| --- | --- | --- |
+| 5 | 2.40 | 3.00 |
+| 15 | 3.20 | 3.80 |
+
+The two within-geometry length contrasts each give 0.08 dB/cm. Same-length
+bent-minus-straight contrasts each give 0.60 dB under the common-coupling
+assumption. The difference of these two contrasts is zero. Changing only
+the long bent cell to 4.10 dB yields a +0.30 dB interaction. With invented
+deterministic ±0.05 dB reading bounds for each of the four cells, the
+interaction is bounded by +0.10 to +0.50 dB (not a confidence interval).
+A single additive bend term cannot reproduce this altered toy. A zero
+interaction in one design does not imply all bends have constant loss.
+
+Implement a crossed design only where both actual lengths and fixed shape
+blocks are physically achievable. Preserve actual length, bend radius,
+transitions, propagation regime and trace identity, and independently
+bound fixed coupling differences rather than assuming cancellation. Control
+wavelength, launch, collection, reference planes, substrate and end
+treatment; repeat matched connections and paths with recorded lots/order.
+If geometry or coupling cannot be separated, report total-route loss
+and withhold the independent coefficient claims. No OMA coupon was fabricated
+or measured, and no change to the frozen model follows from this control.
+
+Replay the existing slope/holdout counterexample and exact crossed arithmetic
+with `python -m pytest -q tests/test_coupon_geometry_control.py`.
