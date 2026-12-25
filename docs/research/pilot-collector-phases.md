@@ -148,3 +148,52 @@ evidence or proof of authenticity.
 No physical trial, throughput qualification, wire loss,
 energy savings or causal explanation of the earlier run
 follows. Capture/service qualification remains false.
+
+## Independent phase-sidecar reconciliation
+
+The optional phase diagnostic now has an independent replay
+entry point. Keep the original payload replay separate:
+add `--phase-trace` only when the acquisition recorded
+a sidecar, optionally alongside `--read-gap`, for example
+
+```sh
+python -m oma.pilot_local_independent_replay "$scratch/5-B" \
+   --count 200 --size 1448 --period-us 2000 --tolerance-us 1500 \
+   --pause-us 0 --ipv4-loopback --rxq-overflow --read-gap --phase-trace
+```
+
+Before computing any phase partition, replay verifies the
+bounded sidecar bytes against the strict, unambiguous
+manifest and exact integer fields. It requires serial
+brackets within the collector interval, the actual alternating
+poll order, a matching record phase after each successful
+read, sleep only after a full empty pass, and a final empty
+drain pass in a complete trace. It reconciles the successive
+successful read wrappers to the separately verified raw
+receipt envelopes for the same direction, allowing the
+integer-microsecond rounding interval. A capped trace may
+end at any point and is reconciled only as a prefix; its
+phase partition is null even if payload replay succeeds.
+
+All four actual trace-on files (runs 2, 3, 5, 8) independently
+reconcile to their original raw exports and reproduce the
+phase table above exactly. Removing the optional diagnostic
+from the replay object leaves every original field unchanged.
+
+An actual adversarial scratch copy of run 5 retained its
+original payload and offer files. The first forward read's
+outer bracket was originally [212177503313, 212177887228] ns.
+Changing only its lower endpoint to 212177887228 makes a
+valid nondecreasing, zero-duration phase envelope. Recomputing
+the phase CSV size and digest leaves counts and ordering
+intact, but the altered wrapper cannot contain the raw
+receipt's rounded read-start sample. Independent phase
+replay refuses it; ordinary payload replay remains usable
+and continues to withhold service. This is a consistency
+test, not tamper authentication or evidence of actual
+corruption in the retained original. Even complete diagnostic
+files cannot prove every unrecorded interval was idle.
+
+The tests also exercise duplicate JSON fields, a wrongly
+paired record phase, and a capped prefix that does not
+produce an interval partition.

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from oma import target_b_rxq
+from oma.pilot_collector_phase_replay import replay_phase_trace
 from oma.pilot_deadline import TimeBounds
 from oma.pilot_frame import FRAME_OVERHEAD, MAX_USEFUL_OCTETS
 from oma.pilot_frame_io import iter_raw_receipts
@@ -195,6 +196,7 @@ def replay(
     ipv4_loopback: bool = False,
     rxq_overflow: bool = False,
     include_read_gap: bool = False,
+    include_phase_trace: bool = False,
 ) -> dict[str, object]:
     """Check against an independently supplied relative plan, not log-derived counts."""
     if any(type(v) is not int for v in (count, size, period_us, tolerance_us, pause_us)):
@@ -263,6 +265,7 @@ def replay(
     decision_ledgers = []
     retained_bounds: list[TimeBounds] = []
     gap_data: dict[str, tuple[dict[int, TimeBounds], set[int]]] = {}
+    phase_reads: dict[str, list[TimeBounds]] = {d: [] for d in DIRECTIONS}
     for direction, stream in zip(DIRECTIONS, STREAMS, strict=True):
         fields = {
             "stream_id",
@@ -322,8 +325,10 @@ def replay(
             ):
                 raise ValueError("receipt incompatible with local returned offer")
             seen.add(seq)
-            if include_read_gap:
+            if include_read_gap or include_phase_trace:
                 retained_bounds.append(observed.arrival_us)
+            if include_phase_trace:
+                phase_reads[direction].append(observed.arrival_us)
         # UDP send success only means accepted by the local socket API. It
         # does not establish receiver delivery, even on loopback. Unix mode
         # retains its original stricter local queue reconciliation contract.
@@ -381,8 +386,10 @@ def replay(
         "service_qualified": False,
     }
 
+    gap = (
+        _largest_retained_gap(retained_bounds) if include_read_gap or include_phase_trace else None
+    )
     if include_read_gap:
-        gap = _largest_retained_gap(retained_bounds)
         result["largest_interior_retained_read_gap"] = (
             None
             if gap is None
@@ -393,6 +400,14 @@ def replay(
                     direction: _gap_returns(gap, *gap_data[direction]) for direction in DIRECTIONS
                 },
             }
+        )
+    if include_phase_trace:
+        result["collector_phase_diagnostic"] = replay_phase_trace(
+            directory,
+            phase_reads,
+            collector_start_us=read_start,
+            collector_end_us=read_end,
+            gap=gap,
         )
     return result
 
@@ -405,6 +420,7 @@ def main() -> None:
     parser.add_argument("--ipv4-loopback", action="store_true")
     parser.add_argument("--rxq-overflow", action="store_true")
     parser.add_argument("--read-gap", action="store_true")
+    parser.add_argument("--phase-trace", action="store_true")
     args = parser.parse_args()
     try:
         result = replay(
@@ -417,6 +433,7 @@ def main() -> None:
             ipv4_loopback=args.ipv4_loopback,
             rxq_overflow=args.rxq_overflow,
             include_read_gap=args.read_gap,
+            include_phase_trace=args.phase_trace,
         )
     except (OSError, ValueError, TypeError, KeyError, csv.Error) as exc:
         parser.error(str(exc))
