@@ -56,3 +56,10 @@ energy boundary. No reported number is applied as an OMA calibration.
 compares measured same-rate equalization controls and shared clock power
 accounting at a different symbol-equivalent profile. These are independent
 electrical demonstrations, not an OMA calibration or optical comparison.
+
+## Forward-error-correction evidence boundary
+
+[Equal pre-FEC bit errors and symbol clustering](fec-error-clustering.md)
+uses exact synthetic logical codeword masks to distinguish raw bit errors,
+error-only correction radius and actual delivered service. No PHY/FEC
+implementation or OMA hardware result is claimed.
