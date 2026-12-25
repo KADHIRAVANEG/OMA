@@ -64,3 +64,33 @@ def test_missing_handling_does_not_assume_zero_control_change(witness: bool | No
 def test_reused_coupon_trace_or_different_planes_rejected(control: CouponChange) -> None:
     with pytest.raises(ValueError):
         compare(TREATED, control, handling_comparable=True, allowance_mdb=0)
+
+
+def test_shortened_treated_coupon_cannot_mask_stress_loss() -> None:
+    before = replace(sample("t0", 3000, 3000), length_mm=Bounds(100, 100))
+    after = replace(sample("t1", 2900, 2900), length_mm=Bounds(50, 50))
+    with pytest.raises(ValueError, match="length bounds are disjoint"):
+        CouponChange("treated", before, after)
+
+
+def test_treatment_control_need_common_admissible_length() -> None:
+    def varied(change: CouponChange, first: Bounds, second: Bounds) -> CouponChange:
+        return replace(
+            change,
+            before=replace(change.before, length_mm=first),
+            after=replace(change.after, length_mm=second),
+        )
+
+    treated = varied(TREATED, Bounds(49, 51), Bounds(50, 52))
+    control = varied(CONTROL, Bounds(51, 53), Bounds(52, 54))
+    result = compare(treated, control, handling_comparable=True, allowance_mdb=0)
+    assert result.status == "length_unmatched"
+    assert result.excess_change_mdb is None
+    assert result.treated_change_mdb == Bounds(260, 340)
+    assert result.control_change_mdb == Bounds(210, 290)
+    # At a common endpoint the length bounds are compatible, not a proof
+    # that the actual geometries or handling were identical.
+    control = varied(CONTROL, Bounds(50, 52), Bounds(51, 53))
+    result = compare(treated, control, handling_comparable=True, allowance_mdb=0)
+    assert result.status == "unresolved"
+    assert result.excess_change_mdb == Bounds(-30, 130)
