@@ -3,7 +3,14 @@ from io import BytesIO
 
 import pytest
 
-from oma.target_a_console import UINT32_MAX, check_capture, consecutive_reports, main, verify_record
+from oma.target_a_console import (
+    UINT32_MAX,
+    check_capture,
+    check_measurement_window,
+    consecutive_reports,
+    main,
+    verify_record,
+)
 
 _PREFIX = (
     b"ms=1000 frames=12 good=12 bits=0:6144 errors=0:0 gaps=0 reorder=0 "
@@ -81,3 +88,95 @@ def test_streaming_capture_exact_bytes_and_cli(tmp_path, capsys) -> None:
     path.write_bytes(raw)
     assert main([str(path)]) == 0
     assert '"physical_validation": false' in capsys.readouterr().out
+
+
+def _window_report(number: int, **values: int) -> bytes:
+    fields = dict(
+        ms=1000,
+        frames=12,
+        good=12,
+        bits=6144,
+        errors=0,
+        gaps=0,
+        reorder=0,
+        crc=0,
+        hdr=0,
+        uart=0,
+        overrun=0,
+        up=1,
+        epoch=2,
+        paused=1,
+        txseq=12,
+        rxq=0,
+        rxpending=0,
+        resetrefused=0,
+        diagfault=0,
+    )
+    fields.update(values)
+    tokens = [
+        f"{name}={value >> 32}:{value & UINT32_MAX}"
+        if name in ("bits", "errors")
+        else f"{name}={value}"
+        for name, value in fields.items()
+    ]
+    return _seal((" ".join(tokens) + f" report={number}").encode("ascii"))
+
+
+def test_measurement_window_counter_deltas_do_not_claim_service() -> None:
+    first = _window_report(10)
+    # Five candidates: two newly qualified, one reordered, one bad CRC,
+    # and one payload mismatch with a matching CRC.
+    second = _window_report(
+        11, ms=2020, frames=17, good=14, bits=8704, errors=2, reorder=1, crc=1, txseq=20
+    )
+    result = check_measurement_window(BytesIO(first + second), 1500)
+    assert result["delta_frames"] == 5
+    assert result["delta_bits"] == 2560
+    assert result["delta_errors"] == 2
+    assert result["delta_good"] == 2
+    assert result["delta_txseq"] == 8
+    assert result["elapsed_local_ms"] == 1020
+
+
+@pytest.mark.parametrize(
+    "changes,message",
+    [
+        ({"ms": 1999}, "local report gap"),
+        ({"ms": 2501}, "local report gap"),
+        ({"epoch": 3}, "epoch changed"),
+        ({"good": 11}, "decreased"),
+        ({"bits": 6145}, "compared payload increment"),
+        ({"frames": 13, "bits": 6656, "errors": 513}, "mismatch increment"),
+        ({"frames": 13, "bits": 6656, "good": 13, "crc": 1}, "disjoint frame outcome"),
+        ({"txseq": 0}, "decreased"),
+    ],
+)
+def test_rehashed_semantic_contradictions_are_rejected(changes, message) -> None:
+    second = _window_report(11, **({"ms": 2000} | changes))
+    raw = _window_report(10) + second
+    # Each record is CRC-sealed and ordinal-consecutive; the old byte-only
+    # check accepts it. The stronger optional review must abstain.
+    assert check_capture(BytesIO(raw))["records"] == 2
+    with pytest.raises(ValueError, match=message):
+        check_measurement_window(BytesIO(raw), 1500)
+
+
+def test_measurement_window_rejects_wrapping_and_unbounded_inputs() -> None:
+    first, second = _window_report(UINT32_MAX), _window_report(0, ms=2000)
+    assert check_capture(BytesIO(first + second))["records"] == 2
+    with pytest.raises(ValueError, match="wrapping report attempts"):
+        check_measurement_window(BytesIO(first + second), 1500)
+    with pytest.raises(ValueError, match="at least two"):
+        check_measurement_window(BytesIO(first), 1500)
+    for bad in (999, True, 1 << 31):
+        with pytest.raises(ValueError, match="maximum report gap"):
+            check_measurement_window(BytesIO(first + second), bad)
+
+
+def test_optional_measurement_window_cli(tmp_path, capsys) -> None:
+    path = tmp_path / "bounded.log"
+    path.write_bytes(_window_report(10) + _window_report(11, ms=2000))
+    assert main([str(path), "--max-report-gap-ms", "1500"]) == 0
+    result = capsys.readouterr().out
+    assert '"elapsed_local_ms": 1000' in result
+    assert '"physical_validation": false' in result
