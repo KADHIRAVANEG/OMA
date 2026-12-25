@@ -112,6 +112,38 @@ def _receipt_order(previous: TimeBounds | None, current: TimeBounds) -> None:
         raise ValueError("receipt ledger contradicts serial collector chronology")
 
 
+def _largest_retained_gap(bounds: list[TimeBounds]) -> TimeBounds | None:
+    """Largest interior separation of all retained read-call envelopes.
+
+    Overlap/touch merges envelopes (rounding may hide order). The gap
+    is not a claim that the collector did not poll or that no packets
+    arrived. Missing raw rows cannot be reconstructed.
+    """
+    ordered = sorted(bounds, key=lambda v: (v.lo, v.hi))
+    if not ordered:
+        return None
+    edge = ordered[0].hi
+    best: TimeBounds | None = None
+    for current in ordered[1:]:
+        if current.lo > edge:
+            if best is None or current.lo - edge > best.hi - best.lo:
+                best = TimeBounds(edge, current.lo)
+        edge = max(edge, current.hi)
+    return best
+
+
+def _gap_returns(
+    gap: TimeBounds, returned: dict[int, TimeBounds], retained: set[int]
+) -> dict[str, int]:
+    """Count only complete successful send-call envelopes strictly inside the gap."""
+    inside = {seq for seq, stamp in returned.items() if gap.lo < stamp.lo <= stamp.hi < gap.hi}
+    return {
+        "returned_calls": len(inside),
+        "eventually_retained": len(inside & retained),
+        "without_exact_receipt": len(inside - retained),
+    }
+
+
 def _offers(
     text: str, plan: OfferSchedule, size: int
 ) -> tuple[dict[str, int], dict[int, TimeBounds], tuple[AttemptTime, ...], tuple[Decision, ...]]:
@@ -162,6 +194,7 @@ def replay(
     *,
     ipv4_loopback: bool = False,
     rxq_overflow: bool = False,
+    include_read_gap: bool = False,
 ) -> dict[str, object]:
     """Check against an independently supplied relative plan, not log-derived counts."""
     if any(type(v) is not int for v in (count, size, period_us, tolerance_us, pause_us)):
@@ -228,6 +261,8 @@ def replay(
     report_directions = _object(report["directions"], set(DIRECTIONS), "direction roster")
     directions = {}
     decision_ledgers = []
+    retained_bounds: list[TimeBounds] = []
+    gap_data: dict[str, tuple[dict[int, TimeBounds], set[int]]] = {}
     for direction, stream in zip(DIRECTIONS, STREAMS, strict=True):
         fields = {
             "stream_id",
@@ -287,6 +322,8 @@ def replay(
             ):
                 raise ValueError("receipt incompatible with local returned offer")
             seen.add(seq)
+            if include_read_gap:
+                retained_bounds.append(observed.arrival_us)
         # UDP send success only means accepted by the local socket API. It
         # does not establish receiver delivery, even on loopback. Unix mode
         # retains its original stricter local queue reconciliation contract.
@@ -316,6 +353,8 @@ def replay(
             if rxq_overflow
             else {}
         )
+        if include_read_gap:
+            gap_data[direction] = (successes, seen)
         directions[direction] = {
             **telemetry,
             "outcomes": counts,
@@ -329,7 +368,7 @@ def replay(
             "exact_retained_useful_bits": len(seen) * size * 8,
         }
     _serial_chronology((decision_ledgers[0], decision_ledgers[1]), collector_end_us=read_end)
-    return {
+    result: dict[str, object] = {
         "classification": (
             "reconciled_ipv4_loopback_files_only"
             if ipv4_loopback
@@ -342,6 +381,21 @@ def replay(
         "service_qualified": False,
     }
 
+    if include_read_gap:
+        gap = _largest_retained_gap(retained_bounds)
+        result["largest_interior_retained_read_gap"] = (
+            None
+            if gap is None
+            else {
+                "between_envelopes_us": [gap.lo, gap.hi],
+                "separation_us": gap.hi - gap.lo,
+                "directions": {
+                    direction: _gap_returns(gap, *gap_data[direction]) for direction in DIRECTIONS
+                },
+            }
+        )
+    return result
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -350,6 +404,7 @@ def main() -> None:
         parser.add_argument(f"--{name}", required=True, type=int)
     parser.add_argument("--ipv4-loopback", action="store_true")
     parser.add_argument("--rxq-overflow", action="store_true")
+    parser.add_argument("--read-gap", action="store_true")
     args = parser.parse_args()
     try:
         result = replay(
@@ -361,6 +416,7 @@ def main() -> None:
             args.pause_us,
             ipv4_loopback=args.ipv4_loopback,
             rxq_overflow=args.rxq_overflow,
+            include_read_gap=args.read_gap,
         )
     except (OSError, ValueError, TypeError, KeyError, csv.Error) as exc:
         parser.error(str(exc))
