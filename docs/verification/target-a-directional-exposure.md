@@ -53,6 +53,61 @@ nominal-rate planning calculations, not timing measurements. The original
 scalar values in prototype-budget.json are planning arithmetic for a
 single denominator, not evidence of either direction or pair acceptance.
 
+## Optional raw capture consistency gate
+
+Before manually reconciling a candidate measurement epoch, the revised
+console checker can audit necessary counter relations in a bounded,
+nonwrapping window of one receiver. Use the exact raw LF records, not a
+terminal-rendered text copy. For example:
+
+```sh
+python -m oma.target_a_console endpoint-a.bin --max-report-gap-ms 1500
+```
+
+The gap limit is an operator-selected local-tick policy, not an instrument
+accuracy specification. The firmware samples its local `ms`, and creates
+a report only after at least 1000 local ticks since the prior attempt.
+The additional mode refuses adjacent report attempts with a local
+difference outside [1000, configured maximum], a changed receiver epoch,
+any decrease in the tracked counters or report wrap, and fewer than two
+records. It intentionally refuses wrap instead of guessing the number
+of wraps. The operator must independently establish a bounded continuous
+session with no counter resets or wraps and the identities of the endpoints.
+An entire omitted/restarted capture, coincidental identity aliases or
+physical-time continuity cannot be inferred merely from local records.
+
+The counter increments are from the actual receiver update rules in
+[oma_protocol.c](../../firmware/src/oma_protocol.c) and diagnostic sampling
+in [mega2560.c](../../firmware/src/mega2560.c):
+
+- Each CRC-valid header candidate consumed as a full frame increments
+  `frames` once and `bits` by 512 independently of payload validity.
+- The increase of `errors` cannot exceed the increase of `bits`.
+- `good`, `reorder` and `crc` are disjoint candidate outcomes within
+  the selected nonwrapping interval. Their total cannot exceed the increase
+  in `frames`. A payload mismatch that nevertheless has a matching
+  payload CRC need not be counted in any of the three categories.
+- Gap/header/UART/overrun counts are distinct event indicators. Do not
+  add them to a physical bit error numerator. `txseq` is queued-frame
+  progress, not proof of physical transmission.
+
+A re-sealed synthetic log can have correct report CRCs and successive
+ordinals yet report one extra compared bit without any candidate frame,
+or count the same one candidate as both newly good and bad-CRC. The
+ordinary byte-integrity check accepts these constructed records; the
+measurement-window mode rejects them. A valid control with five new
+candidates, 2560 compared bits, two newly good, one reordered, one CRC
+failure and one other mismatch is consistent but not error-free.
+
+The mode reports local interval and exact deltas for review, never
+automatically declares a service pass, a BER estimate, or calibrated
+goodput. Local tick uncertainty, independently witnessed sender
+completion, synchronized epoch boundaries, loss/reordering and missing
+prefix/suffix evidence remain separate. The [UART clock screen](../interfaces/prototype-uart.md#clock-only-qualification-screen-offline)
+explains why local timing is not independent calibration. Use ordinary
+byte-integrity mode to inspect records outside the deliberately restricted
+no-wrap measurement window.
+
 ## Reviewed summary interface
 
 Follow the [firmware epoch workflow](../../firmware/README.md) first.
