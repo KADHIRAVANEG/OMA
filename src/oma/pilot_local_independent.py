@@ -10,9 +10,11 @@ from contextlib import ExitStack
 from dataclasses import asdict
 from pathlib import Path
 from threading import Event
-from time import monotonic_ns, sleep
+from time import monotonic_ns, sleep, thread_time_ns
 
 from oma import target_b_rxq
+from oma.pilot_collector_phases import Event as PhaseEvent
+from oma.pilot_collector_phases import PhaseTrace
 from oma.pilot_deadline import TimeBounds
 from oma.pilot_frame import MAX_DATAGRAM, MAX_USEFUL_OCTETS, PilotFrame, local_duplex_payload
 from oma.pilot_local_stream import DIRECTIONS, EPOCH, STREAMS, _file_record
@@ -46,6 +48,7 @@ def run(
     *,
     ipv4_loopback: bool = False,
     rxq_overflow: bool = False,
+    phase_trace: bool = False,
 ) -> dict[str, object]:
     if sys.platform != "linux":
         raise ValueError("requires Linux local datagram sockets")
@@ -78,6 +81,7 @@ def run(
     events: list[list[tuple[int, int, int | None, int | None, str, int | None]]] = [[], []]
     attempts: list[list[AttemptTime]] = [[], []]
     done = Event()
+    trace = PhaseTrace() if phase_trace else None
     with ExitStack() as stack:
         writers = [
             RawReceiptWriter(
@@ -130,6 +134,7 @@ def run(
                 finished = done.is_set()
                 any_read = False
                 for i, sock in enumerate((right, left)):
+                    read_before = monotonic_ns() if trace is not None else 0
                     try:
                         if rxq_kind is not None:
                             record, _ = target_b_rxq.read(sock, (left, right)[i], rxq_kind)
@@ -138,14 +143,32 @@ def run(
                         else:
                             record = read_local_observation(sock)
                     except BlockingIOError:
+                        if trace is not None:
+                            trace.add(
+                                PhaseEvent("empty", DIRECTIONS[i], read_before, monotonic_ns())
+                            )
                         continue
+                    if trace is not None:
+                        trace.add(PhaseEvent("read", DIRECTIONS[i], read_before, monotonic_ns()))
+                        record_before = monotonic_ns()
+                        cpu_before = thread_time_ns()
                     writers[i].record(record.time, record.data, boundary=record.boundary)
+                    if trace is not None:
+                        cpu_delta = thread_time_ns() - cpu_before
+                        trace.add(
+                            PhaseEvent(
+                                "record", DIRECTIONS[i], record_before, monotonic_ns(), cpu_delta
+                            )
+                        )
                     any_read = True
                 # Only declare drained after a full empty pass begun after the sender stopped.
                 if finished and not any_read:
                     return read_start, (monotonic_ns() + 999) // 1000
                 if not any_read:
+                    sleep_before = monotonic_ns() if trace is not None else 0
                     sleep(0.0001)
+                    if trace is not None:
+                        trace.add(PhaseEvent("sleep", "", sleep_before, monotonic_ns()))
             raise TimeoutError("local collector did not drain within bounded time")
 
         with ThreadPoolExecutor(max_workers=1) as pool:
@@ -182,6 +205,8 @@ def run(
                 DIRECTIONS, (left, right), (right, left), strict=True
             ):
                 probes.append(target_b_rxq.probe(sender, receiver, rxq_kind, direction))
+    if trace is not None:
+        trace.export(directory)
     directions = {}
     for i, (root, direction, report) in enumerate(zip(roots, DIRECTIONS, reports, strict=True)):
         path = root / "offer-outcomes.csv"
@@ -229,6 +254,7 @@ def main() -> None:
         parser.add_argument(f"--{name}", required=True, type=int)
     parser.add_argument("--ipv4-loopback", action="store_true")
     parser.add_argument("--rxq-overflow", action="store_true")
+    parser.add_argument("--phase-trace", action="store_true")
     args = parser.parse_args()
     try:
         result = run(
@@ -240,6 +266,7 @@ def main() -> None:
             args.pause_us,
             ipv4_loopback=args.ipv4_loopback,
             rxq_overflow=args.rxq_overflow,
+            phase_trace=args.phase_trace,
         )
     except (OSError, ValueError, csv.Error) as exc:
         parser.error(str(exc))

@@ -176,3 +176,7 @@ boundary-touch exclusion for send envelopes, the earliest
 tie rule, and a fresh bounded local replay against a
 per-microsecond occupancy oracle. No new run is required to
 analyze the original eight captures.
+
+The [separate collector phase control](pilot-collector-phases.md)
+adds optional wall-time and thread CPU evidence; it does not reconstruct
+the uninstrumented historical gap.
