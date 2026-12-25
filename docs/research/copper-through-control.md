@@ -42,3 +42,54 @@ wrong map is not measured attenuation. The second synthetic point includes a
 nonzero phase and loss; the third is deliberately missing. These are software
 controls, not measurements, an electrical-versus-optical link comparison,
 or evidence about OMA hardware.
+
+## Coherent excitation is a different necessary control
+
+A good signed differential through and individually plausible port powers
+do not imply a physically passive matrix. [Steer §2.3.6](https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_III_-_Networks_(Steer)/02%253A_Chapter_2/2.3%253A_Scattering_Parameters#Properties_of_a_Two-Port_in_Terms_of_S_Parameters)
+relates passivity to outgoing versus incident power. With common real
+reference impedances and power-normalized complex waves, consider a
+simultaneous incident vector a. An actual passive matrix must satisfy
+norm(S a) <= norm(a) for every a, not only single excited ports.
+This is restricted to a passive channel; do not apply it to a powered
+driver/receiver or a matrix with unknown or unequal reference impedances.
+
+For example, an invented reciprocal four-port has zero reflection blocks
+and both forward/reverse transmission blocks equal to:
+
+```text
+0.8  0.4
+0.4  0.8
+```
+
+Each single measured column has squared norm 0.8. The near-to-far signed
+differential response is +0.4 and passes a reference expecting +0.4.
+Yet exciting both near inputs in phase produces 1.2 on both far outputs:
+total outgoing/input power ratio is 1.44. These are mutually inconsistent
+with the passive assumption, despite all four single-port checks and the
+signed through check agreeing. No actual channel is implicated.
+
+For a declared per-element absolute complex error bound epsilon (unity
+amplitude units), the maximum Frobenius norm of the 4 x 4 error matrix
+is 4 epsilon. If the true S is passive, the observed matrix times any
+a has norm at most (1+4 epsilon) norm(a), using the triangle inequality
+and the operator norm bounded by the Frobenius norm. Compare exact
+squared norms: a strict excess rejects the declared passive model within
+the stated error bound. Equality or less only means this particular
+witness did not reject. It is not an all-frequency passivity certificate,
+a way to correct a measured matrix, or a proof of fixture quality.
+
+The optional `oma.copper_through.passivity_witness(sample, incident,
+element_error_ppm)` accepts integer complex incident coefficients and
+an explicit error budget in ppm covering all 16 complex entries, including
+quantization. It never derives an error allowance from file resolution.
+For the invented matrix above, 49999 ppm still contradicts passivity;
+at 50000 ppm the conservative bound equals the observed ratio, so this
+witness withholds rejection. Use a separate, justified uncertainty at
+each frequency, preserve complex measurements, and investigate calibration,
+reference impedances or fixture errors rather than declaring passive
+hardware has somehow produced gain.
+
+Replay: `pytest -q tests/test_copper_coherent_passivity.py`.
+The original signed-through tool is unchanged; no new VNA or PCB data
+and no frozen model calibration are implied.

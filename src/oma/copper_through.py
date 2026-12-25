@@ -208,3 +208,51 @@ def check_grid(
             )
             out.append(Result(hz, state, observed, dist))
     return tuple(out)
+
+
+@dataclass(frozen=True)
+class PassivityWitness:
+    """A single coherent-excitation check, not an unconditional certificate."""
+
+    observed_power_ratio: Fraction
+    uncertainty_adjusted_limit: Fraction
+    contradicts_passivity: bool
+
+
+def passivity_witness(
+    sample: Sample,
+    incident: tuple[tuple[int, int], ...],
+    element_error_ppm: int,
+) -> PassivityWitness:
+    """Reject a passive assumption for a supplied four-port excitation.
+
+    Applies only to a passive network with equal positive real normalized
+    references and a justified bound on every entry's complex amplitude
+    error (including quantization). Excitation coefficients are relative
+    integer complex wave amplitudes. No passivity certification follows
+    if the necessary check does not reject.
+    """
+    if type(element_error_ppm) is not int or element_error_ppm < 0:
+        raise ValueError("nonnegative complex amplitude error bound required")
+    if len(incident) != 4 or any(
+        len(a) != 2 or any(type(v) is not int for v in a) for a in incident
+    ):
+        raise ValueError("four integer complex incident coefficients required")
+    input_norm_sq = sum(x * x + y * y for x, y in incident)
+    if input_norm_sq == 0:
+        raise ValueError("nonzero incident excitation required")
+
+    # Matrix entries are integer ppm of unity amplitude. Complex multiplication
+    # and norm squares stay exact without a floating-point eigenvalue decision.
+    output_norm_sq = 0
+    for row in sample.matrix_ppm:
+        re = sum(x * u - y * v for (x, y), (u, v) in zip(row, incident, strict=True))
+        im = sum(x * v + y * u for (x, y), (u, v) in zip(row, incident, strict=True))
+        output_norm_sq += re * re + im * im
+    base = 1_000_000
+    ratio = Fraction(output_norm_sq, base * base * input_norm_sq)
+    # The 4 x 4 error matrix has Frobenius norm at most 4 epsilon.
+    # If the true matrix is passive, ||observed matrix times excitation|| cannot exceed
+    # (1 + 4 epsilon) times the input norm. Equality does not reject.
+    limit = Fraction((base + 4 * element_error_ppm) ** 2, base * base)
+    return PassivityWitness(ratio, limit, ratio > limit)
