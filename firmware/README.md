@@ -252,3 +252,68 @@ separate payload exposure acceptance remain mandatory. Use no reported
 optical power or BER from these controls. Native and AVR tests establish
 software behavior only; no USB bridge, physical endpoint or lab test
 has been run.
+
+## CRC execution-cost review (compiled instructions, no board measurement)
+
+The diagnostic seal introduced a CRC over up to 334 ASCII bytes.
+Because the main loop also generates and parses optical frames, a
+long uninterrupted CPU operation can delay servicing its UART ring.
+Replace the bit-at-a-time CRC step with a generated 256-entry
+CCITT polynomial table. Entry i is the result of eight zero-bit
+polynomial steps from i shifted left 8 bits; each data byte selects
+the table entry using the current high CRC byte XOR the incoming byte.
+The polynomial, initial value, wire bytes and diagnostic CRC syntax
+are unchanged.
+
+The larger table is 512 bytes in AVR program memory (not SRAM).
+The checked ELF locates it at byte address 0xE4, and the build checks
+the full table stays in the first 64 KiB, as the near LPM lookup
+cannot address flash above that range. The original and revised
+AVR GCC 7.3.0 `-Os` builds have .text 5756 and 6274 bytes respectively,
+.data 238 and .bss 270 bytes in both. This is a flash-versus-time
+tradeoff, not a measurement of stack or total board power.
+
+Count the checked disassembly using the
+[Microchip AVR instruction timing table](https://onlinedocs.microchip.com/oxy/GUID-0B644D8F-67E7-49E6-82C9-1B2B9ABE6A0D-en-US-23/GUID-BA59618D-4850-490B-B176-0BCC3D9438A1.html)
+and [ATmega2560 datasheet, sections 7.8.1 and 8.1](https://ww1.microchip.com/downloads/en/devicedoc/atmega640-1280-1281-2560-2561-datasheet-ds40002211a.pdf#page=19).
+For the original function, per byte: loop test 4 cycles, load
+and setup 6, eight bit steps 79-103 (each 10 or 13 cycles
+except the final branch saves one), loop jump 2. Revised: test 4,
+internal RAM load 2, eight ordinary setup instructions 8,
+two flash loads 6, two XORs 2 and loop jump 2. Both have five
+entry cycles plus three final test cycles and five return cycles
+on this MCU with a three-byte return address. Exclude caller
+setup/call, interrupts and other code.
+
+| CRC input length | Original body cycles (bound) | Revised body cycles |
+|---:|---:|---:|
+| 6 header bytes | 559-703 | 157 |
+| 64 payload bytes | 5837-7373 | 1549 |
+| 334 diagnostic prefix bytes | 30407-38423 | 8029 |
+
+At 16 MHz, the longest prefix CRC alone is 1.9004-2.4014 ms in
+the original code versus 0.5018 ms in the revised code. One
+250000-baud 8N1 character period is 40 us (640 cycles). This
+reduces the CRC-only work from about 47.51-60.04 such periods to
+12.55; these are equivalent time units, not a measured count
+of received bytes, ring occupancy or lost frames. Other costs
+include formatting, UART ISR and foreground scheduling, recovery,
+and TX generation; an interrupt can extend elapsed time. Scope
+and actual sustained bidirectional load qualification are still
+required. Do not treat this as physical throughput or BER evidence.
+
+The usual native sanitizer test checks all 65,536 two-byte input
+prefixes against an independent bit-step reference. The optional
+optimized exhaustive host sweep shows those prefixes reach all
+65,536 CRC states, then tests every possible third byte for each
+state, covering all 16,777,216 transitions:
+
+```sh
+cc -O2 -Wall -Wextra -Werror -Iinclude src/oma_protocol.c tests/crc_equivalence_sweep.c -o /tmp/oma-crc-equivalence-sweep
+/tmp/oma-crc-equivalence-sweep
+```
+
+Rebuild and inspect `avr-objdump -d build/oma_mega2560.elf` and
+`avr-nm -S build/oma_mega2560.elf` if the toolchain or flags
+change; timings refer only to these reviewed binary instructions.
+No endpoint has been flashed and no physical tests have occurred.

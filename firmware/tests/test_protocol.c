@@ -196,6 +196,24 @@ static void check_console_seal(void) {
     assert(oma_console_seal(b,sizeof(b),sizeof(max_report)-1u));
     assert(strlen(b)==348u && strcmp(b+334," linecrc=261a\n")==0);
 }
+static void check_crc_byte_controls(void) {
+    uint8_t data[2];
+    /* Independent bit-at-a-time oracle, every two-byte input. */
+    for(unsigned a=0;a<256;a++)for(unsigned b=0;b<256;b++){
+        data[0]=(uint8_t)a;data[1]=(uint8_t)b;
+        uint16_t ref=0xffffu;
+        for(unsigned i=0;i<2;i++){
+            ref^=(uint16_t)data[i]<<8;
+            for(unsigned j=0;j<8;j++){
+                bool high=(ref&0x8000u)!=0;
+                ref=(uint16_t)((uint32_t)ref*2u);
+                if(high)ref^=0x1021u;
+            }
+        }
+        assert(oma_crc16(data,2)==ref);
+    }
+    assert(oma_crc16(data,0)==0xffffu);
+}
 int main(void) {
     assert(oma_crc16((const uint8_t*)"123456789",9)==0x29b1);
     uint8_t state=1,seen[128]={0};
@@ -217,5 +235,6 @@ int main(void) {
     check_tx_gate();
     check_console_error_gate();
     check_console_seal();
-    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, header-erasure CRC collisions, stale sequences, TX tail gate, console error gate, report CRC and 10000-frame stream");
+    check_crc_byte_controls();
+    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, header-erasure CRC collisions, stale sequences, TX tail gate, console error gate, report CRC, all 65536 two-byte CRC controls and 10000-frame stream");
 }
