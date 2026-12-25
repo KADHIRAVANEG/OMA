@@ -7,6 +7,8 @@
 #define OMA_PAYLOAD 64u
 #define OMA_FRAME 74u
 struct oma_counters {
+    /* Sequence gaps/reorder refer to payload-qualified candidates only.
+     * Raw candidate/CRC/mismatch evidence is independent and can overlap. */
     uint32_t frames, good_frames, bad_headers, bad_crc, sequence_gaps, reordered;
     uint64_t evaluated_bits, bit_errors;
 };

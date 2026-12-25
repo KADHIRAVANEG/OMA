@@ -31,7 +31,12 @@ request a locally gated receive counter reset.
 Counters are reported once/second with `ms`, `frames`, `good`, `bits`, `errors`,
 `gaps`, `reorder`, `crc`, `hdr`, `uart`, `overrun`, `up`. `bits` and `errors` are high32:low32
 unsigned pairs: combine as high*2^32+low. `up` means a framed receive within 100 ms;
-it is not an error-free quality certification. A successful receive reset does not reset the running TX sequence. Counter rollover must be considered for long runs.
+it is not an error-free quality certification. A successful receive reset does not reset the running TX sequence. Counter rollover must be considered for long runs. For the revised receiver,
+`gaps` and `reorder` describe payload-qualified sequence evidence, not merely
+header-CRC-valid candidates. A corrupted candidate can contribute raw mismatch or
+CRC evidence and later a missing qualified sequence; these are not disjoint
+error totals. Record the firmware revision and do not combine older and revised
+sequence-counter definitions in one epoch.
 
 Goodput = delta(good)*512 / elapsed seconds from endpoint ms, with a separately
 calibrated time reference. UART framing/parity/overrun, discarded headers, sequence
@@ -82,11 +87,14 @@ physical validation. Preserve prior logs if a tool fails.
 The older receiver counted a stale/replayed CRC-valid frame as good and moved
 its expected sequence backwards. With accepted sequence 0, 1, stale 0, then 2,
 that behavior produced a false gap and overcounted good payload. The receive
-cursor now advances only for forward modular deltas smaller than half the 32-bit
-space (or the initial candidate), preserves forward gaps, and excludes stale
+cursor advances only for forward modular deltas smaller than half the 32-bit
+space (or the initial qualified frame), preserves forward gaps, and excludes stale
 or ambiguous half-space candidates from goodput. Late candidates still contribute
 to raw framed-candidate mismatch/CRC evidence; a late frame does not erase the
-previously observed gap. The host controls cover wrap and the ambiguous half-space
+previously observed gap. An invalid candidate does not change the cursor. The
+sequence counters include only candidates whose payload CRC and deterministic
+payload both pass; corrupt frames remain in the framed-candidate and mismatch
+counters. The host controls cover wrap and the ambiguous half-space
 case. A real run must reject epochs with gaps/reorder/CRC/PHY/UART events under
 the existing acceptance rule. This is not an authenticated replay-defense protocol
 or evidence of physical BER.
@@ -127,3 +135,40 @@ Local reset gating does not prove the peer paused, does not define
 simultaneous time, and cannot exclude in-flight optical/receiver data
 or a boot during the measurement. Invalidate the pair on discontinuity,
 refusal, missing capture or diagnostics fault. No physical run has occurred.
+
+## Header erasure and qualified sequence cursor
+
+A separate native host sweep removed one header byte (offset 0-7) in
+each four-frame sequence starting with sequence 0 through 65535, then fed
+the next two intact frames. On the previous receiver, 3 of 524288
+cases had too few good frames or an incorrect final cursor: sequence
+26150 at erased offset 3, and sequence 32246 at offsets 4 and 5.
+The shifted header happened to satisfy its header CRC, but its complete
+candidate failed the payload CRC and deterministic payload comparison.
+
+For sequence 26149, 26150 (offset 3 removed), 26151 and 26152,
+the previous receiver counted one good frame, four candidates, one
+bad payload CRC, 258 mismatch bits, 1711249920 sequence gaps and
+two reordered frames. The false header advanced expected_sequence to
+1711276071 before checking the payload. Both following exact frames
+were then classified as stale. The revised receiver admits only
+payload-qualified frames into its sequence cursor, recovers the two
+intact following frames, records one missing qualified sequence, and
+retains the bad CRC and 258 mismatched bit positions. A damaged
+initial candidate also cannot establish the initial sequence reference.
+An actual corrupted interval remains ineligible for zero-event exposure.
+
+The regular native tests include all three specific collision
+regressions and the initial damaged candidate. The optional broader
+optimized host sweep is reproducible from this directory:
+
+```sh
+cc -O2 -Wall -Wextra -Werror -Iinclude src/oma_protocol.c tests/header_erasure_sweep.c -o /tmp/oma-header-erasure-sweep
+/tmp/oma-header-erasure-sweep
+```
+
+This is a finite software-control space (four consecutive generated
+frames, a single header-byte deletion, and a bounded starting sequence
+range), not a proof of arbitrary corruption recovery. The wire format,
+raw compared-bit denominator, payload mismatch and CRC reporting are
+unchanged; no physical measurements or flashed endpoint.
