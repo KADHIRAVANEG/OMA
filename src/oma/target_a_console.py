@@ -9,6 +9,7 @@ from typing import BinaryIO
 MAX_RECORD_BYTES = 348
 UINT32_MAX = (1 << 32) - 1
 PAYLOAD_BITS = 512
+_FRAME_BIT_MODULUS = (UINT32_MAX + 1) * PAYLOAD_BITS
 _RECEIVER_COUNTERS = (
     "frames",
     "good",
@@ -152,6 +153,12 @@ def check_measurement_window(source: BinaryIO, max_report_gap_ms: int) -> dict[s
                 raise ValueError("payload mismatch increment exceeds compared bits")
             if delta["good"] + delta["reorder"] + delta["crc"] > delta["frames"]:
                 raise ValueError("disjoint frame outcome increments exceed candidate frames")
+        # Both counters are reset together and incremented once per candidate.
+        # One full uint32 frame-counter cycle advances uint64 bits by 2^41.
+        # That modulus also divides 2^64, so older overflow cannot break
+        # this necessary relation, even though the selected window refuses wraps.
+        if current["bits"] % _FRAME_BIT_MODULUS != current["frames"] * PAYLOAD_BITS:
+            raise ValueError("absolute compared payload count contradicts candidate frames")
         previous = current
         count += 1
     if first is None or previous is None or count < 2:

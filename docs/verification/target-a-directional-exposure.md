@@ -82,6 +82,14 @@ in [mega2560.c](../../firmware/src/mega2560.c):
 
 - Each CRC-valid header candidate consumed as a full frame increments
   `frames` once and `bits` by 512 independently of payload validity.
+- At every snapshot, including the initial record, the low 41 bits of
+  `bits` must equal `512 * frames`. The counters are reset together and
+  advance by 512 and 1 respectively; the modulus 512 * 2^32 divides 2^64,
+  so older wraps do not invalidate this necessary congruence.
+  A constant spurious offset of 1 bit or 512 bits can survive a delta-only
+  audit even with valid raw CRCs. The stronger check refuses both; it
+  also accepts consistent synthetic prior-wrap histories without inferring
+  that any wrap or continuous boot actually occurred.
 - The increase of `errors` cannot exceed the increase of `bits`.
 - `good`, `reorder` and `crc` are disjoint candidate outcomes within
   the selected nonwrapping interval. Their total cannot exceed the increase
