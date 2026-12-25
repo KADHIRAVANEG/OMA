@@ -161,6 +161,29 @@ def test_rehashed_semantic_contradictions_are_rejected(changes, message) -> None
         check_measurement_window(BytesIO(raw), 1500)
 
 
+@pytest.mark.parametrize("offset", [1, 512])
+def test_measurement_window_rejects_constant_impossible_counter_offset(offset: int) -> None:
+    # Both records have correct CRCs, consecutive ordinals and consistent
+    # increments, but neither absolute counter pair can come from the firmware.
+    first = _window_report(10, bits=6144 + offset)
+    second = _window_report(11, ms=2000, frames=13, good=13, bits=6656 + offset)
+    raw = first + second
+    assert check_capture(BytesIO(raw))["records"] == 2
+    with pytest.raises(ValueError, match="absolute compared payload count"):
+        check_measurement_window(BytesIO(raw), 1500)
+
+
+def test_measurement_window_accepts_consistent_prior_frame_wrap() -> None:
+    prior_bits = (1 << 32) * 512
+    first = _window_report(10, bits=prior_bits + 6144)
+    second = _window_report(11, ms=2000, frames=13, good=13, bits=prior_bits + 6656)
+    result = check_measurement_window(BytesIO(first + second), 1500)
+    assert result["delta_frames"] == 1
+    assert result["delta_bits"] == 512
+    # Synthetic arithmetic control only: no previous wrap or session
+    # history is inferred from a consistent snapshot.
+
+
 def test_measurement_window_rejects_wrapping_and_unbounded_inputs() -> None:
     first, second = _window_report(UINT32_MAX), _window_report(0, ms=2000)
     assert check_capture(BytesIO(first + second))["records"] == 2
