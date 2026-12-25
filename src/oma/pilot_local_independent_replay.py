@@ -113,6 +113,19 @@ def _receipt_order(previous: TimeBounds | None, current: TimeBounds) -> None:
         raise ValueError("receipt ledger contradicts serial collector chronology")
 
 
+def _joint_receipt_order(bounds: list[TimeBounds]) -> None:
+    """Check that both direction logs can describe one serial collector.
+
+    Sorting uses time, not packet sequence. Equal floors are ordered by
+    ceiling; intervals rounded to the same microsecond can be compatible.
+    Direction-local ordering has already been checked separately.
+    """
+    previous: TimeBounds | None = None
+    for current in sorted(bounds, key=lambda v: (v.lo, v.hi)):
+        _receipt_order(previous, current)
+        previous = current
+
+
 def _largest_retained_gap(bounds: list[TimeBounds]) -> TimeBounds | None:
     """Largest interior separation of all retained read-call envelopes.
 
@@ -325,8 +338,7 @@ def replay(
             ):
                 raise ValueError("receipt incompatible with local returned offer")
             seen.add(seq)
-            if include_read_gap or include_phase_trace:
-                retained_bounds.append(observed.arrival_us)
+            retained_bounds.append(observed.arrival_us)
             if include_phase_trace:
                 phase_reads[direction].append(observed.arrival_us)
         # UDP send success only means accepted by the local socket API. It
@@ -373,6 +385,7 @@ def replay(
             "exact_retained_useful_bits": len(seen) * size * 8,
         }
     _serial_chronology((decision_ledgers[0], decision_ledgers[1]), collector_end_us=read_end)
+    _joint_receipt_order(retained_bounds)
     result: dict[str, object] = {
         "classification": (
             "reconciled_ipv4_loopback_files_only"

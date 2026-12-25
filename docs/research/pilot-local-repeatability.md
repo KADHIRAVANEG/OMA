@@ -178,3 +178,40 @@ pytest -q tests/test_pilot_local_independent_replay.py tests/test_target_b_rxq.p
 A separate [repeated IPv4 loopback receive-queue control](pilot-ipv4-rxq-repeatability.md)
 uses the same planned workload to retain receiver-local drop witnesses
 without treating successful sends as delivered data.
+
+### Cross-direction collector chronology
+
+The two retained raw files come from one serial collector,
+not independent reader threads. Direction-local chronology
+alone does not establish that their rounded envelopes are
+jointly possible.
+
+In retained IPv4 repeatability run 1-A (200 offers each,
+1448 useful octets, 2000 us period, 1500 us tolerance, no
+planned pause), the first forward read was recorded as
+[291871608,291871644] us and the first reverse read as
+[291872182,291872186] us. In a disposable copy, replacing
+the forward bracket with the reverse bracket and recomputing
+the raw file manifest preserved both local file orders and
+all 400 exact payload checks. The previous default replay
+accepted this copy, although the same collector cannot make
+two overlapping four-microsecond calls with those rounded
+bounds. The original files were unchanged.
+
+Default replay now also checks the combined retained
+read-call envelopes. Sorting by floor, then ceiling, admits
+ties within the floor/ceil clock rounding allowance; a prior
+ceiling greater than the next floor plus one microsecond is
+incompatible with a serial reader. Direction-local order
+checks remain in place. This is a necessary consistency
+condition, not reconstruction of the actual polling order,
+proof of data authenticity, wire arrival time, or packet
+capture completeness. No phase sidecar is required for this
+additional negative check.
+
+All eight original IPv4 repeatability runs and all eight later
+collector-phase control runs (four with phase traces) reproduce
+their prior replay results under the new check; the modified
+copy is rejected. The regression constructs a
+rehashed overlap from a separate fresh, bounded loopback
+acquisition and tests valid rounding ties independently.
