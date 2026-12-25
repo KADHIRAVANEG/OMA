@@ -279,3 +279,47 @@ def test_optional_read_gap_preserves_unmodified_replay(tmp_path: Path) -> None:
                 side["returned_calls"]
                 == side["eventually_retained"] + side["without_exact_receipt"]
             )
+
+
+def test_joint_read_order_allows_rounding_but_rejects_multi_us_overlap() -> None:
+    from oma.pilot_deadline import TimeBounds
+    from oma.pilot_local_independent_replay import _joint_receipt_order
+
+    _joint_receipt_order([TimeBounds(100, 103), TimeBounds(100, 101), TimeBounds(103, 105)])
+    _joint_receipt_order([TimeBounds(100, 101)] * 4)
+    with pytest.raises(ValueError, match="serial collector"):
+        _joint_receipt_order([TimeBounds(100, 102), TimeBounds(100, 102)])
+    with pytest.raises(ValueError, match="serial collector"):
+        _joint_receipt_order([TimeBounds(100, 110), TimeBounds(105, 108)])
+
+
+def test_rehashed_cross_direction_overlap_rejected_without_optional_trace(tmp_path: Path) -> None:
+    import csv
+
+    dest = tmp_path / "overlap"
+    # One queued datagram per direction, and a generous independent schedule.
+    run(dest, 1, 64, 100_000, 99_999, 100_000, ipv4_loopback=True)
+    before = replay(dest, 1, 64, 100_000, 99_999, 100_000, ipv4_loopback=True)
+    assert all(v["exact_retained"] == 1 for v in before["directions"].values())
+    report_path = dest / REPORT
+    report = json.loads(report_path.read_text())
+    lo, hi = report["collector_read_loop_us"]
+    assert hi > lo + 1
+    for direction in ("forward", "reverse"):
+        path = dest / direction / "raw-receipts.csv"
+        with path.open(newline="") as f:
+            rows = list(csv.reader(f))
+        assert len(rows) == 2
+        # Each per-direction file is locally self-consistent, and its lone
+        # receive bracket spans the entire observed collector interval.
+        # Two such long reads cannot have occurred on the same thread.
+        rows[1][3:5] = [str(lo), str(hi)]
+        with path.open("w", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerows(rows)
+        data = path.read_bytes()
+        report["directions"][direction]["raw"].update(
+            size_bytes=len(data), sha256=hashlib.sha256(data).hexdigest()
+        )
+    report_path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="serial collector"):
+        replay(dest, 1, 64, 100_000, 99_999, 100_000, ipv4_loopback=True)
