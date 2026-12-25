@@ -82,3 +82,46 @@ def screen_mount_pitch(mounts: tuple[Mount, ...]) -> tuple[Obstruction, ...]:
         elif _farther(pins, holes, allowances):
             obstructions.append(Obstruction((a.label, b.label), "pin_pitch_larger"))
     return tuple(obstructions)
+
+
+@dataclass(frozen=True)
+class FourMountObstruction:
+    """One signed four-center vector comparison, with unambiguous labels."""
+
+    positive: tuple[str, str]
+    negative: tuple[str, str]
+    reason: Literal["hole_vector_larger", "pin_vector_larger"]
+
+
+def _four_vector_squared_doubled(a: Center, b: Center, c: Center, d: Center) -> int:
+    """Squared length of 2 * (a + b - c - d), independent of translation."""
+    return 4 * ((a.x + b.x - c.x - d.x) ** 2 + (a.y + b.y - c.y - d.y) ** 2)
+
+
+def screen_four_mount_vectors(mounts: tuple[Mount, ...]) -> tuple[FourMountObstruction, ...]:
+    """Additional necessary rigid-pose screen after the diameter/pitch checks.
+
+    An empty result is not a certificate of fit or orientation. Each
+    correspondence must already be established and have nonnegative
+    optimistic circular clearance.
+    """
+    if len(mounts) < 4 or len({m.label for m in mounts}) != len(mounts):
+        raise ValueError("supply at least four mounts with distinct labels")
+    if any(m.diameter_gap < 0 for m in mounts):
+        raise ValueError("resolve diameter obstructions before four-mount screening")
+    obstructions: list[FourMountObstruction] = []
+    for group in combinations(mounts, 4):
+        allowance = sum(m.diameter_gap + 2 * (m.hole.error + m.pin.error) for m in group)
+        a = group[0]
+        # Three partitions into two pairs; reversing signs preserves norm.
+        for j in (1, 2, 3):
+            b = group[j]
+            c, d = (m for i, m in enumerate(group) if i not in (0, j))
+            holes = _four_vector_squared_doubled(a.hole, b.hole, c.hole, d.hole)
+            pins = _four_vector_squared_doubled(a.pin, b.pin, c.pin, d.pin)
+            positive, negative = (a.label, b.label), (c.label, d.label)
+            if _farther(holes, pins, allowance):
+                obstructions.append(FourMountObstruction(positive, negative, "hole_vector_larger"))
+            elif _farther(pins, holes, allowance):
+                obstructions.append(FourMountObstruction(positive, negative, "pin_vector_larger"))
+    return tuple(obstructions)
