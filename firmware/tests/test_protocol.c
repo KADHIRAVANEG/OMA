@@ -11,7 +11,7 @@ static void check_recovery_after_erased_byte(void) {
     for(size_t i=0;i<OMA_FRAME;i++)if(i!=15u)oma_receive(&r,f[i]);
     oma_frame(2,f);feed(&r,f);oma_frame(3,f);feed(&r,f);
     assert(r.count.good_frames==3 && r.count.frames==4);
-    assert(r.count.bad_crc==1 && r.count.sequence_gaps==0 && r.expected_sequence==4);
+    assert(r.count.bad_crc==1 && r.count.sequence_gaps==1 && r.expected_sequence==4);
     assert(r.count.bit_errors>0); /* Byte erasure is not a physical bit flip. */
 
     /* Across the whole PRBS seed cycle, recover after losing one or several
@@ -27,7 +27,7 @@ static void check_recovery_after_erased_byte(void) {
                 if(i<15 || i>=15+erased[k])oma_receive(&r,f[i]);
             oma_frame(seq+2,f);feed(&r,f);oma_frame(seq+3,f);feed(&r,f);
             assert(r.count.good_frames==3 && r.count.frames==4);
-            assert(r.count.bad_crc==1 && r.count.sequence_gaps==0);
+            assert(r.count.bad_crc==1 && r.count.sequence_gaps==1);
             assert(r.expected_sequence==seq+4);
         }
     }
@@ -54,7 +54,7 @@ static void check_recovery_after_erased_byte(void) {
     for(size_t i=0;i<OMA_FRAME;i++)if(i!=30u)oma_receive(&r,f[i]);
     oma_frame(126,f);feed(&r,f);oma_frame(127,f);feed(&r,f);
     assert(r.count.good_frames==3 && r.count.frames==4);
-    assert(r.count.bad_crc==0 && r.count.bit_errors==168 && r.count.sequence_gaps==0);
+    assert(r.count.bad_crc==0 && r.count.bit_errors==168 && r.count.sequence_gaps==1);
 
     /* A truncated false header containing the start of the actual header. */
     oma_receiver_reset(&r);
@@ -66,16 +66,41 @@ static void check_recovery_after_erased_byte(void) {
 static void feed_sequence(struct oma_receiver *r,uint32_t sequence) {
     uint8_t frame[OMA_FRAME];oma_frame(sequence,frame);feed(r,frame);
 }
+static void check_header_erasure_collision(void) {
+    /* These three erased-header CRC collisions advanced the old cursor
+     * 1.7 or 2.0 billion sequences and discarded later valid deliveries. */
+    const uint32_t sequences[]={26150u,32246u,32246u};
+    const size_t offsets[]={3u,4u,5u};
+    struct oma_receiver r;uint8_t f[OMA_FRAME];
+    for(size_t k=0;k<sizeof(offsets)/sizeof(offsets[0]);k++){
+        uint32_t seq=sequences[k];
+        oma_receiver_reset(&r);feed_sequence(&r,seq-1u);
+        oma_frame(seq,f);
+        for(size_t i=0;i<OMA_FRAME;i++)if(i!=offsets[k])oma_receive(&r,f[i]);
+        feed_sequence(&r,seq+1u);feed_sequence(&r,seq+2u);
+        assert(r.count.good_frames==3 && r.count.frames==4);
+        assert(r.count.bad_headers==0 && r.count.bad_crc==1);
+        assert(r.count.bit_errors>0 && r.count.sequence_gaps==1 && r.count.reordered==0);
+        assert(r.expected_sequence==seq+3u);
+    }
+    /* A damaged first candidate may not establish an initial cursor. */
+    oma_receiver_reset(&r);oma_frame(1000,f);f[8]^=1u;feed(&r,f);
+    assert(!r.sequence_valid && r.count.frames==1 && r.count.bad_crc==1);
+    feed_sequence(&r,3);
+    assert(r.sequence_valid && r.expected_sequence==4 && r.count.good_frames==1);
+    assert(r.count.sequence_gaps==0 && r.count.reordered==0);
+}
 static void check_stale_sequences(void) {
     struct oma_receiver r;oma_receiver_reset(&r);uint8_t f[OMA_FRAME];
     feed_sequence(&r,0);feed_sequence(&r,1);feed_sequence(&r,0);feed_sequence(&r,2);
     assert(r.expected_sequence==3 && r.count.sequence_gaps==0 && r.count.reordered==1);
     assert(r.count.frames==4 && r.count.good_frames==3 && r.count.evaluated_bits==2048);
 
-    /* A late frame does not fill an observed gap, but its errors remain raw evidence. */
+    /* A damaged late candidate does not fill a gap or qualify for sequence
+     * evidence; its mismatch and CRC evidence remain raw counters. */
     oma_receiver_reset(&r);feed_sequence(&r,10);feed_sequence(&r,13);
     oma_frame(12,f);f[8]^=1;feed(&r,f);feed_sequence(&r,14);
-    assert(r.expected_sequence==15 && r.count.sequence_gaps==2 && r.count.reordered==1);
+    assert(r.expected_sequence==15 && r.count.sequence_gaps==2 && r.count.reordered==0);
     assert(r.count.frames==4 && r.count.good_frames==3 && r.count.evaluated_bits==2048);
     assert(r.count.bit_errors==1 && r.count.bad_crc==1);
 
@@ -138,14 +163,15 @@ int main(void) {
     oma_frame(0,f);assert(f[0]==0xaa && f[1]==0x55 && f[2]==0);
     feed(&r,f);assert(r.count.good_frames==1 && r.count.evaluated_bits==512);
     oma_frame(1,f);f[12]^=5;feed(&r,f);assert(r.count.bit_errors==2 && r.count.bad_crc==1);
-    oma_frame(3,f);feed(&r,f);assert(r.count.sequence_gaps==1);
+    oma_frame(3,f);feed(&r,f);assert(r.count.sequence_gaps==2);
     oma_frame(4,f);f[3]^=1;feed(&r,f);assert(r.count.bad_headers>=1);
-    oma_frame(5,f);feed(&r,f);assert(r.count.frames==4 && r.count.sequence_gaps==2);
+    oma_frame(5,f);feed(&r,f);assert(r.count.frames==4 && r.count.sequence_gaps==3);
     oma_receiver_reset(&r);oma_frame(0xffffffffUL,f);feed(&r,f);oma_frame(0,f);feed(&r,f);assert(r.count.sequence_gaps==0);
     oma_receiver_reset(&r);oma_frame(7,f);f[73]^=1;feed(&r,f);assert(r.count.bad_crc==1 && r.count.bit_errors==0 && r.count.good_frames==0);
     oma_receiver_reset(&r);for(unsigned n=0;n<10000;n++){oma_frame(n,f);feed(&r,f);}assert(r.count.good_frames==10000 && r.count.bit_errors==0);
     check_recovery_after_erased_byte();
+    check_header_erasure_collision();
     check_stale_sequences();
     check_tx_gate();
-    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, stale sequences, TX tail gate and 10000-frame stream");
+    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, header-erasure CRC collisions, stale sequences, TX tail gate and 10000-frame stream");
 }

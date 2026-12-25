@@ -67,7 +67,11 @@ input does not establish those facts or prove they happened.
 The summary requires nonnegative counts for completed TX frames,
 received candidate frames, good frames, compared bits, mismatch bits,
 header/CRC/sequence/reorder/UART/overrun events, diagnostic faults and
-reset refusals. It explicitly records epoch continuity, complete capture,
+reset refusals. Record the firmware revision: after the header-erasure CRC
+collision correction, sequence gaps/reordering refer to payload-qualified
+candidates only. Missing qualified sequences and CRC/mismatch events can
+refer to the same failure; never sum them as a physical error count. It
+explicitly records epoch continuity, complete capture,
 both peers paused/drained, and sequence reconciliation. The counts must
 agree, compared bits must equal good frames times 512, and all event
 counts must be zero. Any incomplete/gapped/discontinuous direction
