@@ -71,6 +71,13 @@ completed; it does not override the optical requirement failure or authorize
 fabrication. This reporting revision summarizes existing reports without
 rerunning the native tools or rebinding changed design inputs.
 
+## December 25 offline replay
+
+See the [Target A offline verification checkpoint](target-a-offline-closeout.md)
+for fresh KiCad, host, AVR and analytical replay results and requirement-by-requirement
+disposition. The earlier table above describes historical evidence; the checkpoint
+does not promote any requirement to physical acceptance.
+
 ## Typography-only refresh (24 December 2026)
 
 The title-block and silkscreen label separators were changed from U+2014 to
