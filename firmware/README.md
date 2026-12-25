@@ -122,7 +122,9 @@ refused unless local TX is paused, the receive ring empty and RXC clear.
 A refused reset leaves the receive epoch and counters unchanged.
 A buffered diagnostic line retains the epoch at which it was formatted;
 do not relabel older lines after a reset. A diagnostic truncation/format
-failure drops that report and increments diagfault; the larger buffer
+failure drops that report and increments diagfault. A USART0 receive error
+(FE, DOR or UPE) discards that command byte and also increments diagfault;
+it is not counted as a Target A optical UART1 error. The larger buffer
 consumes additional stack space, not measured static RAM.
 
 The operator must establish **both** endpoints' fresh pause acknowledgments
@@ -172,3 +174,34 @@ frames, a single header-byte deletion, and a bounded starting sequence
 range), not a proof of arbitrary corruption recovery. The wire format,
 raw compared-bit denominator, payload mismatch and CRC reporting are
 unchanged; no physical measurements or flashed endpoint.
+
+## Console command integrity
+
+The prior firmware examined RXC0 but consumed UDR0 without testing
+the corresponding receive error flags. In that source, a readable
+error-marked `s` would resume a paused endpoint; a readable error-marked
+`r` could request an epoch reset if the other local gates passed.
+DOR can also indicate that earlier console bytes disappeared. Neither
+case is an observed hardware incident.
+
+The [ATmega2560 datasheet, DS40002211A section 22.7.4, p. 212](https://ww1.microchip.com/downloads/en/devicedoc/atmega640-1280-1281-2560-2561-datasheet-ds40002211a.pdf#page=212)
+specifies that FE, DOR and UPE accompany the buffered receive byte,
+and reading UDR advances that buffer. Sample UCSR0A before UDR0, then
+discard every error-marked byte regardless of its value. The existing
+`diagfault` counter records the console fault without clearing the
+receiver epoch or altering the transmit state; the paired exposure
+must be invalidated if diagnostic faults are present. This preserves
+the diagnostic line format. UPE is normally zero in the 8N1 configuration,
+but the gate also refuses a byte if parity error is indicated.
+Clean pause/resume and reset request behavior is unchanged; reset still
+requires the existing local pause/drain gate and peer reconciliation.
+
+The native control checks all 256 byte values with an error indication
+in both pause-request states. It also checks the clean commands and
+the rejected reset/resume while paused. This proves the portable
+command dispatch behavior. In the checked AVR GCC 7.3.0 binary,
+UCSR0A (0xC0) is loaded before UDR0 (0xC6); the saved status
+is masked with 0x1C before dispatch. This compiler check does not establish
+detection latency, actual USART error flags or host USB delivery. An unflagged byte corruption or missing
+command can still occur; the fresh epoch and pause evidence remain
+necessary. No physical testing or flashing has taken place.
