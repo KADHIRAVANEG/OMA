@@ -174,3 +174,7 @@ delivery or measurement accuracy.
 ```sh
 pytest -q tests/test_pilot_local_independent_replay.py tests/test_target_b_rxq.py
 ```
+
+A separate [repeated IPv4 loopback receive-queue control](pilot-ipv4-rxq-repeatability.md)
+uses the same planned workload to retain receiver-local drop witnesses
+without treating successful sends as delivered data.
