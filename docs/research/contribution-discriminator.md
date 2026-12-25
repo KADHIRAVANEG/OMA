@@ -14,6 +14,12 @@ a priority claim, or a calibrated comparison.
 | Benyahya et al., MOSAIC, SIGCOMM (2025), [DOI](https://doi.org/10.1145/3718958.3750510), [author full text](https://www.microsoft.com/en-us/research/wp-content/uploads/2025/08/benyahya25mosaic.pdf), §§5–7. | Physical parallel microLED prototype and distinct production power projections; see the existing [separation of those evidence boundaries](adaptive-idle-break-even.md). | It already addresses copper-versus-optics tradeoffs, compatible host interfaces and adaptive power. OMA has not reproduced that hardware, commercial host interoperability, or projected savings. |
 | Jacob et al., IMC (2025), [DOI](https://doi.org/10.1145/3730567.3732920), [author full text](https://netsec.ethz.ch/publications/papers/2025_IMC_PowerModeling.pdf), §5, Table 2(b). | Empirically fitted switch base/port/transceiver and traffic terms; the rounded bit-rate coefficient is 8 pJ/bit for both 100G LR and passive DAC on their Nexus9336-FX2, while static and packet-rate terms differ. | Neither affine power accounting nor separating idle and traffic terms is novel. That coefficient is a switch forwarding slope, not total link energy, and matching it does not imply equal total slopes when packet terms differ. It is a counterexample to assuming optics has a smaller per-bit coefficient. |
 
+The [board-level optical evidence review](board-optics-evidence-boundaries.md)
+adds earlier Terabus, Immonen and Lamprecht demonstrations. The presence of
+fully assembled optical PCBs and multiple high-rate lanes is established
+prior art; reported lane throughput, optical channel losses, line-bit energy
+and complete system energy are different quantities.
+
 These publications provide context and competing design explanations;
 none of their numerical values is used as an OMA calibration.
 

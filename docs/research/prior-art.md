@@ -42,3 +42,10 @@ cannot substitute for energy at a common delivered workload.
 [Contribution discriminator](contribution-discriminator.md) connects
 published electrical/optical comparisons to the frozen benchmark and names
 an independent paired-service result needed to make a physical claim.
+
+## Board-scale optical PCB demonstrations
+
+[Board-level optical link evidence](board-optics-evidence-boundaries.md)
+compares historical and more recent primary demonstrations and separates
+installed channel capacity, qualified line rate, delivered service and
+energy boundary. No reported number is applied as an OMA calibration.
