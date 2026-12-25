@@ -160,6 +160,128 @@ A quiet RESET log is not proof of a continuously valid filtered
 receiver rail. 30 us is 7.5 nominal bits, not a bound on total
 inhibit latency or number of corrupt bits.
 
+## B1Y idle bias: static load versus transition-rate conflict
+
+The B-local TXU0202 B1Y pull-up must meet two different
+conditions: a driven low while data is active, and a
+passive rise to idle-high when OE disables the translator.
+A resistor that passes one condition need not pass the other.
+
+[TXU0202 SCES942A section 7.5, pp. 8-9](https://www.ti.com/lit/ds/symlink/txu0202.pdf)
+gives VOH >= VCCO - 0.1 V and VOL <= 0.1 V at
+0.1 mA output load over both 1.1-5.5 V supplies.
+Its OE-low, powered tristate output leakage is bounded
+to +/-1 uA through 85 C at the specified test endpoints;
+the VCC = 0 partial-power-down row gives +/-2 uA
+through 85 C. These rows are not specifications of
+arbitrary intermediate-voltage leakage.
+[Nexperia 74LVC1G07 Rev 18, sections 9-10, p. 5](https://assets.nexperia.com/documents/data-sheet/74LVC1G07.pdf)
+gives VIH >= 2.0 V and VIL <= 0.8 V over 2.7-3.6 V,
+with input leakage +/-1 uA at its stated 0 V/5.5 V
+input test. In addition, its recommended maximum input
+transition time per volt is 10 ns/V over 2.7-5.5 V,
+despite the general description of Schmitt action.
+
+For an illustrative signed total adverse node-current
+budget of 5 uA (part leakage rows plus board/fixture
+allowance, not a measured I-V curve), the 0.1 mA
+drive row yields a lower nominal pull-up bound
+3.465 V/(100-5 uA)/0.99 = 36.842 kohm, where the
+resistor has +/-1% total tolerance. Reserving a 0.2 V
+idle-high margin beyond the 2.0 V input threshold
+gives an upper nominal bound
+(3.135-2.2 V)/5 uA/1.01 = 185.149 kohm.
+For example, 39 kohm +/-1% gives:
+
+| Conditional static screen | Result |
+| --- | ---: |
+| Worst low-state load at zero node voltage | 94.744 uA |
+| Worst steady high-Z node at B = 3.135 V | 2.93805 V |
+| Driven-high source limit at 0.1 mA test load | 3.035 V minimum |
+| Driven-low source limit at 0.1 mA test load | 0.1 V maximum |
+
+The reference margins are useful for checking static
+logic, not because they make the assembled B1Y node
+qualified. A nominal 10 kohm pull-up would demand
+346.5 uA at the upper rail and zero node voltage
+before the other loads are added; the 0.1 mA row
+does not describe this load. Higher drive-current
+rows are stated at discrete supply values and cannot
+silently be substituted for the full rail range.
+
+When a driven low is released to high impedance,
+an ideal resistor charging a lumped cap C gives
+V(t) = B * (1 - exp(-t/(R*C))) from zero, absent
+leakage. Between 0.8 and 2.0 V, time is
+R*C*ln((B-0.8)/(B-2.0)). This interval is independent
+of earlier voltage if it starts below 0.8 V. Use
+the nominal 5 pF input capacitance reference (typical,
+not a guaranteed minimum or total node capacitance);
+the translator output, traces and measurement fixture
+add capacitance in a real assembly.
+
+| Ideal example, B = 3.135 V, C = 5 pF | 0.8-to-2.0 V time | Average time per volt |
+| --- | ---: | ---: |
+| 10 kohm | 36.069 ns | 30.057 ns/V |
+| 39 kohm | 140.669 ns | 117.224 ns/V |
+| 39.39 kohm (upper 1% corner) | 142.076 ns | 118.396 ns/V |
+
+These are average transition rates across the logic
+window, not a measured edge or the vendor's exact test
+waveform. Even this illustrative ideal node exceeds
+the 10 ns/V recommended rate; if the maximum time-per-volt limit held
+everywhere across the window, its average would
+not exceed 10 ns/V. Under these specific assumptions the
+resistance needed for that average would be at most
+3.327 kohm, far below the 36.842 kohm low-load screen.
+Additional adverse leakage would slow the passive rise.
+This is a concrete trade-off in the proposed passive
+idle bias, not a proof no other stronger-drive resistor
+or active edge conditioner can work.
+
+Replay the calculations without hardware:
+
+```python
+from math import log
+
+b_lo, b_hi, c = 3.135, 3.465, 5e-12
+rlo, rhi = b_hi / 95e-6 / 0.99, (b_lo - 2.2) / 5e-6 / 1.01
+factor = log((b_lo - 0.8) / (b_lo - 2.0))
+r_edge = 10e-9 * 1.2 / (c * factor)
+assert rlo < 39000 < rhi
+assert r_edge < rlo
+for r in (10000, 39000, 39390):
+    t = r * c * factor
+    print(r, t * 1e9, t * 1e9 / 1.2)
+print(rlo, rhi, r_edge)
+```
+
+Do not infer a safe LED waveform from steady idle-high.
+For deliberate transitions, establish independently
+disarmed LED feed before releasing OE and keep the
+inhibit until valid stable idle is independently
+observed. Unexpected rail failures need their own
+hardware inhibit; the ordering cannot rely on firmware.
+
+A separate B-local Schmitt buffer could condition the
+passive node before the 74LVC1G07 input. The
+[TI SN74AUP1T50 SCES844A pp. 1, 4-5](https://www.ti.com/lit/ds/symlink/sn74aup1t50.pdf)
+has explicit slow-input support and 3.0-3.6 V
+negative/positive threshold bounds of 0.5 V minimum
+and 1.19 V maximum respectively, with hysteresis
+specified. Its VOH/VOL 20 uA reference gives B - 0.1 V
+and 0.1 V, making it a possible preceding buffer,
+not a replacement LED sink. Verify actual load below
+that reference, output transition rate into the
+74LVC1G07, pin mapping, input leakage during ramps and
+the no-light behavior in every invalid-power state.
+Its recommended operating range begins at 2.3 V,
+so it cannot independently guarantee default-low or
+safe illumination through rail collapse. This option
+adds a component rather than proving the existing
+candidate. No topology, pin register, physical timing
+or optical acceptance result is changed by this screen.
+
 ## Review and hold points
 
 This alternate removes one ambiguous current-sharing path and separates
