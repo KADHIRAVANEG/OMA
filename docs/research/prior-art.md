@@ -49,3 +49,10 @@ an independent paired-service result needed to make a physical claim.
 compares historical and more recent primary demonstrations and separates
 installed channel capacity, qualified line rate, delivered service and
 energy boundary. No reported number is applied as an OMA calibration.
+
+## Electrical link profile and shared clock evidence
+
+[Electrical link qualification by active PHY profile](electrical-link-profile-evidence.md)
+compares measured same-rate equalization controls and shared clock power
+accounting at a different symbol-equivalent profile. These are independent
+electrical demonstrations, not an OMA calibration or optical comparison.
