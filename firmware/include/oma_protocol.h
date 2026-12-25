@@ -6,6 +6,7 @@
 #include <stdint.h>
 #define OMA_PAYLOAD 64u
 #define OMA_FRAME 74u
+#define OMA_DIAGNOSTIC_CAPACITY 352u
 struct oma_counters {
     /* Sequence gaps/reorder refer to payload-qualified candidates only.
      * Raw candidate/CRC/mismatch evidence is independent and can overlap. */
@@ -23,6 +24,8 @@ void oma_tx_note_complete(struct oma_tx_gate *gate);
 bool oma_tx_is_paused(const struct oma_tx_gate *gate);
 /* Apply a clean console byte; return true only for a clean reset request.
  * Actual receive reset still requires the separate local drain gate. */
+/* Append the ASCII CRC suffix and LF to a complete report prefix. */
+bool oma_console_seal(char *buffer,size_t capacity,size_t length);
 bool oma_console_command(struct oma_tx_gate *gate,uint8_t byte,bool uart_error,uint32_t *diagnostic_faults);
 bool oma_rx_reset_allowed(const struct oma_tx_gate *gate,bool ring_empty,bool rx_pending);
 struct oma_receiver {

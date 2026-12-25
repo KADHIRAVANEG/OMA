@@ -176,6 +176,26 @@ static void check_console_error_gate(void) {
     assert(!oma_console_command(&gate,'\n',false,&faults) && !oma_tx_is_paused(&gate));
     assert(faults==2);
 }
+static void check_console_seal(void) {
+    char b[OMA_DIAGNOSTIC_CAPACITY]="123456789";
+    assert(oma_console_seal(b,sizeof(b),9u));
+    assert(strcmp(b,"123456789 linecrc=29b1\n")==0);
+    char small[24]="123456789";
+    assert(!oma_console_seal(small,23u,9u));
+    assert(strcmp(small,"123456789")==0);
+    assert(oma_console_seal(small,sizeof(small),9u));
+    assert(strcmp(small,b)==0);
+    assert(!oma_console_seal(small,sizeof(small),sizeof(small)));
+    /* Largest possible prefix for this fixed report schema. */
+    const char max_report[]="ms=4294967295 frames=4294967295 good=4294967295 bits=4294967295:4294967295 "
+        "errors=4294967295:4294967295 gaps=4294967295 reorder=4294967295 crc=4294967295 "
+        "hdr=4294967295 uart=4294967295 overrun=4294967295 up=1 epoch=4294967295 paused=1 "
+        "txseq=4294967295 rxq=255 rxpending=1 resetrefused=4294967295 diagfault=4294967295 report=4294967295";
+    assert(sizeof(max_report)==335u);
+    memcpy(b,max_report,sizeof(max_report));
+    assert(oma_console_seal(b,sizeof(b),sizeof(max_report)-1u));
+    assert(strlen(b)==348u && strcmp(b+334," linecrc=261a\n")==0);
+}
 int main(void) {
     assert(oma_crc16((const uint8_t*)"123456789",9)==0x29b1);
     uint8_t state=1,seen[128]={0};
@@ -196,5 +216,6 @@ int main(void) {
     check_stale_sequences();
     check_tx_gate();
     check_console_error_gate();
-    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, header-erasure CRC collisions, stale sequences, TX tail gate, console error gate and 10000-frame stream");
+    check_console_seal();
+    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, header-erasure CRC collisions, stale sequences, TX tail gate, console error gate, report CRC and 10000-frame stream");
 }

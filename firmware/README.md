@@ -205,3 +205,50 @@ is masked with 0x1C before dispatch. This compiler check does not establish
 detection latency, actual USART error flags or host USB delivery. An unflagged byte corruption or missing
 command can still occur; the fresh epoch and pause evidence remain
 necessary. No physical testing or flashing has taken place.
+
+## CRC-sealed diagnostic records (revised console format)
+
+The reference [ArduinoCore-avr 1.8.6 USB-serial bridge source](https://github.com/arduino/ArduinoCore-avr/blob/1.8.6/firmwares/atmegaxxu2/arduino-usbserial/Arduino-usbserial.c#L204-L242)
+shows a UART reconfiguration on line-encoding changes, a receiver ISR
+which forwards a byte without reporting its UART error flags, and
+DTR-dependent reset signaling. Actual bridge firmware on the purchased
+board is unverified. A clean endpoint diagfault alone cannot account
+for corrupted or missing records after the endpoint transmitter.
+
+The revised endpoint appends `report=<uint32>` to the previous
+space-delimited record, then ` linecrc=<four lowercase hex digits>\n`.
+The report ordinal starts at 1 after boot, advances for each formatting
+attempt including a failed one, and wraps modulo 2^32. CRC16/CCITT-FALSE
+covers every byte from `ms=` through the last report digit, excluding
+the separator before linecrc and the trailing LF. The optical wire
+frame remains unchanged. A format/seal failure drops the line and
+increments diagfault. The index advances only on actual formatting
+attempts; delayed report generation while the previous line is queued
+can leave a time gap without an ordinal gap. Inspect the actual ms
+sequence and the host receipt times separately. The maximal canonical prefix is 334 bytes, the
+CRC suffix and LF add 14, and the NUL fits within the 352-byte buffer
+(32 bytes larger than before). This does not measure stack high-water,
+interrupt delay or sustainable streaming rate.
+
+Retain raw binary console captures separately per identified endpoint
+and uninterrupted host session. Do not silently normalize CRLF, repair
+lines, skip failed CRCs or use older unsealed reports as revised proof.
+On a capture containing only complete records:
+
+```sh
+PYTHONPATH=src python -m oma.target_a_console path/to/endpoint-console.log
+```
+
+The validator checks exact field order, canonical unsigned values and
+ranges, raw CRC and consecutive report attempts including wrap. It
+rejects an internal missing, duplicated, reordered, truncated or
+malformed record; even a plausible numeric change with stale CRC is
+rejected in the synthetic controls. It does not establish the start
+or end was captured, identify an unnoticed boot or prove command
+delivery. A CRC collision is possible and this is not authentication.
+Known boot/device binding, independent session continuity, fresh pause
+and epoch evidence, counter reconciliation, channel metrology and
+separate payload exposure acceptance remain mandatory. Use no reported
+optical power or BER from these controls. Native and AVR tests establish
+software behavior only; no USB bridge, physical endpoint or lab test
+has been run.
