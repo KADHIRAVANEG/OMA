@@ -110,3 +110,48 @@ pytest -q tests/test_cm5_orientation.py
 The card is a non-electrical overlay for reference only. The original
 STL and Blender generator are not changed and no physical print or
 case-fit evidence exists.
+
+## Four-post consistency beyond pairwise pitch
+
+Even an exact pass at every pair need not mean that four posts can all
+fit in one rigid placement. A further necessary check uses any partition
+of four established correspondences into two positive and two negative
+labels. On each measured part form V = A + C - B - D for one partition.
+A planar rigid transformation preserves the norm of V and cancels the
+translation. The difference in the two norms cannot exceed the sum
+of four optimistic radial clearances plus eight radial center-error
+bounds (triangle inequality). Check all three partitions for each
+four-label group. The code compares squared doubled norms exactly,
+so half-micrometre radial clearances do not need rounding.
+
+Illustrative synthetic coordinates in micrometres are given below
+for the nominal labeled stock-post rectangle; these are not measured
+chassis posts. Both frames have invented radial center uncertainty
+10 micrometres per center, optimistic hole diameter 2700 and pin
+diameter 2500.
+
+| Label | Hole center (x,y) | Invented pin center (x,y) |
+| --- | --- | --- |
+| A | 11000, 8000 | 11095, 8095 |
+| B | 132500, 8000 | 132405, 7905 |
+| C | 132500, 77000 | 132595, 77095 |
+| D | 11000, 77000 | 10905, 76905 |
+
+All six pitch mismatches are at most 191 micrometres, hence every pair
+passes even before adding the center uncertainty. But the hole vector
+A+C-B-D is zero and the pin vector is (380,380), with norm about
+537.401 micrometres. The maximum permitted norm difference is
+4 * 100 + 8 * 10 = 480 micrometres. A simultaneous placement is ruled
+out under the supplied bounds. This does not imply that a real stock
+case fails.
+
+After establishing labels and passing the individual diameter/pitch
+screen, use the additional necessary check
+`oma.mount_pitch.screen_four_mount_vectors(mounts)` with at least four
+distinct `Mount` records. Any returned partition names its positive
+and negative labels and which norm exceeds the maximum difference.
+Run the reproduced counterexample, strict-clearance equality and
+rigid-transform controls with `pytest -q tests/test_mount_four_vector.py`.
+No obstruction still does not prove fit: the orientation witness,
+actual simultaneous placement and three-dimensional clearances remain
+separate. No STL, blueprint or nominal mechanical geometry changed.
