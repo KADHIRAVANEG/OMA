@@ -35,10 +35,10 @@
     "tools/route_prototype.py": "d9ad3f615dff5b58f6e64126ee890e137d831850d8537d20da08ac35d8166866",
     "cad/source/prototype_assembly.py": "2e58fd25b45f38a0ed33e5fd8b3b5fbff2abbf8228ea7a00d8d03800712ca115",
     "firmware/include/oma_protocol.h": "8471030b1a0e3cdb7e9832b410e9f349b9322b59afbfb5a3b576241bbe2de415",
-    "firmware/src/oma_protocol.c": "a9520dcc34134d841d60a024931f12e6bb6182a9e6b3db8c64c51d200d989b3b",
+    "firmware/src/oma_protocol.c": "bd0bd7a1dae052505068e616e6268dfd7d90ddb8d5ff75d70c252a073c96517b",
     "firmware/src/mega2560.c": "5ce6e7133608a5e14736c5cfc104bacdb36c2c1fff450b7389775d35cf6a983c",
-    "firmware/tests/test_protocol.c": "f9120757ade9f61af7ece095be51b7917dcc0906fa254464eec148538a11c001",
-    "firmware/Makefile": "0aaaab4bcb38f315a42800dc8e78d141dc4cab5b01d14282b8f73d81a357783e",
+    "firmware/tests/test_protocol.c": "08905cc8125dde988bbf78d3690243d89e5dab7554c68a86686b7052305d0d2e",
+    "firmware/Makefile": "f3657ab1e4dc99cc602410487d4187b1abfaab67cb8809cc1cf6bc810908bb47",
     "tools/check_firmware.sh": "83331c3ac71e9007fc8dc3d5b1751c527c20e0c760c017656bdd696908b7a6f7",
     "fpga/rtl/oma_prbs7.v": "a4440571f2db4be0ee3aca1960b7453b1daa7b6102f2e9b72379aadf7c97e4aa",
     "fpga/testbench/tb_prbs7.v": "29de0f59752061ddaba95e146fcce206eec3d48a44151610e917119caa3c1889",
@@ -48,7 +48,7 @@
     "docs/verification/erc.json": "cb87e5e9110296ac5fe6d19fbc3c59817d4ac593e7d546653acc0fe765e22254",
     "docs/verification/drc.json": "03e62881944fe2f9f23ac7ec1c7254951cfb9e6eb4b323b22f6e01a1627456b5",
     "photonics/link-budget/prototype-budget.json": "4f7f94ae36bfa161bc7bf6150e83ffbdeeaf08d58439f4862ae69015e30f60da",
-    "docs/verification/firmware-host-test.txt": "a323dbbe7877dc0b0db4a8f46d891af46d1542197e1531b00aa5fdeb55b40196",
-    "docs/verification/firmware-build.txt": "48716452dc40bfe2f328d1bd6d3bf2f902f4d6b0797a90a5bf507fb1b005e11d"
+    "docs/verification/firmware-host-test.txt": "82efa617905e8eab413d4eba75ecd9f2f638fa9aeb07fff372dc88c0ccd265ee",
+    "docs/verification/firmware-build.txt": "6397c4fe7062f5f23560e1e79c0f2c9997995767d6fb72dfa1c925214fcfd82d"
   }
 }

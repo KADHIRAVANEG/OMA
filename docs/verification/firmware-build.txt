@@ -1,12 +1,13 @@
 Target A AVR compiler evidence; not a hardware test.
 avr-gcc (GCC) 7.3.0
 avr-gcc -std=gnu11 -Os -Wall -Wextra -Werror -mmcu=atmega2560 -DF_CPU=16000000UL -Iinclude src/oma_protocol.c src/mega2560.c -o build/oma_mega2560.elf
+CRC near-flash table: address=0x000000e4 size=0x00000200
 avr-objcopy -O ihex -R .eeprom build/oma_mega2560.elf build/oma_mega2560.hex
 avr-size -A build/oma_mega2560.elf
 build/oma_mega2560.elf  :
 section                     size      addr
 .data                        238   8389120
-.text                       5756         0
+.text                       6274         0
 .bss                         270   8389358
 .comment                      17         0
 .note.gnu.avr.deviceinfo      64         0
@@ -15,4 +16,4 @@ section                     size      addr
 .debug_abbrev               2962         0
 .debug_line                 1076         0
 .debug_str                   998         0
-Total                      15603
+Total                      16121
