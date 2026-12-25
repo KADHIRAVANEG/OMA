@@ -154,6 +154,28 @@ static void check_tx_gate(void) {
         assert(oma_tx_can_queue(&gate) && !oma_tx_is_paused(&gate));
     }
 }
+static void check_console_error_gate(void) {
+    /* Every possible command byte with a witnessed UART error must leave
+     * the existing TX state unchanged, refuse a reset and retain a fault. */
+    for(unsigned paused=0;paused<2;paused++){
+        for(unsigned byte=0;byte<256;byte++){
+            struct oma_tx_gate gate={.offset=37,.pause_requested=paused!=0,.pending_tail=true};
+            uint32_t faults=19;
+            assert(!oma_console_command(&gate,(uint8_t)byte,true,&faults));
+            assert(gate.offset==37 && gate.pause_requested==(paused!=0) && gate.pending_tail);
+            assert(faults==20);
+        }
+    }
+    struct oma_tx_gate gate={0};uint32_t faults=0;
+    assert(!oma_console_command(&gate,'p',false,&faults) && oma_tx_is_paused(&gate));
+    assert(oma_console_command(&gate,'r',false,&faults) && oma_rx_reset_allowed(&gate,true,false));
+    assert(!oma_console_command(&gate,'s',true,&faults) && oma_tx_is_paused(&gate));
+    assert(!oma_console_command(&gate,'r',true,&faults) && oma_tx_is_paused(&gate));
+    assert(!oma_console_command(&gate,'s',false,&faults) && !oma_tx_is_paused(&gate));
+    assert(oma_console_command(&gate,'r',false,&faults) && !oma_rx_reset_allowed(&gate,true,false));
+    assert(!oma_console_command(&gate,'\n',false,&faults) && !oma_tx_is_paused(&gate));
+    assert(faults==2);
+}
 int main(void) {
     assert(oma_crc16((const uint8_t*)"123456789",9)==0x29b1);
     uint8_t state=1,seen[128]={0};
@@ -173,5 +195,6 @@ int main(void) {
     check_header_erasure_collision();
     check_stale_sequences();
     check_tx_gate();
-    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, header-erasure CRC collisions, stale sequences, TX tail gate and 10000-frame stream");
+    check_console_error_gate();
+    puts("PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, header-erasure CRC collisions, stale sequences, TX tail gate, console error gate and 10000-frame stream");
 }

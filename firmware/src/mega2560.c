@@ -43,11 +43,14 @@ int main(void){
             if(oma_tx_note_queued(&txgate))oma_frame(++sequence,tx);
         }
         while(tail!=head){uint8_t b=ring[tail];tail++;if(oma_receive(&receiver,b))last_rx=t;}
-        if(UCSR0A&_BV(RXC0)){
+        /* FE/DOR/UPE describe the next readable byte; sample status
+         * before UDR0 advances the buffered receiver. A console error
+         * must neither act as a command nor silently qualify the run. */
+        uint8_t console_status=UCSR0A;
+        if(console_status&_BV(RXC0)){
             uint8_t command=UDR0;
-            if(command=='p')txgate.pause_requested=true;
-            if(command=='s')txgate.pause_requested=false;
-            if(command=='r'){
+            bool console_error=(console_status&(_BV(FE0)|_BV(DOR0)|_BV(UPE0)))!=0;
+            if(oma_console_command(&txgate,command,console_error,&diagnostic_faults)){
                 bool accepted=false;
                 /* This is only a local gate; the operator must pause the
                  * peer and establish receiver drain before requesting reset. */

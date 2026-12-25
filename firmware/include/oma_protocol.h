@@ -21,6 +21,9 @@ bool oma_tx_can_queue(const struct oma_tx_gate *gate);
 bool oma_tx_note_queued(struct oma_tx_gate *gate);
 void oma_tx_note_complete(struct oma_tx_gate *gate);
 bool oma_tx_is_paused(const struct oma_tx_gate *gate);
+/* Apply a clean console byte; return true only for a clean reset request.
+ * Actual receive reset still requires the separate local drain gate. */
+bool oma_console_command(struct oma_tx_gate *gate,uint8_t byte,bool uart_error,uint32_t *diagnostic_faults);
 bool oma_rx_reset_allowed(const struct oma_tx_gate *gate,bool ring_empty,bool rx_pending);
 struct oma_receiver {
     uint8_t buffer[OMA_FRAME];
