@@ -346,3 +346,7 @@ A qualified bound must cover the actual environmental and
 operating states. Neither an instrument resolution, a nominal
 insulation-resistance check, nor a passing synthetic enclosure
 closes the physical gate.
+
+A [local POR guard feasibility review](target-a-a1-local-por-guard-review.md)
+checks a listed glitch-free supervisor against its pull-up, threshold
+and rail-slew limits. It does not release the arm or B window design.
