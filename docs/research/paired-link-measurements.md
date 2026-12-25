@@ -122,3 +122,70 @@ Keep bounded residuals, not just the favorable shared component. Until
 the joint model and its bounds are independently justified, retain the
 existing wider rectangular verdict; no alternate ranking is inferred from
 a meter's nominal accuracy or this sensitivity calculation.
+
+## One shared meter-clock translation is not independent endpoint error
+
+Keep traffic acceptance and delivered bits fixed. Suppose a defensible
+piecewise-constant meter power model on each arm covers the entire shifted
+window, including both guard bands. With an offset d on the meter clock,
+integrate power from traffic start+d to traffic end+d. The 10% screen
+on energy per delivered bit can be written in joules at the fiber bit count:
+
+    D = E_f(d_f) - 0.90 * E_c(d_c) * B_f/B_c
+
+With positive copper energy throughout the allowed offsets, negative D
+is strictly beyond the screen; zero lies on its boundary.
+The shared-offset case uses d_f=d_c, not independently chosen extrema.
+A single unknown offset can only stand for both acquisitions if clock
+identity and epoch, alignment provenance and relative drift establish
+that relationship. The [JCGM 100:2008 guide, sections 5.2.4-5.2.5](https://www.bipm.org/documents/20126/2071204/JCGM1002008E.pdf/cb0ef43f-baa5-11cf-3f85-4dcd86f77bd6/#page=34)
+provides background on explicit common inputs; these calculations are
+deterministic bounds, not its statistical uncertainty procedure.
+
+For a **synthetic** identical 600 s acceptance duration and 480 billion
+unique payload bits per arm, nominal copper energy is 4800 J; fiber is
+4318 J. The model values relative to each arm's start are:
+
+| Band (s) | Copper W | Fiber W | Fiber reversed-edge control W |
+|---|---:|---:|---:|
+| -2 to 2 | 7 | 6.2 | 8.2 |
+| 2 to 598 | 8 | (4318 - 28.8)/596 | (4318 - 28.8)/596 |
+| 598 to 602 | 9 | 8.2 | 6.2 |
+
+For each offset in [-2,2] seconds, both arm energies change by
+2*d J in the same-edge case. Thus the shared contrast is -2+0.2*d J.
+Reversing only the fiber edges preserves the nominal energy but makes
+the shared contrast -2-3.8*d J.
+
+| Model | Independent offsets D (J) | Same offset D (J) |
+|---|---:|---:|
+| Same edge slopes | [-9.6, 5.6] | [-2.4, -1.6] |
+| Opposite edge slopes | [-9.6, 5.6] | [-9.6, 5.6] |
+
+The first case clears the 10% threshold only under the narrower
+timing model; the second is unresolved even then. None is evidence
+of actual savings. With unequal delivered counts do not match nominal
+rates by hand; use their independently qualified exact counts.
+
+The helper `oma.meter_clock_shift` returns both alternative enclosures
+without selecting a real clock model. Each moving integral is affine
+between shifts at which its start or end crosses a power breakpoint,
+so the joint contrast's extrema occur at the union of those shifts
+and the offset bounds. The independent-arm extrema are computed separately.
+The tests independently integrate interval overlaps and enumerate all
+integer offset combinations for a small case with interior extrema and
+unequal counts; the piecewise-linear argument covers continuous offsets.
+
+```sh
+pytest -q tests/test_meter_clock_shift.py
+```
+
+A meter reset, re-synchronization, changing relative drift or independent
+sample/transport latency can invalidate the shared assumption; even a
+single meter does not establish it. Point polls and interval-average
+readings alone cannot justify flat instantaneous power. Never extrapolate
+guard bands or replace known aperture bounds with this exact-power model.
+If the shared offset is not established, use separately supported bounds
+(or withhold the result if those are unknown). If independent residuals,
+calibration errors or uncertain traffic bits remain, the shared-only
+enclosure cannot be reported as the total uncertainty or service verdict.
