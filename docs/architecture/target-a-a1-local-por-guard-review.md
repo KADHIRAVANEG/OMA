@@ -135,3 +135,8 @@ rail, optical dark/peak, and current gates all remain
 open. The nominal B rail and external transmitter
 arm behavior are not physical observations. No board
 fabrication or compliance claim follows.
+
+A [separate POR-to-MR cascade review](target-a-a1-por-mr-cascade-review.md)
+evaluates a distinct local reset-input net, rather than joining
+supervisor outputs. Its low-level margin and power-state gates
+remain open.
