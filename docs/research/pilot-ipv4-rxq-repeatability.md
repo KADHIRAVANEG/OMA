@@ -121,3 +121,58 @@ completeness and service qualification remain false for all runs.
 The frozen 32 Gb/s matched-link model is unaffected; physical validation,
 actual two-switch power acquisition and independent repeatability
 remain pending.
+
+## Interior separation between retained reads
+
+A no-planned-pause flag does not describe the entire reader history.
+The optional replay flag `--read-gap` merges the closed read-call
+timestamp envelopes from both retained receipt files. It reports
+the largest strictly positive interior separation between these
+envelopes (earliest in a tie), or null when no such separation is
+witnessed. Overlapping and touching envelopes are merged;
+neither file order nor packet sequence is used to infer interleaving.
+Every successful send-call envelope strictly inside the selected
+gap is counted by direction, distinguishing offers with and
+without an exact retained receipt. Send calls that meet or cross
+a gap boundary are excluded, not silently allocated.
+
+For the retained December 25 archives, add `--read-gap` to the
+independent replay commands above. All original output fields
+remain identical; the flag adds only the following diagnostic.
+
+| Run | Largest interior separation (µs) | Enclosed returned calls F / R | Of these, without exact receipt F / R |
+| ---: | ---: | ---: | ---: |
+| 1 | 3584 | 1 / 1 | 0 / 0 |
+| 2 | 5936 | 2 / 1 | 0 / 0 |
+| 3 | 2998 | 1 / 1 | 0 / 0 |
+| 4 | 3368 | 1 / 0 | 0 / 0 |
+| 5 | 4099 | 1 / 1 | 0 / 0 |
+| 6 | 16179 | 8 / 8 | 1 / 1 |
+| 7 | 2450 | 1 / 1 | 0 / 0 |
+| 8 | 3886 | 1 / 1 | 0 / 0 |
+
+In run 6, the reverse read for sequence 90 ends no later than
+295856526 µs, and the forward read for sequence 91 begins no
+earlier than 295872705 µs on the same recorded monotonic clock.
+The two CSVs thus have an interior separation of 16.179 ms.
+The independent sender ledgers place all eight returns (91-98)
+in each direction strictly between the envelopes. Exactly
+seven of these were retained per direction; sequence 98
+was absent in each receiver export. The post-drain markers
+independently reported a socket-local count of one each.
+
+This does not identify the cause of the read separation (empty
+polls and scheduling are not recorded), the physical location
+of a drop, actual queue occupancy, or a maximum safe gap.
+It is an observed separation in retained receive-call evidence,
+not a continuous witness that the reader was idle. The metric
+intentionally excludes both edges of the capture, including B's
+initial planned pause, and says nothing about unrecorded reads.
+A missing row in an incomplete export can also widen a gap.
+The original scope and false qualification flags remain unchanged.
+
+Unit tests independently check merged overlapping intervals,
+boundary-touch exclusion for send envelopes, the earliest
+tie rule, and a fresh bounded local replay against a
+per-microsecond occupancy oracle. No new run is required to
+analyze the original eight captures.

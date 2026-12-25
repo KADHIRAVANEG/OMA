@@ -208,3 +208,74 @@ def test_typed_manifest_counts_flags_and_buffers(tmp_path: Path) -> None:
             replay(dest, 4, 64, 4000, 3500, 0)
     report_path.write_text(original)
     assert replay(dest, 4, 64, 4000, 3500, 0)["service_qualified"] is False
+
+
+def test_largest_retained_gap_joins_both_directions_and_overlaps() -> None:
+    from oma.pilot_deadline import TimeBounds
+    from oma.pilot_local_independent_replay import _largest_retained_gap
+
+    assert _largest_retained_gap([]) is None
+    assert _largest_retained_gap([TimeBounds(10, 20)]) is None
+    assert _largest_retained_gap([TimeBounds(10, 20), TimeBounds(20, 21)]) is None
+    # A nested envelope must not move the union's right boundary backwards.
+    assert _largest_retained_gap(
+        [TimeBounds(25, 30), TimeBounds(10, 20), TimeBounds(11, 12), TimeBounds(15, 22)]
+    ) == TimeBounds(22, 25)
+    # Equal gaps use the earliest independently of file order.
+    assert _largest_retained_gap(
+        [TimeBounds(30, 35), TimeBounds(10, 15), TimeBounds(20, 25)]
+    ) == TimeBounds(15, 20)
+
+
+def test_gap_counts_only_wholly_interior_returns() -> None:
+    from oma.pilot_deadline import TimeBounds
+    from oma.pilot_local_independent_replay import _gap_returns
+
+    returned = {
+        0: TimeBounds(9, 12),
+        1: TimeBounds(10, 12),
+        2: TimeBounds(11, 12),
+        3: TimeBounds(13, 17),
+        4: TimeBounds(19, 20),
+        5: TimeBounds(20, 23),
+    }
+    assert _gap_returns(TimeBounds(10, 20), returned, {0, 2, 4}) == {
+        "returned_calls": 2,
+        "eventually_retained": 1,
+        "without_exact_receipt": 1,
+    }
+
+
+def test_optional_read_gap_preserves_unmodified_replay(tmp_path: Path) -> None:
+    from oma.pilot_deadline import TimeBounds
+
+    dest = tmp_path / "fresh"
+    run(dest, 15, 64, 4000, 3500, 0, ipv4_loopback=True)
+    base = replay(dest, 15, 64, 4000, 3500, 0, ipv4_loopback=True)
+    extra = replay(dest, 15, 64, 4000, 3500, 0, ipv4_loopback=True, include_read_gap=True)
+    gap = extra.pop("largest_interior_retained_read_gap")
+    assert extra == base
+    assert extra["capture_complete"] is extra["service_qualified"] is False
+    if gap is not None:
+        # Read the actual two CSVs independently, merge envelopes by a
+        # per-microsecond occupancy oracle (this small test's finite window).
+        import csv
+
+        intervals = []
+        for d in ("forward", "reverse"):
+            with (dest / d / "raw-receipts.csv").open(newline="") as f:
+                intervals.extend(
+                    TimeBounds(int(row["arrival_lo_us"]), int(row["arrival_hi_us"]))
+                    for row in csv.DictReader(f)
+                )
+        occupied = sorted({t for r in intervals for t in range(r.lo, r.hi + 1)})
+        left, right = max(
+            zip(occupied[:-1], occupied[1:], strict=True), key=lambda pair: pair[1] - pair[0]
+        )
+        assert gap["between_envelopes_us"] == [left, right]
+        assert gap["separation_us"] == right - left
+        for side in gap["directions"].values():
+            assert (
+                side["returned_calls"]
+                == side["eventually_retained"] + side["without_exact_receipt"]
+            )
