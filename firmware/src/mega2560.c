@@ -29,8 +29,8 @@ int main(void){
     struct oma_receiver receiver;oma_receiver_reset(&receiver);
     uint8_t tx[OMA_FRAME];uint32_t sequence=0,last_rx=0,last_report=0;
     struct oma_tx_gate txgate={0};
-    uint32_t rx_epoch=0,reset_refused=0,diagnostic_faults=0;
-    char diagnostic[320]={0};uint16_t diagnostic_index=0;
+    uint32_t rx_epoch=0,reset_refused=0,diagnostic_faults=0,report_attempt=0;
+    char diagnostic[OMA_DIAGNOSTIC_CAPACITY]={0};uint16_t diagnostic_index=0;
     oma_frame(sequence,tx);sei();
     for(;;){
         uint32_t t=now();
@@ -68,7 +68,7 @@ int main(void){
             uint32_t errors,overruns;uint8_t queued;bool rx_pending;
             ATOMIC_BLOCK(ATOMIC_RESTORESTATE){errors=uart_errors;overruns=ring_overruns;queued=(uint8_t)(head-tail);rx_pending=(UCSR1A&_BV(RXC1))!=0;}
             /* Print high/low 32-bit halves to avoid unsupported AVR printf uint64 formats. */
-            int n=snprintf(diagnostic,sizeof(diagnostic),"ms=%lu frames=%lu good=%lu bits=%lu:%lu errors=%lu:%lu gaps=%lu reorder=%lu crc=%lu hdr=%lu uart=%lu overrun=%lu up=%u epoch=%lu paused=%u txseq=%lu rxq=%u rxpending=%u resetrefused=%lu diagfault=%lu\n",
+            int n=snprintf(diagnostic,sizeof(diagnostic),"ms=%lu frames=%lu good=%lu bits=%lu:%lu errors=%lu:%lu gaps=%lu reorder=%lu crc=%lu hdr=%lu uart=%lu overrun=%lu up=%u epoch=%lu paused=%u txseq=%lu rxq=%u rxpending=%u resetrefused=%lu diagfault=%lu report=%lu",
                 (unsigned long)t,(unsigned long)receiver.count.frames,(unsigned long)receiver.count.good_frames,
                 (unsigned long)(receiver.count.evaluated_bits>>32),(unsigned long)receiver.count.evaluated_bits,
                 (unsigned long)(receiver.count.bit_errors>>32),(unsigned long)receiver.count.bit_errors,
@@ -76,8 +76,8 @@ int main(void){
                 (unsigned long)receiver.count.bad_headers,(unsigned long)errors,(unsigned long)overruns,
                 (last_rx!=0 && t-last_rx<100)?1u:0u,
                 (unsigned long)rx_epoch,oma_tx_is_paused(&txgate)?1u:0u,(unsigned long)sequence,
-                (unsigned)queued,rx_pending?1u:0u,(unsigned long)reset_refused,(unsigned long)diagnostic_faults);
-            if(n<0 || (size_t)n>=sizeof(diagnostic)){diagnostic[0]='\0';diagnostic_faults++;}
+                (unsigned)queued,rx_pending?1u:0u,(unsigned long)reset_refused,(unsigned long)diagnostic_faults,(unsigned long)++report_attempt);
+            if(n<0 || !oma_console_seal(diagnostic,sizeof(diagnostic),(size_t)n)){diagnostic[0]='\0';diagnostic_faults++;}
             diagnostic_index=0;last_report=t;
         }
         if(last_rx!=0 && t-last_rx<100)PORTB|=_BV(PORTB7);else PORTB&=(uint8_t)~_BV(PORTB7);

@@ -1,6 +1,5 @@
 Target A host software controls; not a hardware test.
 ASAN_OPTIONS=detect_leaks=0
-mkdir -p build
 cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -Iinclude src/oma_protocol.c tests/test_protocol.c -o build/test_protocol
 ./build/test_protocol
-PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, header-erasure CRC collisions, stale sequences, TX tail gate, console error gate and 10000-frame stream
+PASS: CRC known vector, PRBS period, bit-error injection, framing recovery, sequence loss/wrap, CRC-only error, byte-erasure recovery, header-erasure CRC collisions, stale sequences, TX tail gate, console error gate, report CRC and 10000-frame stream

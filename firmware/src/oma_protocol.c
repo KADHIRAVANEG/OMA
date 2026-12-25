@@ -100,6 +100,17 @@ void oma_tx_note_complete(struct oma_tx_gate *gate) {
 bool oma_tx_is_paused(const struct oma_tx_gate *gate) {
     return gate->pause_requested && gate->offset==0 && !gate->pending_tail;
 }
+bool oma_console_seal(char *buffer,size_t capacity,size_t length) {
+    static const char hex[]="0123456789abcdef";
+    static const char suffix[]=" linecrc=";
+    if(length>=capacity || capacity-length<15u)return false;
+    uint16_t crc=oma_crc16((const uint8_t*)buffer,length);
+    memcpy(buffer+length,suffix,sizeof(suffix)-1u);
+    length+=sizeof(suffix)-1u;
+    for(uint8_t i=0;i<4;i++)buffer[length++]=hex[(crc>>(12u-4u*i))&15u];
+    buffer[length++]='\n';buffer[length]='\0';
+    return true;
+}
 bool oma_console_command(struct oma_tx_gate *gate,uint8_t byte,bool uart_error,uint32_t *diagnostic_faults) {
     if(uart_error){(*diagnostic_faults)++;return false;}
     if(byte=='p')gate->pause_requested=true;
