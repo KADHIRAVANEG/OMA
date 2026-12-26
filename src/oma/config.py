@@ -6,9 +6,30 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from yaml.nodes import MappingNode
 
 from oma.models import Link
 from oma.topology import Flow, make_topology
+
+
+class _ScenarioLoader(yaml.SafeLoader):
+    """Explicit YAML mappings: do not silently overwrite earlier assumptions."""
+
+    def construct_mapping(self, node: MappingNode, deep: bool = False) -> dict[Any, Any]:
+        # Merge keys introduce inherited values/precedence, contrary to explicit
+        # scenario assumptions. Reject before PyYAML flattens them.
+        keys: set[Any] = set()
+        for key_node, _ in node.value:
+            if key_node.tag == "tag:yaml.org,2002:merge":
+                raise ValueError("YAML merge keys are not allowed in scenarios")
+            key = self.construct_object(key_node, deep=deep)
+            try:
+                if key in keys:
+                    raise ValueError(f"duplicate scenario field: {key!r}")
+                keys.add(key)
+            except TypeError as error:
+                raise ValueError("unhashable scenario mapping key") from error
+        return super().construct_mapping(node, deep=deep)
 
 
 @dataclass(frozen=True)
@@ -23,7 +44,7 @@ class Scenario:
 def load(path: Path) -> Scenario:
     """Reject unknown keys and missing assumptions rather than silently defaulting."""
     try:
-        data = yaml.safe_load(path.read_text())
+        data = yaml.load(path.read_text(), Loader=_ScenarioLoader)
         if not isinstance(data, dict) or set(data) != {
             "schema_version",
             "name",
