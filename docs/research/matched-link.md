@@ -69,8 +69,12 @@ and utilization domains. The default output is still JSON.
 - Per-medium loss margin is allowed loss minus fixed loss minus distance times
   loss per metre. A lower margin of zero or greater is **within budget for all
   stated inputs**; an upper margin below zero is **over budget for all stated
-  inputs**; otherwise it is **uncertain**. This is a scalar loss check, not a
-  prediction of bit errors or receiver overload. Future data need a documented
+  inputs**; otherwise it is **uncertain**. Classification uses exact rational
+  arithmetic on the decimal spellings of the inputs. Historical floating-point
+  display approximations are retained except where rounding changes the sign
+  of an endpoint; exact zero is not treated as a negative margin. A displayed
+  value may round to zero, so the classification is authoritative. This is a
+  scalar loss check, not a prediction of bit errors or receiver overload. Future data need a documented
   reference plane, electrical loss at a stated frequency and equalization,
   and optical wavelength, coupling, receiver sensitivity and overload bounds.
 - For each implementation, enter the **total** idle watts plus the incremental

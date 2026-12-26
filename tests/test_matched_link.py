@@ -243,3 +243,31 @@ def test_cli_refuses_symbolic_report_destination(tmp_path, monkeypatch, capsys, 
         assert target.read_bytes() == b"unchanged"
     else:
         assert not target.exists()
+
+
+@pytest.mark.parametrize(
+    "fixed,distance,allowed,expected_margin,status",
+    [
+        ((0.1, 0.1), 0.2, 0.3, (0.0, 0.0), "within_budget"),
+        ((0.1, 0.2), 0.2, 0.3, (-0.1, 0.0), "uncertain"),
+        ((0.1, 0.1), 0.7, 0.7999999999999999, (-1e-16, -1e-16), "over_budget"),
+    ],
+)
+def test_decimal_loss_budget_boundaries(fixed, distance, allowed, expected_margin, status):
+    copper = Medium(
+        idle_w=Bounds(0.2, 0.2),
+        incremental_full_load_w=Bounds(0.8, 0.8),
+        fixed_loss_db=Bounds(*fixed),
+        loss_per_m_db=Bounds(1, 1),
+        allowed_loss_db=Bounds(allowed, allowed),
+        effective_index=Bounds(1.5, 1.5),
+        endpoint_latency_ns=Bounds(6, 8),
+    )
+    optical = medium((0.4, 0.45), (0.2, 0.3))
+    row = evaluate(copper, optical, distance, 1, 0.9, 12000)
+    assert row["copper"]["budget_status"] == status
+    actual = row["copper"]["loss_margin_db"]
+    for key, expected in zip(("lo", "hi"), expected_margin, strict=True):
+        assert (actual[key] > 0, actual[key] < 0) == (expected > 0, expected < 0)
+        assert actual[key] == pytest.approx(expected, rel=1e-12, abs=0)
+    assert (row["strict_advantage_utilization_domains"] is not None) == (status == "within_budget")
