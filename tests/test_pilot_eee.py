@@ -87,3 +87,50 @@ def test_same_admin_does_not_prove_matched_operating_profile():
     assert compare(a, run("r2"), max_bracket_us=1).status == "same_observed_operational_profile"
     assert compare(a, a, max_bracket_us=1).reasons == ("capture_reused",)
     assert compare(a, run("r2", "unknown"), max_bracket_us=1).status == "insufficient_evidence"
+
+
+def test_three_arm_policy_sensitivity_reverses_optical_reference():
+    from fractions import Fraction
+    from itertools import permutations
+
+    from oma.paired_link import IntegerBounds, Observation
+    from oma.paired_link import compare as compare_energy
+
+    # Exact synthetic service/energy, not switch observations.
+    bits = IntegerBounds(240_000_000_000, 240_000_000_000)
+    service = Observation(600_000_000, bits, bits, True)
+    a, b, c = run("A", "off"), run("B", "on"), run("C", "off")
+    disabled = tuple(replace(p, administrative="off") for p in a.before)
+    a = replace(a, before=disabled, after=disabled)
+    optical_ports = (Segment("trunk", "A:SFP", "B:SFP"),)
+    optical_rows = tuple(PortState(p, "on", "off", True, "synthetic") for p in ("A:SFP", "B:SFP"))
+    c = replace(c, segments=optical_ports, before=optical_rows, after=optical_rows)
+    assert compare(a, c, max_bracket_us=1).status == "same_observed_operational_profile"
+    assert compare(b, c, max_bracket_us=1).status == "implementation_bundle_only"
+    assert compare(a, b, max_bracket_us=1).mismatched_roles == ("trunk",)
+    assert compare(b, replace(c, after=c.after[:1]), max_bracket_us=1).status == (
+        "insufficient_evidence"
+    )
+
+    contrasts = []
+    for reference_joules in (4800, 4620):
+        result = compare_energy(
+            service,
+            service,
+            copper_energy_uj=IntegerBounds(reference_joules * 10**6, reference_joules * 10**6),
+            optical_energy_uj=IntegerBounds(4700 * 10**6, 4700 * 10**6),
+            minimum_bps=400_000_000,
+            tolerance_ppm=0,
+        )
+        assert result.copper_pj_per_bit is not None
+        assert result.optical_pj_per_bit == (Fraction(58750, 6),) * 2
+        contrasts.append(result.outcome)
+    assert contrasts == ["optical_lower", "copper_lower"]
+    assert (4700 - 4620) - (4700 - 4800) == 4800 - 4620
+
+    orders = list(permutations("ABC"))
+    assert all(sum(order[i] == arm for order in orders) == 2 for arm in "ABC" for i in range(3))
+    assert all(
+        sum((order[i], order[i + 1]) == pair for order in orders for i in (0, 1)) == 2
+        for pair in permutations("ABC", 2)
+    )
