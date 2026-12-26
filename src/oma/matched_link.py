@@ -131,32 +131,42 @@ def decimal_value(value: float) -> Fraction:
 
 def strict_negative_domain(
     intercept: float | Fraction, slope: float | Fraction
-) -> dict[str, float | bool] | None:
-    """Intersection of a + b*u < 0 with 0 < u <= 1."""
+) -> dict[str, float | bool | str] | None:
+    """Intersection of a + b*u < 0 with 0 < u <= 1.
+
+    Numeric endpoints are display approximations. When the exact boundary
+    differs from the decimal spelling of its display value, also provide its
+    exact rational representation; this is authoritative for membership.
+    """
     intercept = intercept if isinstance(intercept, Fraction) else decimal_value(intercept)
     slope = slope if isinstance(slope, Fraction) else decimal_value(slope)
+
+    def domain(
+        lower: Fraction | int, upper: Fraction | int, include_upper: bool
+    ) -> dict[str, float | bool | str]:
+        result: dict[str, float | bool | str] = {}
+        for key, exact in (("lower", lower), ("upper", upper)):
+            # Preserve the existing JSON representation for exact 0 and 1.
+            displayed = exact if isinstance(exact, int) else float(exact)
+            result[key] = displayed
+        result["include_lower"] = False
+        result["include_upper"] = include_upper
+        for key, exact in (("lower", lower), ("upper", upper)):
+            display = float(exact)
+            if decimal_value(display) != exact:
+                result[f"{key}_exact"] = str(exact)
+        return result
+
     if slope == 0:
-        if intercept < 0:
-            return {"lower": 0, "upper": 1, "include_lower": False, "include_upper": True}
-        return None
+        return domain(0, 1, True) if intercept < 0 else None
     crossing = -intercept / slope
     if slope > 0:
         if crossing <= 0:
             return None
-        return {
-            "lower": 0,
-            "upper": float(crossing) if crossing < 1 else 1,
-            "include_lower": False,
-            "include_upper": crossing > 1,
-        }
+        return domain(0, crossing if crossing < 1 else 1, crossing > 1)
     if crossing >= 1:
         return None
-    return {
-        "lower": float(crossing) if crossing > 0 else 0,
-        "upper": 1,
-        "include_lower": False,
-        "include_upper": True,
-    }
+    return domain(crossing if crossing > 0 else 0, 1, True)
 
 
 def evaluate(

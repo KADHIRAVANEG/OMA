@@ -103,7 +103,12 @@ and utilization domains. The default output is still JSON.
   interval touches zero, or includes both signs, do not report a strict winner.
   The point and open/closed domain decisions use exact rational operations on
   the shortest round-trippable decimal spelling of each input number. Domain
-  endpoints are rounded for JSON output, and ties are excluded. In the example
+  endpoints are rounded for JSON output, and ties are excluded. When a rounded
+  endpoint's decimal spelling differs from the exact rational boundary, an
+  additional `lower_exact` or `upper_exact` string gives that boundary as a
+  fraction. Use that field, when present, rather than the numeric display
+  endpoint to test exact interval membership. A real open endpoint can round
+  to 0 or 1 in the display. In the example
   at 15 cm, neither 20% nor 55% utilization has a strict winner. Separately,
   the conservative joint reach is about 25.9615 cm; at 26.0 cm the copper
   budget is uncertain, not guaranteed. Neither result is a hardware measurement.
@@ -127,3 +132,27 @@ gap instead of assigning unqualified hardware numbers.
 
 The optional [two-sided receiver-window study](optical-receiver-window.md)
 explores both sensitivity and overload without changing this benchmark.
+
+
+### Exact domain endpoints near a display boundary
+
+An invented ordinary-watt-scale arithmetic stress case uses equal-endpoint
+power intervals: optical idle 1.2999999999999998 W and copper idle
+1.0999999999999999 W; optical full-load increment 0.10000000000000002 W
+and copper increment 0.29999999999999993 W. These decimals are synthetic
+precision controls, not trustworthy component precision. At full load
+the exact optical minus copper difference is -1e-17 W. The strict optical
+domain begins above 19999999999999990/19999999999999991, which rounds to
+1.0 in the numeric display. An earlier report therefore displayed an
+apparently empty interval (1.0, 1] while reporting a strict optical
+advantage at 1. The optional exact fraction resolves that contradiction
+without changing the sign test or assigning an engineering significance
+to an arbitrarily tiny numerical difference. At the exact crossing,
+neither medium is strictly lower; copper's open upper endpoint uses the
+same fraction.
+
+The frozen example boundaries 0.20 and 0.55 are exact at their decimal
+display precision; its original 20-case JSON remains byte-identical. The
+one-factor optical idle control adds an exact copper upper endpoint of
+31/65 to its qualifying rows; its report bytes change only by those
+additional fields, not the original classifications or numbers.
