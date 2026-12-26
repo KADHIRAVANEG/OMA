@@ -36,3 +36,8 @@ Nonpositive, unavailable or unsupported readings are not quantitative.
 This diagnostic is not calibrated channel loss, an error-rate test, or
 AC energy evidence, and it must not populate the channel loss field by
 default. Neither scalar gate proves link service or compliance.
+
+When selecting an embedded route, use the separate
+[joint loss and dynamic response worksheet](optical-dynamic-route-evidence.md);
+its synthetic control demonstrates that identical scalar losses can hide
+different sampled separations.
