@@ -455,14 +455,16 @@ architecture workbench; it does not validate physical hardware.
 python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
 .venv/bin/oma validate scenarios
-.venv/bin/oma run scenarios/short-optical.yaml --output results --plots
-.venv/bin/oma benchmark scenarios --output results
+.venv/bin/oma run scenarios/short-optical.yaml --output results/short-optical-run --plots
+.venv/bin/oma benchmark scenarios --output results/benchmark-run
 .venv/bin/pytest -q
 ```
 
 Requires Python 3.12+. The installable `oma-sim` package is under `src/oma`;
 configurations are under `scenarios`, tests under `tests`, and local generated
-results under ignored `results/`. CSV/JSON reports and six figure types are
+results under ignored `results/`. Each legacy CLI run or benchmark requires a
+new or empty output directory; choose a different path for repeat runs.
+CSV/JSON reports and six figure types are
 reproducible from the example scenarios. Every example numeric input is explicitly
 hypothetical. The CLI prints raw/useful bandwidth and modeled power. JSON includes
 all assumptions, propagation/packet latency, loss, availability and energy metrics.
