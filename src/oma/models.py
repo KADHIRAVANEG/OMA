@@ -138,15 +138,20 @@ def _loss_budget(link: Link) -> tuple[float, float, bool]:
     return float(exact_loss), float(margin), margin >= 0
 
 
-def evaluate(link: Link) -> Metrics:
+def evaluate(link: Link, *, normalized_raw_bps: float | None = None) -> Metrics:
     """Compute mean rates with independent bit errors and unlimited idealized retries.
 
     Packet latency is store-and-forward serialization plus per-attempt delay;
     retry overhead applies only to failed attempts. Availability gates throughput,
     not conditional successful-packet latency. Loss budget is a binary feasibility
     gate, not a BER prediction. Power remains provisioned during outages.
+    A comparison can supply its explicitly matched aggregate raw rate rather
+    than round-trip through a nominal per-channel rate. Ordinary scenarios
+    still use their configured channel count and rate.
     """
-    raw = link.rate_bps * link.channels
+    raw = link.rate_bps * link.channels if normalized_raw_bps is None else normalized_raw_bps
+    if isinstance(raw, bool) or not math.isfinite(raw) or raw <= 0:
+        raise ValueError("aggregate raw rate must be finite and positive")
     loss, margin, within_budget = _loss_budget(link)
     propagation = link.length_m * link.group_index / C_M_S
     success = 0.0 if link.ber == 1 else math.exp(link.packet_bits * math.log1p(-link.ber))

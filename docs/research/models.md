@@ -92,3 +92,16 @@ point solely by renaming the 3 W scenario file under the legacy default.
 Explicit selection retained the 1 W comparison across that change. This
 demonstrates input attribution, not a measured energy result or an inferred
 physical crossover. The frozen matched-link study is separate.
+
+The normalized comparison uses a single aggregate raw rate from the
+electrical baseline. The optical per-channel rate in the parameters is a
+nominal quotient for attribution; floating-point division and multiplication
+need not recover that exact aggregate. In a synthetic 25 Gb/s comparison,
+11 optical channels would reconstruct 24,999,999,999.999996 b/s from the
+rounded quotient. Previously this negligible numerical difference could
+withhold every sampled point despite equal declared service and lower optical
+power. The summary now identifies the common aggregate rate and evaluates
+both sides against it. It still rejects genuinely lower useful throughput,
+including loss or signal-efficiency differences; it does not use an epsilon
+to relax the comparison. Ordinary scenario exports remain configured-rate
+evaluations.

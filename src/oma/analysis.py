@@ -62,9 +62,10 @@ def break_even(electrical: Link, optical: Link) -> dict[str, Any]:
     baseline. Report grid resolution and all retained physical assumptions.
     This is not an interpolated crossing or a universal technology threshold.
     """
+    normalized_raw = electrical.rate_bps * electrical.channels
     optical = replace(
         optical,
-        rate_bps=electrical.rate_bps * electrical.channels / optical.channels,
+        rate_bps=normalized_raw / optical.channels,
         utilization=electrical.utilization,
         protocol_efficiency=electrical.protocol_efficiency,
         ber=electrical.ber,
@@ -75,7 +76,7 @@ def break_even(electrical: Link, optical: Link) -> dict[str, Any]:
     candidates = []
     for distance in np.linspace(0, 1, 101):
         e = evaluate(replace(electrical, length_m=float(distance)))
-        o = evaluate(replace(optical, length_m=float(distance)))
+        o = evaluate(replace(optical, length_m=float(distance)), normalized_raw_bps=normalized_raw)
         if (
             e.energy_per_useful_bit_j is not None
             and o.energy_per_useful_bit_j is not None
@@ -88,6 +89,7 @@ def break_even(electrical: Link, optical: Link) -> dict[str, Any]:
         "grid_step_m": 0.01,
         "range_m": [0, 1],
         "criterion": "lower energy/useful bit with at least electrical useful throughput",
+        "normalized_raw_bandwidth_bps": normalized_raw,
         "electrical_parameters": asdict(electrical),
         "optical_parameters": asdict(optical),
         "status": "conditional analytical estimate; not a hardware prediction",
