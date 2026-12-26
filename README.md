@@ -360,11 +360,14 @@ Gigabit pilot cannot validate 32 Gb/s motherboard performance.
 
 ## 13. Repository Organization
 
+See the [research history](history/history.md) for chronological project, manuscript and publication progress.
+
 ```text
 OMA/
 |-- README.md
 |-- LICENSE
 |-- docs/             Architecture, research, requirements, verification
+|-- history/          Chronological research and publication record
 |-- src/oma/          Analytical models and measurement evidence tools
 |-- scenarios/        Hypothetical scenario inputs
 |-- benchmarks/       Reproducible matched-link study inputs
