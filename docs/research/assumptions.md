@@ -26,3 +26,16 @@ No optical outcome is forced. Break-even holds raw bandwidth, packet size,
 utilization, framing efficiency, BER and availability constant; physical losses,
 SI efficiency, power and converters retain configured differences. No universal
 optical advantage follows from these hypotheses. CPU-memory timing remains open.
+
+### Scenario input integrity
+
+The legacy YAML scenario loader refuses duplicate mapping keys at every level
+and YAML merge keys. Previously, two `loss_budget_db` fields could silently
+select the last value: a hypothetical zero budget followed by 10 dB loaded as
+10 dB rather than flagging the contradictory assumption. The same ambiguity
+applied to the provenance classification, link IDs, and flow demands.
+Quoted and unquoted spellings of the same key are also duplicates.
+Declare each assumption once; correct the source file and rerun rather than
+guessing which value was intended. This protects input interpretation, not the
+validity or physical provenance of a parameter. The separately frozen matched
+link JSON benchmark is unchanged.
