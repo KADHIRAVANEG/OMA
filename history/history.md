@@ -35,31 +35,232 @@ direction input and does not establish measured OMA throughput, energy,
 physical BER or motherboard interoperability. The source code and independent
 replay are described in [matched-link audit](../docs/research/matched-link-audit.md).
 
-## Manuscript and journal progress
+## Comprehensive checkpoint - 27 December 2026, 00:00 IST
 
-| Date (IST) | Record | Status |
+This document records work completed through the end of 26 December IST.
+The technical cutoff is main revision
+[`b25cb200df8dde5d9465150fdbd5c1e9bbf534d8`](https://github.com/KADHIRAVANEG/OMA/commit/b25cb200df8dde5d9465150fdbd5c1e9bbf534d8),
+merged on 26 December at 22:10:10 IST. The history update itself is separate
+from this research evidence cutoff.
+
+- [Complete retained Git index](merged-pr-index.md): 589 non-merge commits,
+  177 first-parent entries, including 168 merged PR records. Counts include
+  documentation and engineering work, not 589 research experiments.
+- 22 non-merge commits on 26 December, including the history
+  initialization. See the retained index for their actual dates and PRs.
+- 1,241 passing Python tests on the last technical head; Ruff, formatting,
+  mypy and the recorded hardware evidence manifest also passed.
+- Exact-head [Research foundation checks](https://github.com/KADHIRAVANEG/OMA/actions/runs/51976500356)
+  and [Portable hardware design checks](https://github.com/KADHIRAVANEG/OMA/actions/runs/51976500404)
+  passed for [PR #177](https://github.com/KADHIRAVANEG/OMA/pull/177).
+- Original 20-case report SHA-256 remains
+  `9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c`.
+- Editorial status uses the last verified mailbox observation at 13:25 IST
+  on 26 December, not a new inbox check at midnight.
+
+## Comprehensive chronological research record
+
+The goal is to investigate whether selected motherboard data paths can benefit
+from optics while retaining electrical compute, power, control and local-memory
+interfaces. It is a hybrid architecture study, not a claim that conventional
+motherboards can already be replaced. Initial visualizations were intended to
+communicate the architecture rather than certify a functional PCB.
+
+| Date (IST) | Milestone and evidence | What it establishes |
 | --- | --- | --- |
-| 22 Dec | 13-page manuscript and reproducible simulation supplement prepared | Private author review; not submitted |
-| 24 Dec | 14-page monochrome revision with 14 tables, 5 figures and 22 references | Private author review; no formal similarity-score certification |
-| 24 Dec, 12:03 | Eligibility inquiry to JAEDS editorial office | Original address returned a permanent delivery error |
-| 24 Dec, 12:45 | Same eligibility inquiry resent to the publicly listed JAEDS Chief Editor, Prof. Dr. Wan Ahmad Najmi bin Wan Mohamed | No attachment; no delivery confirmation implied |
-| 26 Dec, 10:12 | Targeted correspondence check | No new reply or alternate bounce; silence is not rejection |
-| 26 Dec | Official IJECBE and Acta Polytechnica review templates checked; private format trials and backup inquiries prepared | No backup inquiry sent; no submission |
+| 4 Dec | [Initial repository](https://github.com/KADHIRAVANEG/OMA/commit/be0f452), [simulation foundation and 3D workbench](https://github.com/KADHIRAVANEG/OMA/commit/36c3eba), [M0/M1 design candidate](https://github.com/KADHIRAVANEG/OMA/commit/0a07abc) | Initial analytical electrical/optical models, configurable scenarios, topology workbench, circuit/RTL/firmware engineering candidate and portable checks. No hardware assembly. |
+| 8 Dec | [#1](https://github.com/KADHIRAVANEG/OMA/pull/1) matched-link benchmark, [#2](https://github.com/KADHIRAVANEG/OMA/pull/2) Blender/GLB showcase, [#3](https://github.com/KADHIRAVANEG/OMA/pull/3) published evidence and design gates, [#4](https://github.com/KADHIRAVANEG/OMA/pull/4) CM5 carrier concept and separate inspectable original model | Reproducible hypothetical sensitivity study plus nominal concepts. Published measurements were from other hardware, not OMA. |
+| 9 Dec | [#6](https://github.com/KADHIRAVANEG/OMA/pull/6) strict comparison ties | Fixed an equality boundary without changing the sampled classifications. |
+| 15-16 Dec | [Engineering workbench and drawings](https://github.com/KADHIRAVANEG/OMA/commit/75be5fd), [blueprint recovery](https://github.com/KADHIRAVANEG/OMA/commit/4ea3ca9), [#11](https://github.com/KADHIRAVANEG/OMA/pull/11), [#12](https://github.com/KADHIRAVANEG/OMA/pull/12), [#16](https://github.com/KADHIRAVANEG/OMA/pull/16), [#18](https://github.com/KADHIRAVANEG/OMA/pull/18) | Printable nominal mechanical artifacts, independent replay/CSV/provenance, hypothetical power and loss controls, initial matched-service/uncertainty gates. |
+| 18 Dec | [#19](https://github.com/KADHIRAVANEG/OMA/pull/19) through [#28](https://github.com/KADHIRAVANEG/OMA/pull/28) | Timing uncertainty, drift, predecessor/transition effects, meter coverage, independent capture identity, network ceiling, receiver evidence, practical savings and readiness. Proposed Gigabit bench only. |
+| 19 Dec | [#29](https://github.com/KADHIRAVANEG/OMA/pull/29), [#31](https://github.com/KADHIRAVANEG/OMA/pull/31), [#33](https://github.com/KADHIRAVANEG/OMA/pull/33), [#34](https://github.com/KADHIRAVANEG/OMA/pull/34), [#38](https://github.com/KADHIRAVANEG/OMA/pull/38), [#39](https://github.com/KADHIRAVANEG/OMA/pull/39) | Same-medium reconnect controls, directional workload, two-sided optical receiver/channel limits, exact zero-event statistics and meter/clock integration. |
+| 20 Dec | [#50](https://github.com/KADHIRAVANEG/OMA/pull/50), [#51](https://github.com/KADHIRAVANEG/OMA/pull/51) | Matched leg timing and coupon propagation separated from fixture loss; further load/energy and service controls. |
+| 21 Dec | [#59](https://github.com/KADHIRAVANEG/OMA/pull/59), [#60](https://github.com/KADHIRAVANEG/OMA/pull/60) | Coextensive loaded Gigabit replay and accumulated meter export checks. Synthetic controls do not count as measured switch pairs. |
+| 22 Dec | [#70](https://github.com/KADHIRAVANEG/OMA/pull/70) first operator run card; independently verified frozen simulation package | Planned hardware operator workflow and a private review manuscript with reproducible model outputs. |
+| 23 Dec | [#84](https://github.com/KADHIRAVANEG/OMA/pull/84) ten-day research sprint; [#89](https://github.com/KADHIRAVANEG/OMA/pull/89), [#94](https://github.com/KADHIRAVANEG/OMA/pull/94) | Stronger prior-art and adaptive idle boundaries; distinguish independent offered schedules from local receiver stalls. Defined future OMA Link and OMA Fabric research tracks, neither deployed nor an Internet replacement. |
+| 24 Dec | [#97](https://github.com/KADHIRAVANEG/OMA/pull/97), [#102](https://github.com/KADHIRAVANEG/OMA/pull/102), [#106](https://github.com/KADHIRAVANEG/OMA/pull/106), [#108](https://github.com/KADHIRAVANEG/OMA/pull/108), [#113](https://github.com/KADHIRAVANEG/OMA/pull/113), [#114](https://github.com/KADHIRAVANEG/OMA/pull/114), [#122](https://github.com/KADHIRAVANEG/OMA/pull/122) | Component/system power distinction, requested ASCII hyphen consistency, independent rule-check versus hardware-closure verdicts, UART recovery, prior-art contribution, software-only IPv4 replay, true-size CM5 orientation card. |
+| 25 Dec | [#128](https://github.com/KADHIRAVANEG/OMA/pull/128), [#134](https://github.com/KADHIRAVANEG/OMA/pull/134), [#136](https://github.com/KADHIRAVANEG/OMA/pull/136), [#137](https://github.com/KADHIRAVANEG/OMA/pull/137), [#141](https://github.com/KADHIRAVANEG/OMA/pull/141), [#146](https://github.com/KADHIRAVANEG/OMA/pull/146), [#150](https://github.com/KADHIRAVANEG/OMA/pull/150), [#151](https://github.com/KADHIRAVANEG/OMA/pull/151), [#154](https://github.com/KADHIRAVANEG/OMA/pull/154), [#155](https://github.com/KADHIRAVANEG/OMA/pull/155) | Measurement rigor, actual local IPv4 repeatability and phase trace, native firmware fixes/clock analysis, offline A0 design verification, published optical and electrical profile evidence, simultaneous mount geometry. No physical link validation. |
+| 26 Dec | [#156](https://github.com/KADHIRAVANEG/OMA/pull/156)-[#165](https://github.com/KADHIRAVANEG/OMA/pull/165) source/feasibility, [#166](https://github.com/KADHIRAVANEG/OMA/pull/166) history initiation, [#167](https://github.com/KADHIRAVANEG/OMA/pull/167)-[#177](https://github.com/KADHIRAVANEG/OMA/pull/177) replay, numerical/source and report isolation gates | Optical diagnostics, copper passivity/profile, FEC and error exposure distinctions, coupon handling, mechanics and EEE; recovered legacy simulation corrections; duplicate/mistyped input rejection, explicit comparison identity, joint receiver/channel feasibility, source-specific timing, matched aggregate rates, distinct sweep coordinates and fresh output directories to prevent mixing evidence from different runs. Recovered existing local capture archives and replayed all 16 byte-identically. |
 
-The eligibility inquiry asked about the current Word template, disclosed
-generative-AI assistance in technical analysis, coding and drafting, separate
-All Rights Reserved software/replay artifacts, and whether author charges
-apply. The public [editorial team](https://jaeds.uitm.edu.my/index.php/jaeds/about/editorialTeam)
-identifies the editor. No editor acceptance, article publication or DOI has
-been obtained. Backup venues remain conditional on policy fit, author review,
-disclosures and rights; [IJECBE policy](https://ijecbe.ui.ac.id/go/editorial-policies)
-and [Acta Polytechnica policy](https://ojs.cvut.cz/ojs/index.php/ap/about)
-state fee-free publication and reader access. No simultaneous submissions.
+The [retained Git index](merged-pr-index.md) records the actual project milestones and merged
+PRs individually. Its daily non-merge counts are a record of commits, not trial
+counts. The Dec 24 punctuation commit is explicitly style-compliance work, not
+a research experiment. The project follows distinct research branches, exact
+head checks and merge to main. Count the evidence categories separately.
 
-For confidentiality and double-blind review, the public history excludes
-unpublished draft text or distinctive unpublished title, raw correspondence,
-mailbox addresses, private artifact links and personal author-review materials.
-This does not change licensing or authorize release of unpublished material.
+## Technical assets and evidence boundaries
+
+| Asset or research track | Location and current boundary |
+| --- | --- |
+| Model and original data | [Frozen matched-link assumptions](../benchmarks/matched-link-hypothetical.json), [method](../docs/research/matched-link.md), [audit](../docs/research/matched-link-audit.md). Frozen independent replay revision `dfbfe32279bd1643ac70027601b465bbdccfe41`, 20 conditional cases at 32 Gb/s per direction; comparison of matched service and power bounds, not device measurements. |
+| Original OMA and CM5 models | [Blender files and source](../visualization/blender/), original and CM5 carrier showcases, [STEP/STL/GLB](../cad/). Showcases depict architecture, not manufacturing authority. |
+| Printable dimensions and fit | [Rev2 nominal fit gauge](../cad/cm5-fit/oma-cm5io-r2-fit.stl), [drawing PDF](../docs/mechanical/OMA-CM5-R2-PRINT-BLUEPRINT.pdf), [orientation card](../docs/mechanical/OMA-CM5-R2-ORIENTATION-CARD.pdf), [mount screen](../docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md). Nominal 160 x 90 x 1.6 mm plate, eight 2.7 mm holes; fit, actual case/support dimensions, connector mating and thermal clearance unverified. |
+| Target A low-rate optical adapter | [Engineering candidate](../hardware/prototype/README.md), [native schematic](../hardware/prototype/schematics/oma_link_adapter.kicad_sch), [routed PCB](../hardware/prototype/pcb/oma_link_adapter.kicad_pcb), [manifest and checks](../docs/verification/hardware-checks.md), [offline closeout](../docs/verification/target-a-offline-closeout.md). A0 loss/drive gate fails, not fabrication-ready; A1 pin/net and power-state review is a separate unqualified candidate. |
+| Target A firmware | [Diagnostic implementation](../firmware/README.md), [UART interface](../docs/interfaces/prototype-uart.md), [directional exposure](../docs/verification/target-a-directional-exposure.md). Native tests and AVR compile cover software recovery and consistency; no two physically flashed endpoints or real optical BER. |
+| Target B Gigabit pilot | [CM5 Ethernet stage](../docs/interfaces/target-b-cm5-ethernet-stage.md), [operator card](../docs/research/pilot-operator-run-card.md), [physical path](../docs/research/pilot-physical-path.md). Two matched switch/port configurations and one total switch energy boundary, same-medium repeatability prior to copper/fiber comparison. Lab access unavailable; equipment and meter availability unconfirmed; local AF_INET/SOCK_DGRAM software rehearsals are not measured Ethernet or CM5 service. |
+| Published feasibility | [Board optics](../docs/research/board-optics-evidence-boundaries.md), [electrical profile](../docs/research/electrical-link-profile-evidence.md), [contribution discriminator](../docs/research/contribution-discriminator.md). Distinguish externally published optical lane measurements from OMA; optics may be advantageous under stated assumptions, but no general crossover or "first" claim. |
+| Protocol research | [Interfaces](../docs/architecture/interfaces.md), [roadmap](../docs/roadmap.md). Experimental local OMA Link and separate OMA Fabric overlay over existing IP planned; no standard, public network test, custom cryptography, PCIe/DDR compatibility or transport deployment claimed. |
+
+### Model result and physical gates
+
+At the hypothetical 32 Gb/s per direction design point, 90% useful payload
+fraction gives an aggregate full-load useful ceiling of 57.6 Gb/s. In the
+specified loss-qualified 5, 15 and 25 cm cases, the conservative bounds favor
+copper for 0 < utilization < 0.20, optical for utilization > 0.55 through
+full load, and withhold a strict ranking in between. The approximately 25.96 cm
+limit is a joint loss qualification reach, not an energy crossover distance.
+The matched ranking is withheld at 35 cm (uncertain copper margin,
+-4.70 to +1.45 dB) and at 45 cm (copper over budget for all declared
+inputs, -9.90 to -2.85 dB). Neither is an optical energy win. At zero
+traffic, energy per delivered bit is undefined. The frozen digest is
+unchanged. No physical optical, copper or motherboard measurement follows.
+
+The December 25 offline A0 checkpoint recorded KiCad ERC/DRC/parity with
+zero findings in each configured rule check; host C sanitizer tests and
+AVR 7.3.0 build passed. These are distinct evidence categories. Reference
+A0 overload margin is -1.4 dB (-2.4 dB with reserve) and A-05 fails.
+No physical validation or fabrication approval. Separate A1 low-current
+reference screening is conditional, not an electrical drop-in replacement
+or proven dynamic waveform. Power sequencing, safety and receive/timing
+qualification remain unresolved. The 250 kbaud UART proof concept is not
+the high-rate model, PCIe or DDR.
+
+The current development status remains Phase 2 comparative modeling complete
+for the conditional study; Phase 3 offline experimental preparation active
+but physical prototype and measurement blocked; Phase 4 optical PCB and
+Phase 5 integration are research directions. The [M0-M6 engineering
+status](../docs/verification/milestone-status.md) is a separate design
+readiness scale, not an extra set of verified phases.
+
+### Repository decisions
+Earlier [#7](https://github.com/KADHIRAVANEG/OMA/pull/7) and
+[#10](https://github.com/KADHIRAVANEG/OMA/pull/10) were closed unmerged on
+26 Dec after the recoverable simulation fixes and selected Light Key
+identity were already on main; their original branches were retained. #167
+recovered the distinct simulation corrections while preserving newer
+firmware. [#5](https://github.com/KADHIRAVANEG/OMA/pull/5),
+[#8](https://github.com/KADHIRAVANEG/OMA/pull/8) and
+[#9](https://github.com/KADHIRAVANEG/OMA/pull/9) remained open at the 27 December checkpoint; #5 was non-draft,
+#8 and #9 were drafts; do not equate unmerged drafts with missing milestones.
+Website development is maintained separately from this research record; the public
+showcase is [OMA Research](https://oma-research.vercel.app/). No website
+deployment is claimed here. Important public technical documents remain
+under docs/; this history indexes rather than duplicates them. Preserve
+All Rights Reserved and separate public evidence from unpublished papers.
+
+### Research validation already performed
+
+The [Unix datagram control](../docs/research/pilot-local-repeatability.md)
+on 24 December preserved all eight predeclared ABBA/BAAB captures; the
+no-planned-pause arm retained 799/800 payloads per direction and the paused
+arm 585/800, with explicit local send refusals. The separate
+[IPv4 loopback control](../docs/research/pilot-ipv4-rxq-repeatability.md)
+on 25 December preserved eight more runs: the no-planned-pause arm
+retained 1,597/1,600 planned duplex payloads, the paused arm 1,163/1,600.
+Run 6 had all 400 sends return successfully but only 398 exact receipts.
+This is why a successful send is not delivered service. A further
+[eight-run collector phase control](../docs/research/pilot-collector-phases.md)
+kept the original trace-off/trace-on roster and separate replay evidence.
+The 16 IPv4/phase replay outputs were recovered and rechecked on
+26 December, not collected afresh. All are observations in a local
+software environment, not tests of Ethernet, optical links, power,
+physical errors, or two independent hosts.
+
+The prior-art review documents external polymer-waveguide link
+measurements, electrical equalization experiments, differences between
+line-bit and useful-bit energy, and receiver/channel boundaries. The
+[board optics review](../docs/research/board-optics-evidence-boundaries.md)
+includes the 2008 and 2012 IBM optical PCB reports, 2016 25 Gb/s embedded
+guide demonstrator, and the 2021 integration study.
+The [electrical link review](../docs/research/electrical-link-profile-evidence.md)
+addresses equalization, modulation, and power accounting. Published
+measurements are precedents and comparison context, not prototype
+results. The [workload energy boundary](../docs/research/workload-energy-boundary.md),
+[paired measurements](../docs/research/paired-link-measurements.md)
+and [operator run card](../docs/research/pilot-operator-run-card.md)
+record the controls needed to test the conditional ranking. The
+[contribution discriminator](../docs/research/contribution-discriminator.md)
+defines an evidence-based comparison that can withhold a ranking rather
+than assuming one technology is always superior.
+
+Native A0 design verification includes 15 reviewed hardware requirements,
+an AVR program image of 6,512 bytes including initialized data (508
+bytes static RAM, excluding stack), and host C protocol controls. These
+checks do not establish a physical BER or make A1 fabrication-ready.
+The [offline closeout](../docs/verification/target-a-offline-closeout.md)
+and [requirement traceability](../docs/verification/requirements-traceability.csv)
+preserve the actual distinction between rules, requirement disposition,
+physical validation and fabrication authority.
+
+Recent regression work is tied to actual faults: duplicate YAML field
+assumptions could be silently overwritten; duplicate sweep coordinates
+could be counted as distinct cases; filename order could change a
+legacy comparison's selected pair; a normalized aggregate could round
+into a false throughput deficit; a smaller second scenario roster
+could leave an old optical JSON and break-even summary in the results
+directory. The corrections are separated from the frozen model and
+linked in the retained PR index.
+
+## Manuscript development and publication work
+
+All manuscript documents and editorial correspondence remain private.
+A format trial, a review delivery, an eligibility inquiry and formal
+submission are different milestones. None of the versions in this
+chronology was submitted to a journal.
+
+| Date (IST) | Review milestone | Evidence boundary |
+| --- | --- | --- |
+| 8 Dec, 12:31-12:33 | First HBRP, ETRI and JCIS layout trials; recovered official ETRI Word manuscript and title-page templates | 20 hypothetical cases replayed. ETRI LaTeX source not compiled. Trial layouts do not imply an eligible or approved venue. |
+| 8 Dec, 12:44 | Five-page manuscript expansion guided by the structure of a prior paper, with related-work table, architecture figure, replay setup and two baselines | Private review, not copied results or measured OMA hardware. |
+| 9 Dec, 14:10 | Seven-page simulation/methods revision with two controls and published baseline context | No hardware claim. |
+| 9 Dec, 15:25 | Full 12-page master, complete 20-case results table, three sensitivity analyses and proposed Gigabit test | Word/PDF and reproducibility package. |
+| 9 Dec, 15:53 | Separate nine-page official ETRI two-column review format | Unchanged 12-page master; no results cut. |
+| 11 Dec, 15:06 | Consolidated 13-page master and replay package; checked original 20 cases and stress test | Approximately 25.96 cm is modeled loss-limit reach, not the optical energy crossover. |
+| 18 Dec, 21:53 and 21:56 | 13-page pilot methods revision; timing-bias figure and decision-based bench checklist; corrected Figure 1 endpoint power boundary in replacement copies | Both link endpoints counted, electrical hosts excluded. Original 20 cases unchanged; hardware test unrun. |
+| 19 Dec, 10:24 | 13-page bench revision with delivered traffic per direction, reliability interpretation and screen-reader descriptions for five figures | No changed model outputs or drawings. |
+| 20 Dec, 10:36 | 13-page literature revision adding a [published comparison](https://doi.org/10.1145/3730567.3732920) and clarifying per-bit versus total power | The literature is not a measured OMA result. |
+| 20 Dec, 15:43 | 13-page evidence revision; contribution framed as ranking matched service when evidence supports it, otherwise withholding; pacing, meter ranges and drift improved | Simulation outputs unchanged; no measured link. |
+| 22 Dec | Independently replayed 20-case simulation study, 13-page master and private replay package | Conditional numerical evidence from frozen revision and original data, no physical trial. |
+| 24 Dec | Private author-review draft, 14-page monochrome revision and named author-review variant | 14 tables, five figures, 22 references. Bounded similarity review is not a formal below-5% checker result. |
+| 26 Dec | Official IJECBE and Acta Polytechnica Word templates checked and private format trials created (20 and 15 pages respectively) | No backup eligibility inquiry sent and no submission. Named 14-page master unchanged. |
+
+## Editorial correspondence and fee-free publication plan
+
+| Date/time (IST) | Action | Status at the verified cutoff |
+| --- | --- | --- |
+| 24 Dec, 12:03 | Journal of Applied Engineering Design and Simulation (JAEDS) editorial office eligibility inquiry | Permanent delivery error (550 5.1.1); not a rejection of a paper. |
+| 24 Dec, 12:45 | Resent same inquiry to publicly listed Chief Editor, Prof. Dr. Wan Ahmad Najmi bin Wan Mohamed | No manuscript attachment, no formal submission. |
+| 25 Dec, 13:25 | Targeted mailbox review | No reply or alternate delivery error at that check. |
+| 26 Dec, 13:25 | Targeted mailbox review | No reply or alternate delivery error at that check. |
+| 26 Dec | Prepared conditional backup venue format trials and unsent inquiries | No backup contact. |
+
+The subject was "Submission eligibility for an engineering simulation study".
+The inquiry requested confirmation of the current Word format, disclosed
+generative-AI assistance with technical analysis, coding and drafting,
+separately hosted All Rights Reserved software/replay artifacts, and whether
+author charges apply. The [JAEDS editorial team](https://jaeds.uitm.edu.my/index.php/jaeds/about/editorialTeam)
+identifies the recipient. Fee-free publication and free reader access are
+requirements. Reserve venues [IJECBE](https://ijecbe.ui.ac.id/go/editorial-policies)
+and [Acta Polytechnica](https://ojs.cvut.cz/ojs/index.php/ap/about) remain
+conditional on scope, rights, author review, disclosure and template
+eligibility. If JAEDS remains silent, one final eligibility follow-up and
+reserve inquiry may be considered separately; silence is not rejection.
+No simultaneous manuscript submissions or new external contact is authorized
+by this history.
+
+The publication goal requires original informative figures and tables and
+a similarity score below 5%. The bounded check did not establish a formal institutional
+similarity percentage. Author contribution details, independent author review,
+AI disclosure, venue-specific rights/anonymity requirements and formal
+originality evidence are publication gates. No acceptance, published paper
+or DOI exists at the cutoff. Peer review and DOI assignment depend on the
+journal and cannot be scheduled as a guaranteed result.
+
+The public record contains no unpublished distinctive title, manuscript text
+or author-private review files, raw correspondence, mailbox addresses,
+private document links, or identifying author metadata that would further
+compromise blind review. This is an eligibility status and research history,
+not an authorization to publish the private draft.
 
 ## Open research gates
 
@@ -72,8 +273,13 @@ This does not change licensing or authorize release of unpublished material.
 - Complete author review, venue-specific disclosure, rights and originality
   checks before any eligible journal submission.
 
-Future research-history entries belong in this folder. For a complete
-commit-level audit use the [merged pull request index](https://github.com/KADHIRAVANEG/OMA/pulls?q=is%3Apr+is%3Amerged)
-and [Actions](https://github.com/KADHIRAVANEG/OMA/actions). Link evidence instead
-of duplicating the underlying technical documentation. Keep each date's actual
-verified state and record any later corrections explicitly.
+## Maintaining the history
+
+Keep dated, verified entries in this folder as work proceeds. Keep important
+research methods, source evidence, interfaces and specifications in docs/.
+Use PRs and exact evidence links, label the tested scope of each result,
+and preserve prior cutoffs rather than rewriting them as current results.
+The [GitHub Actions history](https://github.com/KADHIRAVANEG/OMA/actions)
+and [merged PR list](https://github.com/KADHIRAVANEG/OMA/pulls?q=is%3Apr+is%3Amerged)
+remain authoritative live records. Do not duplicate the confidential
+manuscript or author material in this public history.
