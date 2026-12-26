@@ -5,9 +5,11 @@ import json
 from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
+from typing import Any
 
 from oma.optical_channel import Allowance, ChannelScope, Direction, Route
 from oma.optical_window import Rail, Receiver
+from oma.strict_json import decode_json
 
 
 def _interval(value: object) -> Rail:
@@ -16,12 +18,36 @@ def _interval(value: object) -> Rail:
     return Rail(Fraction(value[0]), Fraction(value[1]))
 
 
+def _fields(value: object, expected: set[str], description: str) -> dict[str, Any]:
+    if not isinstance(value, dict) or set(value) != expected:
+        raise ValueError(f"{description} fields must be exactly {sorted(expected)}")
+    return value
+
+
 def replay(raw: bytes) -> dict[str, object]:
-    case = json.loads(raw)
+    case = _fields(
+        decode_json(raw),
+        {
+            "evidence",
+            "scope",
+            "allowance",
+            "launch_dbm",
+            "sensitivity_dbm",
+            "bright_limit_dbm",
+            "routes",
+        },
+        "illustrative case",
+    )
     if case["evidence"] != "illustrative_specification_screen":
         raise ValueError("only illustrative specification inputs are supported")
-    scope = ChannelScope(**case["scope"])
-    a = case["allowance"]
+    scope = ChannelScope(
+        **_fields(
+            case["scope"],
+            {"optics", "service", "fiber", "reference_planes", "operating_profile"},
+            "scope",
+        )
+    )
+    a = _fields(case["allowance"], {"distance_m", "maximum_loss_db", "source"}, "allowance")
     if not isinstance(a["maximum_loss_db"], str):
         raise ValueError("maximum loss must be an exact rational string")
     limit = Allowance(
@@ -30,7 +56,17 @@ def replay(raw: bytes) -> dict[str, object]:
     launch = _interval(case["launch_dbm"])
     rx = Receiver(_interval(case["sensitivity_dbm"]), _interval(case["bright_limit_dbm"]))
     observations = []
-    for record in case["routes"]:
+    if not isinstance(case["routes"], list) or not case["routes"]:
+        raise ValueError("at least one illustrative route is required")
+    ids: set[str] = set()
+    for entry in case["routes"]:
+        record = _fields(entry, {"id", "length_m", "loss_db", "loss_source"}, "route")
+        identifier = record["id"]
+        if not isinstance(identifier, str) or not identifier or identifier.strip() != identifier:
+            raise ValueError("route ID must be nonempty and canonical")
+        if identifier in ids:
+            raise ValueError(f"duplicate route ID: {identifier}")
+        ids.add(identifier)
         route = Route(
             scope,
             _interval(record["length_m"]),

@@ -104,3 +104,62 @@ def test_vendor_context_case_is_reproducible_and_not_a_measurement():
     assert rows[2]["channel_margin_db"] is None
     with pytest.raises(ValueError, match="illustrative"):
         replay(raw.replace(b"illustrative_specification_screen", b"measured"))
+
+
+@pytest.mark.parametrize(
+    "section,key,value",
+    [
+        ("route", "scope", {"fiber": "OM1"}),
+        ("route", "reference_planes", "module diagnostic"),
+        ("allowance", "scope", {"fiber": "another fiber"}),
+        ("case", "receiver_metric", "modulation_amplitude"),
+        ("scope", "power_metric", "average"),
+    ],
+)
+def test_replay_rejects_extra_fields_instead_of_ignoring_evidence(section, key, value):
+    import json
+    from pathlib import Path
+
+    from oma.optical_channel_io import replay
+
+    case = json.loads(Path("docs/research/fixtures/optical-channel-illustration.json").read_bytes())
+    target = (
+        case["routes"][0] if section == "route" else case if section == "case" else case[section]
+    )
+    target[key] = value
+    with pytest.raises(ValueError, match="fields must be exactly"):
+        replay(json.dumps(case).encode())
+
+
+@pytest.mark.parametrize("mode", ["duplicate", "empty", "space", "nonstring", "no_routes"])
+def test_replay_requires_unambiguous_route_identity(mode):
+    import json
+    from pathlib import Path
+
+    from oma.optical_channel_io import replay
+
+    case = json.loads(Path("docs/research/fixtures/optical-channel-illustration.json").read_bytes())
+    if mode == "no_routes":
+        case["routes"] = []
+    else:
+        case["routes"][0]["id"] = {
+            "duplicate": case["routes"][1]["id"],
+            "empty": "",
+            "space": " route",
+            "nonstring": 1,
+        }[mode]
+    with pytest.raises(ValueError, match="route|Route"):
+        replay(json.dumps(case).encode())
+
+
+def test_replay_rejects_duplicate_loss_even_when_both_values_are_numeric_strings():
+    from pathlib import Path
+
+    from oma.optical_channel_io import replay
+
+    raw = Path("docs/research/fixtures/optical-channel-illustration.json").read_bytes()
+    # Insert contradictory first occurrence. Last-wins decoding used to ignore it.
+    altered = raw.replace(b'"loss_db":', b'"loss_db": ["6", "6"], "loss_db":', 1)
+    assert altered != raw
+    with pytest.raises(ValueError, match="duplicate field: loss_db"):
+        replay(altered)
