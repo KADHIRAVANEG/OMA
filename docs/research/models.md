@@ -69,3 +69,26 @@ reports the first sampled point with lower optical energy/useful bit and no lowe
 useful throughput; it is not an interpolated crossover or a cost/manufacturing
 feasibility threshold. Raw example charts compare configured operating points;
 only break-even normalizes raw bandwidth and traffic/reliability conditions.
+
+### Reproducible comparison selection
+
+The legacy benchmark summary now identifies its two input scenario names,
+link IDs and filenames relative to the input directory, together with its
+selection policy. Without flags it retains the original sorted filename then
+link mapping order (the first electrical and first optical link). That policy
+can change the result when filenames change, even if their contents do not.
+To predeclare the pair, use both case-sensitive selectors:
+
+```sh
+PYTHONPATH=src python -m oma.cli benchmark scenarios --output results \
+  --electrical short-electrical cpu-gpu --optical short-optical cpu-gpu
+```
+
+These select by declared scenario and link identity, not file position.
+Incorrect or incomplete selectors fail before outputs are written. In an
+invented equal-service comparison at 1 Gb/s, a 2 W copper example and optical
+examples at 1 W and 3 W gave first qualifying grid point 0.0 m or no qualifying
+point solely by renaming the 3 W scenario file under the legacy default.
+Explicit selection retained the 1 W comparison across that change. This
+demonstrates input attribution, not a measured energy result or an inferred
+physical crossover. The frozen matched-link study is separate.

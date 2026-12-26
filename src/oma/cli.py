@@ -2,13 +2,15 @@
 
 import argparse
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
 from oma.analysis import break_even, distance_sweep, reliability_sweep, run
-from oma.config import load
+from oma.config import Scenario, load
+from oma.models import Link
 from oma.plots import generate
 
 
@@ -44,6 +46,54 @@ def break_even_filename(scenario_names: set[str]) -> str:
     return f"{stem}.json"
 
 
+@dataclass(frozen=True)
+class ComparisonSource:
+    filename: str
+    scenario: str
+    link_id: str
+    link: Link
+
+    def identity(self) -> dict[str, str]:
+        return {"scenario": self.scenario, "link_id": self.link_id, "filename": self.filename}
+
+
+def comparison_pair(
+    paths: list[Path],
+    scenarios: list[Scenario],
+    root: Path,
+    electrical: list[str] | None,
+    optical: list[str] | None,
+) -> tuple[ComparisonSource, ComparisonSource, str] | None:
+    if (electrical is None) != (optical is None):
+        raise ValueError("specify both --electrical and --optical or neither")
+    sources = [
+        ComparisonSource(path.relative_to(root).as_posix(), s.name, key, link)
+        for path, s in zip(paths, scenarios, strict=True)
+        for key, link in s.links.items()
+    ]
+
+    def choose(kind: str, selector: list[str] | None) -> ComparisonSource | None:
+        if selector is None:
+            return next((source for source in sources if source.link.kind == kind), None)
+        matches = [source for source in sources if [source.scenario, source.link_id] == selector]
+        if len(matches) != 1:
+            raise ValueError(f"unknown or ambiguous {kind} comparison source: {selector!r}")
+        if matches[0].link.kind != kind:
+            raise ValueError(f"{kind} comparison source has wrong link kind: {selector!r}")
+        return matches[0]
+
+    e = choose("electrical", electrical)
+    o = choose("optical", optical)
+    if e is None or o is None:
+        return None
+    policy = (
+        "sorted_filename_then_link_mapping_order"
+        if electrical is None
+        else "explicit_scenario_and_link_ids"
+    )
+    return e, o, policy
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -56,6 +106,12 @@ def main() -> None:
     benchmark = sub.add_parser("benchmark", help="Run scenarios, sweeps, break-even and figures")
     benchmark.add_argument("directory", type=Path)
     benchmark.add_argument("--output", type=Path, default=Path("results"))
+    benchmark.add_argument(
+        "--electrical", nargs=2, metavar=("SCENARIO", "LINK"), help="Explicit electrical source"
+    )
+    benchmark.add_argument(
+        "--optical", nargs=2, metavar=("SCENARIO", "LINK"), help="Explicit optical source"
+    )
     args = parser.parse_args()
     try:
         paths = [args.scenario] if args.command == "run" else sorted(args.directory.glob("*.yaml"))
@@ -70,33 +126,25 @@ def main() -> None:
         if args.command == "validate":
             print(f"Validated {len(scenarios)} scenarios")
             return
+        pair = (
+            comparison_pair(paths, scenarios, args.directory, args.electrical, args.optical)
+            if args.command == "benchmark"
+            else None
+        )
         export(results, args.output)
         if args.command == "benchmark" or args.plots:
             generate(scenarios, results, args.output / "plots")
         if args.command == "benchmark":
-            electrical = next(
-                (
-                    link
-                    for scenario in scenarios
-                    for link in scenario.links.values()
-                    if link.kind == "electrical"
-                ),
-                None,
-            )
-            optical = next(
-                (
-                    link
-                    for scenario in scenarios
-                    for link in scenario.links.values()
-                    if link.kind == "optical"
-                ),
-                None,
-            )
-            if electrical and optical:
+            if pair is not None:
+                e, o, policy = pair
                 summary = args.output / break_even_filename(scenario_names)
-                summary.write_text(
-                    json.dumps(break_even(electrical, optical), indent=2, allow_nan=False) + "\n"
-                )
+                comparison = break_even(e.link, o.link)
+                comparison["selection_policy"] = policy
+                comparison["comparison_sources"] = {
+                    "electrical": e.identity(),
+                    "optical": o.identity(),
+                }
+                summary.write_text(json.dumps(comparison, indent=2, allow_nan=False) + "\n")
                 print(f"Break-even summary: {summary}")
             sweeps = [
                 {"scenario": s.name, "id": key, **row}
