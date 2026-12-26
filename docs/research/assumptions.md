@@ -39,3 +39,12 @@ Declare each assumption once; correct the source file and rerun rather than
 guessing which value was intended. This protects input interpretation, not the
 validity or physical provenance of a parameter. The separately frozen matched
 link JSON benchmark is unchanged.
+
+Scalar input types matter as well. For example, an unquoted YAML
+`demand_bps: on` previously became boolean true and delivered a modeled
+1 bit/s, while `off` became false and delivered zero. Rates must be actual
+finite nonnegative numbers (including legitimate numeric zero and one),
+not booleans or quoted strings. Genuine boolean parameters such as `failed`
+retain their meaning. A rationale and any required published-reference source
+must be nonblank text; truthy numbers, objects or booleans are not citations.
+These checks do not certify that a human-supplied citation is accurate.
