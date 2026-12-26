@@ -82,16 +82,44 @@ class Medium:
             )
         return cls(**{key: Bounds.parse(val, key) for key, val in value.items()})
 
-    def margin(self, distance_m: float) -> Bounds:
-        return self.allowed_loss_db.minus(
-            self.fixed_loss_db.add(self.loss_per_m_db.scale(distance_m))
+    def exact_margin(self, distance_m: Fraction) -> tuple[Fraction, Fraction]:
+        """Calculate the same closed loss box from decimal input spellings."""
+        if distance_m < 0:
+            raise ValueError("distance_m must be nonnegative")
+        fixed, slope, allowed = self.fixed_loss_db, self.loss_per_m_db, self.allowed_loss_db
+        return (
+            decimal_value(allowed.lo)
+            - decimal_value(fixed.hi)
+            - decimal_value(slope.hi) * distance_m,
+            decimal_value(allowed.hi)
+            - decimal_value(fixed.lo)
+            - decimal_value(slope.lo) * distance_m,
         )
 
+    def margin(self, distance_m: float) -> Bounds:
+        """Display legacy floating approximations away from sign-sensitive boundaries.
 
-def gate(margin: Bounds) -> Feasibility:
-    if margin.lo >= 0:
+        Use the exact-converted endpoints if rounding reverses either sign
+        (including an exact zero). Classification always uses exact_margin.
+        This preserves the frozen historical numerical output otherwise.
+        """
+        approx = self.allowed_loss_db.minus(
+            self.fixed_loss_db.add(self.loss_per_m_db.scale(distance_m))
+        )
+        exact = self.exact_margin(decimal_value(distance_m))
+        if any(
+            (a > 0, a < 0) != (b > 0, b < 0)
+            for a, b in zip((approx.lo, approx.hi), exact, strict=True)
+        ):
+            return Bounds(float(exact[0]), float(exact[1]))
+        return approx
+
+
+def gate(margin: Bounds | tuple[Fraction, Fraction]) -> Feasibility:
+    lo, hi = (margin.lo, margin.hi) if isinstance(margin, Bounds) else margin
+    if lo >= 0:
         return "within_budget"
-    if margin.hi < 0:
+    if hi < 0:
         return "over_budget"
     return "uncertain"
 
@@ -153,7 +181,7 @@ def evaluate(
 
     def medium_stats(medium: Medium) -> tuple[Feasibility, dict[str, object]]:
         margin = medium.margin(distance_m)
-        state = gate(margin)
+        state = gate(medium.exact_margin(decimal_value(distance_m)))
         power = medium.idle_w.add(medium.incremental_full_load_w.scale(utilization))
         latency = medium.endpoint_latency_ns.add(
             medium.effective_index.scale(distance_m * 1e9 / C_M_S)
