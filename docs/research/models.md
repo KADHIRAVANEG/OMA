@@ -15,6 +15,16 @@ The power law is a user-supplied surrogate, not an electromagnetic model. Optica
 loss = fixed + coupling + L α; coupling is total end-to-end coupling loss, not
 per connector. Optical launch/receiver limits are summarized by `loss_budget_db`.
 Above the budget the link is unavailable. Loss does not otherwise predict BER.
+For the optical law and electrical cases with zero distributed loss, unity
+frequency scaling, exponent zero or exponent one, the gate uses the exact
+rational values of the stated decimal inputs. For example, fixed 0.1 dB plus
+0.2 m at 1 dB/m meets a 0.3 dB budget exactly (the previous binary sum was
+0.30000000000000004 and incorrectly disabled the link). A strictly smaller
+budget is still rejected; no arbitrary tolerance is introduced. The exported
+margin is computed from that same rational difference before conversion to
+float. Other electrical exponents retain the numerical power-law approximation;
+this is not an exact boundary certificate for arbitrary fractional powers.
+No measured loss or optical receiver qualification is implied.
 
 Raw bandwidth R = channels × rate. Service bit rate S = R × si_efficiency.
 Signal-integrity penalty is a configurable effective service-rate reduction,

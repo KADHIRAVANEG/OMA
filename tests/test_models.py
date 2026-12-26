@@ -255,3 +255,90 @@ def test_reliability_sensitivity(optical):
     assert rows[-1]["ber"] == pytest.approx(1e-3)
     rates = [row["useful_throughput_bps"] for row in rows]
     assert all(left >= right for left, right in zip(rates, rates[1:], strict=False))
+
+
+@pytest.mark.parametrize("kind", ["optical", "electrical"])
+@pytest.mark.parametrize(
+    "budget,available", [(0.29999999999999993, False), (0.3, True), (0.30000000000000004, True)]
+)
+def test_decimal_linear_loss_boundary(kind, budget, available, electrical, optical):
+    link = optical if kind == "optical" else electrical
+    link = replace(
+        link,
+        length_m=0.2,
+        attenuation_db_per_m=1,
+        frequency_hz=link.reference_frequency_hz,
+        fixed_loss_db=0.1,
+        coupling_loss_db=0,
+        loss_budget_db=budget,
+        ber=0,
+        availability=1,
+        utilization=1,
+        failed=False,
+    )
+    result = evaluate(link)
+    assert result.loss_db == 0.3
+    assert result.effective_availability == int(available)
+    assert (result.useful_throughput_bps > 0) == available
+    assert (result.latency_s is not None) == available
+    assert (result.loss_margin_db >= 0) == available
+    if budget == 0.3:
+        assert result.loss_margin_db == 0
+
+
+@pytest.mark.parametrize("exponent", [0.0, 1.0])
+def test_frequency_scaled_linear_loss_boundary(electrical, exponent):
+    link = replace(
+        electrical,
+        length_m=0.1 if exponent == 1 else 0.2,
+        attenuation_db_per_m=1,
+        frequency_hz=2,
+        reference_frequency_hz=1,
+        attenuation_exponent=exponent,
+        fixed_loss_db=0.1,
+        coupling_loss_db=0,
+        loss_budget_db=0.3,
+        ber=0,
+        availability=1,
+        failed=False,
+    )
+    result = evaluate(link)
+    assert result.loss_margin_db == 0
+    assert result.effective_availability == 1
+
+
+def test_zero_distributed_loss_does_not_evaluate_irrelevant_frequency_power(electrical):
+    link = replace(
+        electrical,
+        attenuation_db_per_m=0,
+        frequency_hz=1e300,
+        reference_frequency_hz=1e-300,
+        attenuation_exponent=0.5,
+        coupling_loss_db=0.2,
+        fixed_loss_db=0.1,
+        loss_budget_db=0.3,
+        availability=1,
+    )
+    result = evaluate(link)
+    assert result.loss_db == 0.3
+    assert result.loss_margin_db == 0
+    assert result.effective_availability == 1
+    json.dumps(asdict(result), allow_nan=False)
+
+
+def test_positive_exact_excess_cannot_round_to_a_passing_budget(optical):
+    link = replace(
+        optical,
+        fixed_loss_db=0.3,
+        coupling_loss_db=0,
+        length_m=1e-18,
+        attenuation_db_per_m=1,
+        loss_budget_db=0.3,
+        availability=1,
+    )
+    result = evaluate(link)
+    # Even when both displayed floats coincide, the signed margin retains the excess.
+    assert result.loss_db == link.loss_budget_db
+    assert result.loss_margin_db == -1e-18
+    assert result.effective_availability == 0
+    assert result.useful_throughput_bps == 0
