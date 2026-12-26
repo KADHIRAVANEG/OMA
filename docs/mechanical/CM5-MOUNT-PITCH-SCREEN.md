@@ -155,3 +155,55 @@ rigid-transform controls with `pytest -q tests/test_mount_four_vector.py`.
 No obstruction still does not prove fit: the orientation witness,
 actual simultaneous placement and three-dimensional clearances remain
 separate. No STL, blueprint or nominal mechanical geometry changed.
+
+## Seating is distinct from an in-plane fit
+
+An unpowered, untightened gauge can clear all four stock case posts and still
+rock on their support faces. In a later authorized physical fit observation,
+check that the bare gauge seats without force or fastener preload, and record
+any visible lift or rocking, actual supporting surfaces, case/board revisions
+and measurement uncertainty. Do not use the screws to draw a warped or
+obstructed plate into position. Record the seating observation separately from
+connector alignment or clearance. The [Raspberry Pi case documentation](https://www.raspberrypi.com/documentation/computers/compute-module.html#case-versions)
+also distinguishes the independently identified case revisions: version 1
+cannot retain both its stock fan and CM5 Cooler, while version 2 can.
+
+A pointwise rejection screen is possible for a planar rigid underside and
+four fixed **exact** parallelogram support sites A-B-C-D, ordered cyclically
+in a common horizontal coordinate frame. Rectangular sites are one special
+case. Measure each support face's height h in a common vertical datum; enter
+a conservative height error for each. Predeclare a maximum permitted
+nonnegative vertical gap G. The underside plane p obeys
+
+`pA + pC - pB - pD = 0`.
+
+If p = h + g and 0 <= g <= G for each support, then the absolute alternating
+sum of the gaps cannot exceed 2G. Thus a contradiction is certain within
+this ideal geometry if
+
+`abs(hA + hC - hB - hD) > 2G + eA + eB + eC + eD`,
+
+where measured heights are in the same units and e are their absolute
+measurement error bounds. The strict inequality is necessary; equality
+is not a rejection. Common translation of all heights or an affine tilt
+at the exact sites cancels. This is a pointwise gap witness, not surface-wide
+flatness (see [NIST, Rachakonda et al., Sec. 3.1](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=957648#page=3)
+for the different two-plane tolerance-zone concept).
+
+An invented 120 micrometre rise at C with A, B and D at zero and 10
+micrometres uncertainty at each site yields a 120 micrometre residual
+against a 100 micrometre allowance if G is 30. All XY centers can match
+exactly, yet this seating screen rejects. With nominal exact heights,
+gaps [0,60,0,60] give a planar underside; the best maximum gap is 60.
+A pure tilt with heights [0,40,120,80] instead gives zero residual.
+The values are a counterexample only, not a chosen manufacturing tolerance
+or a measurement of the case.
+
+Use `oma.mount_pitch.screen_four_support_heights(sites, gap_upper)`
+and run `pytest -q tests/test_mount_seating.py` to reproduce these checks.
+The supplied XY sites must be exact model positions; do not feed rounded
+or approximate physical coordinates as exact. Unknown site geometry,
+height uncertainty, gap requirement, flexible or nonflat underside, adjustable
+posts and clamping deformation require separate evidence; the screen does
+not qualify them. A missing obstruction never confirms seating. No STL,
+blueprint, physical printing or fit results changed.
