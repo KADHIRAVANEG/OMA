@@ -38,3 +38,15 @@ version. Compare hashes when exchanging those files with a reviewer: even a
 whitespace-only rewrite changes the report digest. A matching manifest is
 neither a signature nor proof of authorship, when the run occurred, or the
 underlying assumptions' physical validity.
+
+### Distinct modeled coordinates
+
+The deterministic distance and utilization axes must each contain distinct
+coordinates at the model's numeric precision. Repeating an input coordinate
+does not add a different sensitivity case or an independent observation.
+For example, an invented grid with distances [0.05, 0.05] m and utilizations
+[0.2, 0.2] previously replayed and reported four rows, but only one distinct
+coordinate pair. The runner and independent auditor now reject repeated
+normalized axis values (including numeric aliases such as 0 and 0.0)
+before producing or verifying a report. The input order of valid distinct
+coordinates is preserved, and the original 20-case grid is unchanged.
