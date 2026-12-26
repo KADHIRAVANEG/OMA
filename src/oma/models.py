@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import dataclass, fields
+from fractions import Fraction
 
 C_M_S = 299_792_458.0
 
@@ -102,6 +103,41 @@ class Metrics:
     effective_availability: float
 
 
+def _loss_budget(link: Link) -> tuple[float, float, bool]:
+    """Use exact stated decimals where the loss law is rational and linear.
+
+    Nontrivial frequency powers retain the original floating-point surrogate.
+    """
+    fixed = Fraction(str(link.fixed_loss_db)) + Fraction(str(link.coupling_loss_db))
+    propagation = Fraction(str(link.length_m)) * Fraction(str(link.attenuation_db_per_m))
+    limit = Fraction(str(link.loss_budget_db))
+    if (
+        link.kind == "optical"
+        or propagation == 0
+        or link.frequency_hz == link.reference_frequency_hz
+        or link.attenuation_exponent == 0
+    ):
+        exact_loss = fixed + propagation
+    elif link.attenuation_exponent == 1:
+        exact_loss = fixed + propagation * (
+            Fraction(str(link.frequency_hz)) / Fraction(str(link.reference_frequency_hz))
+        )
+    else:
+        loss = (
+            link.fixed_loss_db
+            + link.coupling_loss_db
+            + link.length_m
+            * (
+                link.attenuation_db_per_m
+                * (link.frequency_hz / link.reference_frequency_hz) ** link.attenuation_exponent
+            )
+        )
+        return loss, link.loss_budget_db - loss, loss <= link.loss_budget_db
+
+    margin = limit - exact_loss
+    return float(exact_loss), float(margin), margin >= 0
+
+
 def evaluate(link: Link) -> Metrics:
     """Compute mean rates with independent bit errors and unlimited idealized retries.
 
@@ -111,22 +147,10 @@ def evaluate(link: Link) -> Metrics:
     gate, not a BER prediction. Power remains provisioned during outages.
     """
     raw = link.rate_bps * link.channels
-    loss = (
-        link.fixed_loss_db
-        + link.coupling_loss_db
-        + link.length_m
-        * (
-            link.attenuation_db_per_m
-            * (
-                (link.frequency_hz / link.reference_frequency_hz) ** link.attenuation_exponent
-                if link.kind == "electrical"
-                else 1
-            )
-        )
-    )
+    loss, margin, within_budget = _loss_budget(link)
     propagation = link.length_m * link.group_index / C_M_S
     success = 0.0 if link.ber == 1 else math.exp(link.packet_bits * math.log1p(-link.ber))
-    availability = link.availability if not link.failed and loss <= link.loss_budget_db else 0.0
+    availability = link.availability if not link.failed and within_budget else 0.0
     service_rate = raw * link.si_efficiency
     attempt_time = (
         (link.packet_bits / service_rate if service_rate else math.inf)
@@ -156,7 +180,7 @@ def evaluate(link: Link) -> Metrics:
         propagation,
         latency,
         loss,
-        link.loss_budget_db - loss,
+        margin,
         power,
         transmitted,
         power / transmitted if transmitted > 0 else None,
