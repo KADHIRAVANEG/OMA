@@ -16,7 +16,12 @@ from oma.plots import generate
 
 def export(results: list[dict[str, Any]], output: Path) -> None:
     """Export strict JSON (null for unavailable energy/latency) and flattened CSV."""
+    # A second run with a smaller scenario roster otherwise leaves old JSON,
+    # figures and a potentially inapplicable break-even summary in the bundle.
+    # Never delete prior evidence; require a new or empty output directory.
     output.mkdir(parents=True, exist_ok=True)
+    if any(output.iterdir()):
+        raise ValueError("output directory is not empty; choose a fresh directory")
     for result in results:
         (output / f"{result['scenario']}.json").write_text(
             json.dumps(result, indent=2, allow_nan=False) + "\n"

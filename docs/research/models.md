@@ -80,7 +80,7 @@ can change the result when filenames change, even if their contents do not.
 To predeclare the pair, use both case-sensitive selectors:
 
 ```sh
-PYTHONPATH=src python -m oma.cli benchmark scenarios --output results \
+PYTHONPATH=src python -m oma.cli benchmark scenarios --output results/explicit-pair-run \
   --electrical short-electrical cpu-gpu --optical short-optical cpu-gpu
 ```
 
@@ -105,3 +105,22 @@ both sides against it. It still rejects genuinely lower useful throughput,
 including loss or signal-efficiency differences; it does not use an epsilon
 to relax the comparison. Ordinary scenario exports remain configured-rate
 evaluations.
+
+
+### Isolate each report bundle
+
+The legacy CLI requires a fresh or empty output directory for each run or
+benchmark. It refuses a nonempty directory without deleting or updating
+earlier evidence. In an offline reproduction, a benchmark with the
+short-electrical and short-optical scenarios generated a break-even summary
+and both scenario JSON files. Removing the optical input and rerunning into
+the same directory previously succeeded, replaced links.csv with a
+copper-only row, and retained the old optical JSON and break-even summary
+byte-for-byte. Those files did not describe the second input roster.
+
+Use a different output directory to repeat or restrict a benchmark. A fresh
+copper-only run must contain no optical scenario JSON and no break-even
+summary. An unsuccessful or interrupted generation is not a completed
+report bundle; retain it separately and start a fresh run. This change
+prevents sequential reuse, not concurrent writes to the same empty path.
+It does not change the model equations or frozen matched-link report.
