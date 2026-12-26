@@ -82,6 +82,65 @@ load and ideal alignment with the listed source and POF. The 250-kbaud
 unpeaked candidate and its different pattern/run lengths need their own
 dynamic evidence. These screening controls do not qualify the link.
 
+
+### Keep receiver timing prerequisites separate
+
+The [AFBR data sheet, pp. 9 and 11](https://docs.broadcom.com/doc/pub-005771)
+and [Broadcom component guide, p. 15](https://docs.broadcom.com/doc/AV00-0269EN)
+distinguish these quantities. Preserve each test condition rather than
+assigning all three timing figures to a common end-to-end UART budget.
+
+| Source quantity | Boundary | Required conditions or interpretation |
+|---|---:|---|
+| POF peak input range | -24 to +1 dBm | Specified POF measurement plane |
+| Receiver pulse-width distortion | +/-30 ns | Notes c-f: load, source/alignment, 5 Mbaud PRBS-7 at 50% duty, optical input edges at most 20 ns (10-90% rise and 90-10% fall), 50% amplitude crossings |
+| Receiver propagation delay | 60 ns max | Notes c,d: specified load and optical source/alignment |
+| Receiver propagation skew | 20 ns max | Notes c,d,g: part-to-part variation under matched signal/environment, peak input at least -21 dBm |
+
+The -21 dBm condition applies to skew, not the other two timing rows.
+It does not bound unequal-power paths, edge asymmetry in one receiver,
+or synchronization between two independently clocked endpoints.
+For example, take the 10 mA DC transmitter range [-11, -3] dBm at the
+0.5 m POF reference, assume comparable optical reference planes, and
+subtract a nonnegative added attenuation A in dB. The received interval
+is [-11-A, -3-A] dBm. The scalar range permits A up to 13 dB, without
+additional guard band; the separate skew power prerequisite permits
+only A up to 10 dB. At A = 11 dB, [-22, -14] lies inside the scalar
+range but does not guarantee the skew power prerequisite. These are
+conditional DC calculations, not route allowances for an assembled
+link or proof that any timing row applies at the actual UART waveform.
+
+The transmitter rise/fall specification uses 20-80% and 80-20%
+crossings, with a max of 30 ns for its specified Figure 10 drive at
+30 mA and 5 V. That cannot establish the receiver PWD test's
+10-90%/90-10% limit at its receiving plane. To see why, consider two
+invented monotonic rising edges:
+
+| Edge | 10% crossing (ns) | 20% | 80% | 90% | 20-80% span (ns) | 10-90% span (ns) |
+|---|---:|---:|---:|---:|---:|---:|
+| A | 0 | 4 | 16 | 20 | 12 | 20 |
+| B | 0 | 10 | 22 | 40 | 12 | 40 |
+
+Both have the same inner span; only A satisfies the outer-span limit.
+This is a synthetic crossing control, not a captured optical edge.
+[Broadcom's 3.3 V driver note, p. 6](https://docs.broadcom.com/doc/pub-005893)
+shows typical 4.5 ns rise and fall and 3.1 ns TX distortion at 25 C
+with its peaking circuit, target 11 mA peak and 5 Mbaud PRBS.
+Its small sample and circuit-specific tests do not establish worst-case
+A1 behavior. A separate [link application note, pp. 6 and 8](https://docs.broadcom.com/doc/AFBR-15x1CZ-AFBR-25x1CZ-AN)
+reports pulse-width distortion under an ON/OFF pattern, duty-cycle
+distortion under PRBS, and average electrical-to-electrical delay
+including the POF transit for three typical links; those metrics are
+not interchangeable with the receiver-only bounds.
+
+For a future authorized waveform record, separately identify the
+receiving optical reference plane, extrema, percentage crossings,
+pattern and preceding idle, supply/loading, part and direction. The
+controller-level UART acceptance must use the actual electrical
+thresholds and independent timebase at the operating framing rate,
+not only an optical 50% crossing. Neither this review nor the
+synthetic controls change the A0 overload failure or qualify A1.
+
 ## AFBR pin mapping and receiver interface
 
 Use the component table in [Broadcom pub-005771, pp. 6–8](https://docs.broadcom.com/doc/pub-005771).
