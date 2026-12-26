@@ -49,3 +49,26 @@ global OM3 cap and returned a passing result. Separate differently configured
 routes into separate scoped fixtures; do not override the shared configuration
 inside a row. The unchanged illustration digest identifies the input bytes,
 not independently verified provenance or a physical qualification.
+
+### Shared-loss feasibility
+
+The receiver and channel inequalities must use the **same** route loss.
+For an invented launch of 0 dBm, overload limit -5 dBm and sensitivity
+-20 dBm, a route loss interval [3, 6] dB straddles the receiver's bright
+boundary (at least 5 dB). A matching channel cap of 4 dB also straddles
+its limit. Each gate alone is unresolved, but no single loss meets both.
+The direction screen therefore withholds a possible shared loss and is
+outside declared bounds, rather than reporting mere uncertainty.
+
+For an applicable channel allowance C and route bounds [Llo, Lhi],
+the optimistic possible loss interval intersects the route with
+[TXlo - bright_hi, TXhi - weak_lo] and the cap (-infinity, C].
+If the intersection is empty, no declared combination qualifies.
+Equality leaves a singleton, not a positive margin or a guarantee.
+Nonempty is only a necessary possibility: extrema may not be simultaneously
+attainable, and the original worst-case receiver and channel gates must
+still both pass for a within-bounds verdict. If the cap is missing or its
+scope/distance does not match, joint loss remains not applicable.
+The replay reports the state and interval separately, preserving both
+original margins. This is a scalar feasibility screen, not observed
+hardware, signal quality or bit error rate.

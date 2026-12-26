@@ -87,6 +87,13 @@ def replay(raw: bytes) -> dict[str, object]:
                 "channel_margin_db": None
                 if result.channel.margin_db is None
                 else [str(result.channel.margin_db.lo), str(result.channel.margin_db.hi)],
+                "joint_loss_state": result.joint_loss_state,
+                "optimistic_common_loss_db": None
+                if result.optimistic_common_loss_db is None
+                else [
+                    str(result.optimistic_common_loss_db.lo),
+                    str(result.optimistic_common_loss_db.hi),
+                ],
                 "overall": result.overall,
             }
         )
