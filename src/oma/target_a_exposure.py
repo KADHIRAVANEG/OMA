@@ -19,6 +19,10 @@ FRAME_WIRE_BITS = 74 * 10
 NOMINAL_BAUD = 250_000
 INITIAL_BITS = 3_000_000
 STRETCH_BITS = 2_996_000_000
+# ceil(log(0.025) / log(1 - target)) for the two fixed targets.
+# Planning is rounded up to whole payload frames by plan().
+JOINT_INITIAL_BITS = 3_688_878
+JOINT_STRETCH_BITS = 3_688_879_453
 
 
 @dataclass(frozen=True)
@@ -89,6 +93,8 @@ def direction_result(epoch: DirectionEpoch | None) -> dict[str, object]:
             "conditional_upper_97_5": None,
             "initial_screen": False,
             "stretch_screen": False,
+            "simultaneous_initial_component": False,
+            "simultaneous_stretch_component": False,
             "withheld_reasons": ["missing direction"],
         }
 
@@ -115,6 +121,16 @@ def direction_result(epoch: DirectionEpoch | None) -> dict[str, object]:
         ),
         "stretch_screen": (
             bound is not None and epoch.evaluated_payload_bits >= STRETCH_BITS and bound <= 1e-9
+        ),
+        "simultaneous_initial_component": (
+            joint_bound is not None
+            and epoch.evaluated_payload_bits >= JOINT_INITIAL_BITS
+            and joint_bound <= 1e-6
+        ),
+        "simultaneous_stretch_component": (
+            joint_bound is not None
+            and epoch.evaluated_payload_bits >= JOINT_STRETCH_BITS
+            and joint_bound <= 1e-9
         ),
         "withheld_reasons": reasons,
     }
@@ -148,9 +164,17 @@ def evaluate_pair(
         and reverse["initial_screen"] is True,
         "both_stretch_screens": forward["stretch_screen"] is True
         and reverse["stretch_screen"] is True,
+        # The older both_* fields are the AND of marginal 95% decisions.
+        # The new pair decisions use the per-direction 97.5% bounds instead.
+        "simultaneous_95_initial_screen": forward["simultaneous_initial_component"] is True
+        and reverse["simultaneous_initial_component"] is True,
+        "simultaneous_95_stretch_screen": forward["simultaneous_stretch_component"] is True
+        and reverse["simultaneous_stretch_component"] is True,
         "planning_only": {
             "initial": plan(INITIAL_BITS),
             "stretch": plan(STRETCH_BITS),
+            "simultaneous_95_initial": plan(JOINT_INITIAL_BITS),
+            "simultaneous_95_stretch": plan(JOINT_STRETCH_BITS),
             "one_hour_ideal_complete_frames_per_direction": (
                 3600 * NOMINAL_BAUD // FRAME_WIRE_BITS
             ),

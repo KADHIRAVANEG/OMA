@@ -174,3 +174,37 @@ def test_exact_schema_and_duplicate_key_fail_closed(tmp_path):
 def test_an_unlabelled_or_unknown_input_kind_is_rejected():
     with pytest.raises(ValueError):
         parse_report({"evidence_kind": "measured", "a_to_b": None, "b_to_a": None})
+
+
+@pytest.mark.parametrize(
+    ("kind", "individual_frames", "joint_frames", "target"),
+    [
+        ("initial", 5860, 7205, 1e-6),
+        ("stretch", 5_851_563, 7_204_843, 1e-9),
+    ],
+)
+def test_joint_confidence_is_not_and_of_individual_95_percent_screens(
+    kind, individual_frames, joint_frames, target
+):
+    # The minimum whole-frame inputs to the two screens differ.
+    individual = clean(individual_frames)
+    below_joint = clean(joint_frames - 1)
+    joint = clean(joint_frames)
+    pair_key = f"simultaneous_95_{kind}_screen"
+    marginal_key = f"both_{kind}_screens"
+    marginal_pair = evaluate_pair(individual, individual)
+    assert marginal_pair[marginal_key] is True
+    assert marginal_pair[pair_key] is False
+    assert direction_result(below_joint)["conditional_upper_97_5"] > target
+    assert direction_result(joint)["conditional_upper_97_5"] <= target
+    assert evaluate_pair(joint, below_joint)[pair_key] is False
+    assert evaluate_pair(below_joint, joint)[pair_key] is False
+    assert evaluate_pair(joint, None)[pair_key] is False
+    assert evaluate_pair(joint, replace(joint, bad_crc=1))[pair_key] is False
+    result = evaluate_pair(joint, joint)
+    assert result[pair_key] is True
+    assert result["physical_validation"] is False
+    assert (
+        result["planning_only"][f"simultaneous_95_{kind}"]["complete_frames_per_direction"]
+        == joint_frames
+    )

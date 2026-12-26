@@ -28,6 +28,16 @@ allocate alpha=0.025 to each direction; by the union bound, both limits
 then have at least 95% simultaneous coverage under the individual
 binomial assumptions, without assuming independence between directions.
 Two individual 95% limits alone do not guarantee simultaneous 95% coverage.
+For machine-readable decisions, the existing `both_initial_screens` and
+`both_stretch_screens` retain their marginal interpretation: two individual
+95% screens must pass. The new `simultaneous_95_initial_screen` and
+`simultaneous_95_stretch_screen` each require both 97.5% upper limits to be
+at or below the corresponding target with complete evidence. A missing or
+ineligible direction cannot pass either interpretation. This simultaneous
+confidence statement is conditional on the binomial model within each
+direction, not a new error measurement or an independence assertion between
+directions. Even 3,000,320 eligible bits per direction with no errors pass the
+marginal initial screens while failing the simultaneous one.
 
 ## Exposure and wall-clock planning
 
@@ -42,7 +52,16 @@ last payload, to round the exposures upward.
 | A-06 initial | 5,860 | 3,000,320 | 17.3456 s |
 | One hour continuous (ideal ceiling) | 1,216,216 | 622,702,592 | approximately 1 hour |
 | A-07 stretch | 5,851,563 | 2,996,000,256 | 17,320.62648 s (4 h 48 min 40.63 s) |
-| Optional simultaneous 95% stretch (conservative 3.689e9 bits per side) | 7,205,079 | 3,689,000,448 | 21,327.03384 s (5 h 55 min 27.03 s) |
+| Optional simultaneous 95% initial | 7,205 | 3,688,960 | 21.3268 s |
+| Optional simultaneous 95% stretch | 7,204,843 | 3,688,879,616 | 21,326.33528 s (5 h 55 min 26.34 s) |
+
+The two simultaneous planning rows use
+ceil(log(0.025) / log(1 - target)) bits before frame rounding:
+3,688,878 and 3,688,879,453 respectively. The regression checks the
+last insufficient complete frame and first sufficient complete frame,
+including unequal directional samples. The optional simultaneous stretch
+row supersedes the earlier conservative rounded planning example; the
+A-06 and A-07 marginal requirements have not changed.
 
 The one-hour continuous screen is a distinct reliability observation,
 not the stretch test: its ideal sample gives about 4.81e-9 at 95% in
@@ -156,7 +175,7 @@ summary `operator_reviewed_summary`. Use JSON null for an unavailable
 direction. Unknown/missing fields, malformed numbers/flags and duplicate
 keys are rejected. The label is a declaration, not independent evidence.
 The report contains separate conditional bounds, per-direction A-06/A-07
-screens, and an AND of the direction verdicts. Even an analytically
+screens, and distinct marginal and simultaneous pair decisions. Even an analytically
 passing synthetic screen never sets physical validation true. This helper
 does not parse raw UART logs, flash hardware, establish independent-bit
 behavior, verify actual energy/timing, or close the optical/electrical
