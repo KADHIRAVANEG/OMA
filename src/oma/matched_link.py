@@ -264,17 +264,22 @@ def run(config: object) -> dict[str, Any]:
         raise ValueError("only hypothetical_sensitivity comparisons are supported")
     copper, optical = Medium.parse(config["copper"]), Medium.parse(config["optical"])
     cases: list[dict[str, object]] = []
+    axes: dict[str, list[float]] = {}
     for name in ("distance_m", "utilization"):
         if not isinstance(config[name], list) or not config[name]:
             raise ValueError(f"{name} must be a nonempty list")
-    for distance in config["distance_m"]:
-        for load in config["utilization"]:
+        values = [number(value, name) for value in config[name]]
+        if len(set(values)) != len(values):
+            raise ValueError(f"{name} must contain distinct modeled coordinates")
+        axes[name] = values
+    for distance in axes["distance_m"]:
+        for load in axes["utilization"]:
             cases.append(
                 evaluate(
                     copper,
                     optical,
-                    number(distance, "distance_m"),
-                    number(load, "utilization"),
+                    distance,
+                    load,
                     number(config["payload_fraction"], "payload_fraction"),
                     config["frame_bits"],
                 )
