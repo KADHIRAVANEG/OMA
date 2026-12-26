@@ -41,3 +41,11 @@ When selecting an embedded route, use the separate
 [joint loss and dynamic response worksheet](optical-dynamic-route-evidence.md);
 its synthetic control demonstrates that identical scalar losses can hide
 different sampled separations.
+
+The illustration uses one explicit scope for all rows. Its replay refuses
+unexpected fields, repeated JSON keys and duplicate route IDs. Previously,
+adding a route-specific `scope` with a different fiber silently retained the
+global OM3 cap and returned a passing result. Separate differently configured
+routes into separate scoped fixtures; do not override the shared configuration
+inside a row. The unchanged illustration digest identifies the input bytes,
+not independently verified provenance or a physical qualification.
