@@ -39,6 +39,35 @@ direction, not a new error measurement or an independence assertion between
 directions. Even 3,000,320 eligible bits per direction with no errors pass the
 marginal initial screens while failing the simultaneous one.
 
+## Predeclare the statistical deliverable
+
+The single decision "both directions meet their specified thresholds" is
+not the same as reporting a pair of simultaneously covering upper limits.
+Consider the directional hypotheses pAB >= tAB and pBA >= tBA for the
+predeclared mismatch-rate thresholds. The fixed-sample global null is that
+at least one of these propositions is true. The primary qualification
+decision requires both directional tests to reject their respective nulls.
+If the global null is true, at least one local null is true, and the event
+that both tests reject is a subset of rejecting that true local null. Thus
+the false qualification probability is bounded by 0.05 when the local
+tests are valid level-0.05 tests. No independence between directions is
+needed for this argument. This is the intersection-union principle
+([Berger and Hsu, 1996, Statistical Science 11(4), Sec. 3, Theorem 1](https://doi.org/10.1214/ss/1032280304);
+[author PDF](https://www.public.asu.edu/~rlberge1/papers/statsci96.pdf#page=6)).
+
+Under the zero-event fixed-window binomial model, the probability at a
+local null boundary t of observing zero events in N eligible bits is
+(1-t)^N. The existing per-direction and both-direction screens withhold
+when any required count or evidence fails, rather than using selective
+error-free subwindows. The conjunction result does not give simultaneous
+95% coverage of two numerical limits, or permission to report whichever
+direction happens to pass. Use the optional 97.5%-per-direction bound
+when reporting simultaneous limits. Freeze the intended claim, exposure,
+stopping rule and thresholds before collection; do not choose the row
+after seeing data or shorten a previously specified run. Neither
+statistical statement establishes the physical-bit independence assumption,
+actual BER, complete collection or hardware qualification.
+
 ## Exposure and wall-clock planning
 
 The existing 74-byte frame carries 64 payload bytes. With 8N1 each
@@ -61,7 +90,11 @@ ceil(log(0.025) / log(1 - target)) bits before frame rounding:
 last insufficient complete frame and first sufficient complete frame,
 including unequal directional samples. The optional simultaneous stretch
 row supersedes the earlier conservative rounded planning example; the
-A-06 and A-07 marginal requirements have not changed.
+A-06 and A-07 marginal requirements have not changed. The simultaneous
+stretch row needs 1,353,280 additional complete frames per direction,
+equivalent to 4,005.7088 s (1 h 6 min 45.71 s) of ideal serialization
+for concurrently exercised directions. That distinction matters when
+planning a future bench slot, but actual runtime remains unmeasured.
 
 The one-hour continuous screen is a distinct reliability observation,
 not the stretch test: its ideal sample gives about 4.81e-9 at 95% in
