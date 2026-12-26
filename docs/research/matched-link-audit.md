@@ -50,3 +50,35 @@ coordinate pair. The runner and independent auditor now reject repeated
 normalized axis values (including numeric aliases such as 0 and 0.0)
 before producing or verifying a report. The input order of valid distinct
 coordinates is preserved, and the original 20-case grid is unchanged.
+
+## Independent numeric reference check
+
+The replay audit above confirms reproducibility against the same runner.
+For the bundled study, an additional test uses a separate corner-enumeration
+reference, with exact rational values parsed directly from the declared
+decimal input literals and no imported model helpers:
+
+```sh
+pytest -q tests/test_matched_link_independent_oracle.py
+```
+
+The test invokes the source CLI independently for the original 20-case
+grid, the optical idle +0.18 W control, and the copper fixed-loss +3 dB
+control. For each of the resulting 60 modeled rows, it enumerates all
+128 joint endpoint selections per medium and checks absolute power,
+loss margin, loss verdict, aggregate useful ceiling, one-way latency,
+energy per useful bit, both strict utilization domains and matched
+power difference. The domain reference intersects every strict
+inequality between the independent power corners rather than solving
+only the model's selected affine bound. Numeric display values use a
+small floating comparison tolerance (relative 1e-13, absolute 1e-12);
+feasibility, comparison classes, exact domain membership and withheld
+metrics use exact decisions. It also rejects deliberately changed
+reports with duplex-aggregate rather than per-direction serialization,
+a useful ceiling on an uncertain copper link, and a factor of 1,000
+error in energy units.
+
+This increases the independently checked coverage of the analytical
+results and units. It is verification of the stated equations and
+input box, not validation that those hypothetical inputs describe
+hardware or that a physical end-to-end measurement has occurred.
