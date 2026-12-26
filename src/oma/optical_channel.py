@@ -114,9 +114,13 @@ def combine_gates(*states: Gate) -> Gate:
 class DirectionCheck:
     receiver: RxCheck
     channel: ChannelCheck
+    joint_loss_state: Literal["not_applicable", "empty", "nonempty"]
+    optimistic_common_loss_db: Rail | None
 
     @property
     def overall(self) -> Gate:
+        if self.joint_loss_state == "empty":
+            return "outside_declared_bounds"
         return combine_gates(self.receiver.overall, self.channel.state)
 
 
@@ -125,7 +129,16 @@ def assess_direction(
 ) -> DirectionCheck:
     """Use a single passive loss interval in both scalar calculations."""
     rx = check_received(received_dbm(launch_dbm, route.loss_db), receiver)
-    return DirectionCheck(rx, check_channel(route, allowance))
+    channel = check_channel(route, allowance)
+    if allowance is None or channel.margin_db is None:
+        return DirectionCheck(rx, channel, "not_applicable", None)
+    # Necessary possible-loss interval, using optimistic receiver/launch corners.
+    # This is not a guarantee, and may overstate feasibility if inputs covary.
+    lo = max(route.loss_db.lo, launch_dbm.lo - receiver.bright_limit.hi)
+    hi = min(route.loss_db.hi, allowance.maximum_loss_db, launch_dbm.hi - receiver.weak_limit.lo)
+    if lo > hi or receiver.weak_limit.lo > receiver.bright_limit.hi:
+        return DirectionCheck(rx, channel, "empty", None)
+    return DirectionCheck(rx, channel, "nonempty", Rail(lo, hi))
 
 
 @dataclass(frozen=True)
