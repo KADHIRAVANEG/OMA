@@ -41,6 +41,10 @@ class Scenario:
     topology: dict[str, Any]
 
 
+def _nonblank_text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
 def load(path: Path) -> Scenario:
     """Reject unknown keys and missing assumptions rather than silently defaulting."""
     try:
@@ -65,10 +69,12 @@ def load(path: Path) -> Scenario:
             not isinstance(provenance, dict)
             or provenance.get("classification")
             not in {"engineering_assumption", "hypothetical_exploration", "published_reference"}
-            or not provenance.get("rationale")
+            or not _nonblank_text(provenance.get("rationale"))
         ):
             raise ValueError("explicit provenance classification and rationale required")
-        if provenance["classification"] == "published_reference" and not provenance.get("source"):
+        if provenance["classification"] == "published_reference" and not _nonblank_text(
+            provenance.get("source")
+        ):
             raise ValueError("published parameters require a source")
         links = {}
         endpoints = {}

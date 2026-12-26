@@ -15,6 +15,15 @@ class Flow:
     target: str
     demand_bps: float
 
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.demand_bps, bool)
+            or not isinstance(self.demand_bps, (int, float))
+            or not math.isfinite(self.demand_bps)
+            or self.demand_bps < 0
+        ):
+            raise ValueError("flow demand must be a finite nonnegative number (not boolean)")
+
 
 def make_topology(kind: str, endpoints: int) -> nx.Graph[str]:
     """Use a hub for star/shared fabric and a complete graph for mesh.
@@ -72,8 +81,6 @@ def analyze(
     routes: list[dict[str, Any]] = []
     offered = 0.0
     for flow in flows:
-        if not math.isfinite(flow.demand_bps) or flow.demand_bps < 0:
-            raise ValueError("flow demand must be finite and nonnegative")
         if flow.source not in graph or flow.target not in graph or flow.source == flow.target:
             raise ValueError("flows require distinct, known endpoints")
         try:
