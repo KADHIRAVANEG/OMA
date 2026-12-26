@@ -125,3 +125,58 @@ def screen_four_mount_vectors(mounts: tuple[Mount, ...]) -> tuple[FourMountObstr
             elif _farther(pins, holes, allowance):
                 obstructions.append(FourMountObstruction(positive, negative, "pin_vector_larger"))
     return tuple(obstructions)
+
+
+@dataclass(frozen=True)
+class SupportSite:
+    """Declared fixed planar site and bounded Z height, in micrometres.
+
+    Coordinates are exact model sites, not rounded physical measurements.
+    Height error includes datum/measurement/rounding uncertainty.
+    """
+
+    label: str
+    x: int
+    y: int
+    height: int
+    height_error: int
+
+    def __post_init__(self) -> None:
+        if type(self.label) is not str or not self.label.strip():
+            raise ValueError("support label required")
+        if any(type(v) is not int for v in (self.x, self.y, self.height, self.height_error)):
+            raise ValueError("site coordinates and heights require integer micrometres")
+        if self.height_error < 0:
+            raise ValueError("height error must be nonnegative")
+
+
+@dataclass(frozen=True)
+class SeatingCheck:
+    state: Literal["obstruction", "no_obstruction", "geometry_unverified"]
+    alternating_height: int | None
+    maximum_alternating_height: int | None
+
+
+def screen_four_support_heights(sites: tuple[SupportSite, ...], gap_upper: int) -> SeatingCheck:
+    """Necessary one-sided gap check at four exact parallelogram sites A-B-C-D.
+
+    A rigid planar underside must not penetrate the supports. Actual site
+    location uncertainty or nonplanarity of the underside needs separate
+    evidence; no result certifies seating.
+    """
+    if len(sites) != 4 or len({s.label for s in sites}) != 4:
+        raise ValueError("four cyclically ordered distinct support site labels required")
+    if type(gap_upper) is not int or gap_upper < 0:
+        raise ValueError("nonnegative integer gap upper bound required")
+    a, b, c, d = sites
+    # Opposite sums must cancel in both coordinates. Noncollinear adjacent
+    # edges rule out degenerate repeated sites and a zero-area parallelogram.
+    area = (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x)
+    if a.x + c.x != b.x + d.x or a.y + c.y != b.y + d.y or area == 0:
+        return SeatingCheck("geometry_unverified", None, None)
+
+    residual = abs(a.height + c.height - b.height - d.height)
+    allowance = 2 * gap_upper + sum(s.height_error for s in sites)
+    return SeatingCheck(
+        "obstruction" if residual > allowance else "no_obstruction", residual, allowance
+    )
