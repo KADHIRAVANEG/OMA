@@ -74,6 +74,29 @@ jobs:
             benchmarks/matched-link-hypothetical.json \
             --output "$RUNNER_TEMP/matched-sdist.json"
           diff -u "$RUNNER_TEMP/matched-source.json" "$RUNNER_TEMP/matched-sdist.json"
+  matched-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify frozen JSON and CSV bytes on Windows without dependencies
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = (Resolve-Path src).Path
+          $json = Join-Path $env:RUNNER_TEMP matched-windows.json
+          $csv = Join-Path $env:RUNNER_TEMP matched-windows.csv
+          python -B -S -P -m oma.matched_link benchmarks/matched-link-hypothetical.json --output $json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -S -P -m oma.matched_link benchmarks/matched-link-hypothetical.json --format csv --output $csv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $json).Hash -ne '9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c') {
+            throw 'Frozen matched-link JSON differs'
+          }
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $csv).Hash -ne 'fe2fe6369901fc717d24feabdda534f4f4f00dbfb284b46712b16dae4bae851e') {
+            throw 'Frozen matched-link CSV differs'
+          }
   visualization:
     runs-on: ubuntu-latest
     steps:
