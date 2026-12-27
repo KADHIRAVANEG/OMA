@@ -201,3 +201,17 @@ Snapshot: [`b25cb200df8dde5d9465150fdbd5c1e9bbf534d8`](https://github.com/KADHIR
 | 2026-12-26 18:10:49 | [#175](https://github.com/KADHIRAVANEG/OMA/pull/175) - Preserve matched aggregate raw rate across channel normalization | [`22da0a0bd2`](https://github.com/KADHIRAVANEG/OMA/commit/22da0a0bd21b3c5688ab3c2539fd2ddbe0de07ba) |
 | 2026-12-26 20:08:17 | [#176](https://github.com/KADHIRAVANEG/OMA/pull/176) - Reject repeated matched-link sweep coordinates before replay | [`6419bf765f`](https://github.com/KADHIRAVANEG/OMA/commit/6419bf765f69bc0f926370b7dc75d34fcc9dabe3) |
 | 2026-12-26 22:10:10 | [#177](https://github.com/KADHIRAVANEG/OMA/pull/177) - Isolate legacy benchmark report bundles by run | [`b25cb200df`](https://github.com/KADHIRAVANEG/OMA/commit/b25cb200df8dde5d9465150fdbd5c1e9bbf534d8) |
+
+## 27 December 2026 morning continuation
+
+Later snapshot: [`c6bb0c2fd2371d14ac915989a90a618bdcd3b67f`](https://github.com/KADHIRAVANEG/OMA/commit/c6bb0c2fd2371d14ac915989a90a618bdcd3b67f)
+at 04:06:12 IST. The original 26 December cutoff above remains unchanged.
+There are three additional non-merge commits, including the initial
+history expansion, for 592 total retained non-merge commits,
+180 first-parent entries and 171 merged PR records to this later cutoff.
+
+| Date/time (IST) | Change | Main revision |
+| --- | --- | --- |
+| 2026-12-27 00:10:21 | [#178](https://github.com/KADHIRAVANEG/OMA/pull/178) - Complete the December 27 research and publication history | [`a66dc79ade`](https://github.com/KADHIRAVANEG/OMA/commit/a66dc79ade3ac88d2f1cd2b8ae7e8e45ecef4d46) |
+| 2026-12-27 02:06:01 | [#179](https://github.com/KADHIRAVANEG/OMA/pull/179) - Disclose exact strict utilization domain endpoints when rounded | [`66fd232621`](https://github.com/KADHIRAVANEG/OMA/commit/66fd2326219a360083069083924b4b316b9e6bca) |
+| 2026-12-27 04:06:12 | [#180](https://github.com/KADHIRAVANEG/OMA/pull/180) - Independently verify all matched-link study and control metrics | [`c6bb0c2fd2`](https://github.com/KADHIRAVANEG/OMA/commit/c6bb0c2fd2371d14ac915989a90a618bdcd3b67f) |
