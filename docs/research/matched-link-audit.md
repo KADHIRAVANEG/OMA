@@ -39,6 +39,16 @@ whitespace-only rewrite changes the report digest. A matching manifest is
 neither a signature nor proof of authorship, when the run occurred, or the
 underlying assumptions' physical validity.
 
+The bundled input and the five source files named in the manifest use explicit
+LF checkout attributes ([Git attributes](https://git-scm.com/docs/gitattributes#_eol)).
+Without these, a checkout configured for CRLF could reproduce the same numerical
+report but produce different input and source hashes. The Windows source-replay
+job compares each of those raw checkout files with the corresponding Git blob
+before checking the frozen report. This does not normalize the manifest's hash
+inputs: locally edited or externally copied files are still hashed exactly as
+read. The manifest JSON also records the Python implementation and version, so
+it need not be byte-identical between different Python versions.
+
 ### Distinct modeled coordinates
 
 The deterministic distance and utilization axes must each contain distinct
