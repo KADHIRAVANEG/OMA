@@ -1,0 +1,278 @@
+[
+  {
+    "classification": "local_same_socket_counter_timing_only",
+    "platform": "Linux",
+    "release": "6.18.64",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "byteorder": "little",
+    "offered_and_returned": 1,
+    "payload_octets": 1448,
+    "requested_receive_buffer": 8192,
+    "reported_receive_buffer": 16384,
+    "baseline": {
+      "before_ns": 29116692473607,
+      "after_ns": 29116692477665,
+      "raw_hex": "000000000040000000000000004003000000000000000000000000000000000000000000",
+      "drops": 0
+    },
+    "after_burst": {
+      "before_ns": 29116692633487,
+      "after_ns": 29116692637464,
+      "raw_hex": "000900000040000000000000004003000007000000000000000000000000000000000000",
+      "drops": 0
+    },
+    "queued_reads": [
+      {
+        "sequence": 0,
+        "ancillary_drops": null
+      }
+    ],
+    "after_drain": {
+      "before_ns": 29116692682028,
+      "after_ns": 29116692683420,
+      "raw_hex": "000000000040000000000000004003000010000000000000000000000000000000000000",
+      "drops": 0
+    },
+    "marker_hex": "4f4d412d4d454d494e464f2d454e44",
+    "marker_ancillary_drops": null,
+    "after_marker": {
+      "before_ns": 29116692710561,
+      "after_ns": 29116692711723,
+      "raw_hex": "000000000040000000000000004003000010000000000000000000000000000000000000",
+      "drops": 0
+    },
+    "returned_without_exact_receipt": 0,
+    "stable_zero_baseline_and_post_burst_count": true,
+    "present_marker_matches_live_count": false,
+    "live_drop_delta_matches_missing": true,
+    "capture_complete": false,
+    "service_qualified": false,
+    "physical_validation": false
+  },
+  {
+    "classification": "local_same_socket_counter_timing_only",
+    "platform": "Linux",
+    "release": "6.18.64",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "byteorder": "little",
+    "offered_and_returned": 100,
+    "payload_octets": 1448,
+    "requested_receive_buffer": 8192,
+    "reported_receive_buffer": 16384,
+    "baseline": {
+      "before_ns": 29117334437354,
+      "after_ns": 29117334440820,
+      "raw_hex": "000000000040000000000000004003000000000000000000000000000000000000000000",
+      "drops": 0
+    },
+    "after_burst": {
+      "before_ns": 29117334681821,
+      "after_ns": 29117334684526,
+      "raw_hex": "003f0000004000000000000000400300000100000000000000000000000000005d000000",
+      "drops": 93
+    },
+    "queued_reads": [
+      {
+        "sequence": 0,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 1,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 2,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 3,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 4,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 5,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 6,
+        "ancillary_drops": null
+      }
+    ],
+    "after_drain": {
+      "before_ns": 29117334745049,
+      "after_ns": 29117334746241,
+      "raw_hex": "00000000004000000000000000400300001000000000000000000000000000005d000000",
+      "drops": 93
+    },
+    "marker_hex": "4f4d412d4d454d494e464f2d454e44",
+    "marker_ancillary_drops": 93,
+    "after_marker": {
+      "before_ns": 29117334771659,
+      "after_ns": 29117334772430,
+      "raw_hex": "00000000004000000000000000400300001000000000000000000000000000005d000000",
+      "drops": 93
+    },
+    "returned_without_exact_receipt": 93,
+    "stable_zero_baseline_and_post_burst_count": true,
+    "present_marker_matches_live_count": true,
+    "live_drop_delta_matches_missing": true,
+    "capture_complete": false,
+    "service_qualified": false,
+    "physical_validation": false
+  },
+  {
+    "classification": "local_same_socket_counter_timing_only",
+    "platform": "Linux",
+    "release": "6.18.64",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "byteorder": "little",
+    "offered_and_returned": 100,
+    "payload_octets": 1448,
+    "requested_receive_buffer": 8192,
+    "reported_receive_buffer": 16384,
+    "baseline": {
+      "before_ns": 29117563453091,
+      "after_ns": 29117563457049,
+      "raw_hex": "000000000040000000000000004003000000000000000000000000000000000000000000",
+      "drops": 0
+    },
+    "after_burst": {
+      "before_ns": 29117563682720,
+      "after_ns": 29117563684634,
+      "raw_hex": "003f0000004000000000000000400300000100000000000000000000000000005d000000",
+      "drops": 93
+    },
+    "queued_reads": [
+      {
+        "sequence": 0,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 1,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 2,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 3,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 4,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 5,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 6,
+        "ancillary_drops": null
+      }
+    ],
+    "after_drain": {
+      "before_ns": 29117563742031,
+      "after_ns": 29117563743184,
+      "raw_hex": "00000000004000000000000000400300001000000000000000000000000000005d000000",
+      "drops": 93
+    },
+    "marker_hex": "4f4d412d4d454d494e464f2d454e44",
+    "marker_ancillary_drops": 93,
+    "after_marker": {
+      "before_ns": 29117563767670,
+      "after_ns": 29117563768381,
+      "raw_hex": "00000000004000000000000000400300001000000000000000000000000000005d000000",
+      "drops": 93
+    },
+    "returned_without_exact_receipt": 93,
+    "stable_zero_baseline_and_post_burst_count": true,
+    "present_marker_matches_live_count": true,
+    "live_drop_delta_matches_missing": true,
+    "capture_complete": false,
+    "service_qualified": false,
+    "physical_validation": false
+  },
+  {
+    "classification": "local_same_socket_counter_timing_only",
+    "platform": "Linux",
+    "release": "6.18.64",
+    "architecture": "x86_64",
+    "python": "3.12.16",
+    "byteorder": "little",
+    "offered_and_returned": 100,
+    "payload_octets": 1448,
+    "requested_receive_buffer": 8192,
+    "reported_receive_buffer": 16384,
+    "baseline": {
+      "before_ns": 29117783089043,
+      "after_ns": 29117783093772,
+      "raw_hex": "000000000040000000000000004003000000000000000000000000000000000000000000",
+      "drops": 0
+    },
+    "after_burst": {
+      "before_ns": 29117783622891,
+      "after_ns": 29117783627820,
+      "raw_hex": "003f0000004000000000000000400300000100000000000000000000000000005d000000",
+      "drops": 93
+    },
+    "queued_reads": [
+      {
+        "sequence": 0,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 1,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 2,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 3,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 4,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 5,
+        "ancillary_drops": null
+      },
+      {
+        "sequence": 6,
+        "ancillary_drops": null
+      }
+    ],
+    "after_drain": {
+      "before_ns": 29117783718670,
+      "after_ns": 29117783720654,
+      "raw_hex": "00000000004000000000000000400300001000000000000000000000000000005d000000",
+      "drops": 93
+    },
+    "marker_hex": "4f4d412d4d454d494e464f2d454e44",
+    "marker_ancillary_drops": 93,
+    "after_marker": {
+      "before_ns": 29117783755539,
+      "after_ns": 29117783756772,
+      "raw_hex": "00000000004000000000000000400300001000000000000000000000000000005d000000",
+      "drops": 93
+    },
+    "returned_without_exact_receipt": 93,
+    "stable_zero_baseline_and_post_burst_count": true,
+    "present_marker_matches_live_count": true,
+    "live_drop_delta_matches_missing": true,
+    "capture_complete": false,
+    "service_qualified": false,
+    "physical_validation": false
+  }
+]
