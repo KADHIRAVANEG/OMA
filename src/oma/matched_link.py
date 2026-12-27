@@ -366,7 +366,7 @@ def write_report(path: Path, report: dict[str, Any], *, output_format: str = "js
         with NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
-            newline="" if output_format == "csv" else None,
+            newline="",  # Preserve the serializer's LF bytes on every host.
             dir=path.parent,
             prefix=".oma-report-",
             delete=False,

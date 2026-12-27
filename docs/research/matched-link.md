@@ -31,6 +31,24 @@ hypothetical cases**: 3 copper-lower, 3 optical-lower, 3 without a strict
 advantage, and 11 not comparable. The last group includes five idle cases
 and six positive-load cases where copper does not pass the worst-case loss gate.
 
+A dependency-free source replay is also checked on Windows (Python 3.12).
+From PowerShell at the repository root:
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path src).Path
+python -B -S -P -m oma.matched_link benchmarks/matched-link-hypothetical.json --output results/matched-link.json
+(Get-FileHash -Algorithm SHA256 results/matched-link.json).Hash
+```
+
+The frozen 20-case JSON is 29,001 bytes, including 1,112 LF line endings,
+with SHA-256 `9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c`.
+The CSV view is 5,484 bytes with 21 LF endings and SHA-256
+`fe2fe6369901fc717d24feabdda534f4f4f00dbfb284b46712b16dae4bae851e`.
+The writer disables host text-mode newline conversion for both serializers
+([Python open](https://docs.python.org/3.12/library/functions.html#open)).
+These checks cover the specific bundled benchmark, not arbitrary floating-point
+platform equivalence or Windows support for the full research toolchain.
+
 The CLI writes a complete temporary report in the destination directory before
 replacing the requested file. It refuses an output symlink; pass the intended
 file path directly. On POSIX the replacement is a new, owner-only file, so it
