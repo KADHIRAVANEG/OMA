@@ -276,6 +276,7 @@ def replay(
     report_directions = _object(report["directions"], set(DIRECTIONS), "direction roster")
     directions = {}
     decision_ledgers = []
+    probe_bounds: list[TimeBounds] = []
     retained_bounds: list[TimeBounds] = []
     gap_data: dict[str, tuple[dict[int, TimeBounds], set[int]]] = {}
     phase_reads: dict[str, list[TimeBounds]] = {d: [] for d in DIRECTIONS}
@@ -370,6 +371,11 @@ def replay(
             if rxq_overflow
             else {}
         )
+        if rxq_overflow:
+            # The acquisition reads markers serially in DIRECTIONS order.
+            # Reconcile validates each probe's scope and scalar types first.
+            probe = entry["rxq_probe"]
+            probe_bounds.append(TimeBounds(probe["read_lo_us"], probe["read_hi_us"]))
         if include_read_gap:
             gap_data[direction] = (successes, seen)
         directions[direction] = {
@@ -386,6 +392,12 @@ def replay(
         }
     _serial_chronology((decision_ledgers[0], decision_ledgers[1]), collector_end_us=read_end)
     _joint_receipt_order(retained_bounds)
+    if rxq_overflow:
+        forward, reverse = probe_bounds
+        # Flooring starts and ceiling ends can produce one microsecond of
+        # apparent overlap even for a valid serial call order.
+        if reverse.lo < forward.lo or forward.hi > reverse.lo + 1:
+            raise ValueError("queue probe chronology contradicts serial direction order")
     result: dict[str, object] = {
         "classification": (
             "reconciled_ipv4_loopback_files_only"

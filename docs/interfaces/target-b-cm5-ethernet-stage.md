@@ -258,7 +258,13 @@ Read exactly that marker and its ancillary data with bounded timeout.
 This control is not in the offered roster or useful-bit denominator.
 Refuse unexpected, duplicate or truncated ancillary messages; preserve
 the observed uint32 bytes and byte order, marker bytes and read-call
-time bracket separately in the report. Absence of the counter remains
+time bracket separately in the report. The two marker reads are serial
+in forward then reverse order. Replay rejects reverse chronology or
+more than one microsecond of apparent overlap; one microsecond may
+arise from flooring starts and ceiling ends. A constructed report with
+valid marker bytes and individual post-window bounds can otherwise
+misrepresent that order. This is a necessary timing-consistency check,
+not authenticated capture. Absence of the counter remains
 unknown, not a measured zero. Replay refuses a counter larger than the
 number of returned sends without exact receipts. A smaller count does
 not make the residual a physical-link loss. Counter agreement is an

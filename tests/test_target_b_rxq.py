@@ -107,7 +107,31 @@ def test_live_paused_receiver_and_out_of_window_probe(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="mode"):
         replay(*args, ipv4_loopback=True)
     report = json.loads((dest / REPORT).read_text())
-    report["directions"]["forward"]["rxq_probe"]["marker_hex"] = rxq.marker("reverse").hex()
+    forward = report["directions"]["forward"]["rxq_probe"]
+    reverse = report["directions"]["reverse"]["rxq_probe"]
+    original_forward = forward.copy()
+    original_reverse = reverse.copy()
+    # Correct marker bytes/counters and valid individual post-window
+    # bounds, but an impossible inter-direction chronology.
+    forward["read_lo_us"] = reverse["read_hi_us"] + 100
+    forward["read_hi_us"] = forward["read_lo_us"] + 1
+    (dest / REPORT).write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="queue probe chronology"):
+        replay(*args, ipv4_loopback=True, rxq_overflow=True)
+    # Place both invented reads strictly after the original probes.
+    # A two-microsecond overlap is impossible, one may be rounding.
+    anchor = original_reverse["read_hi_us"] + 100
+    forward.update(read_lo_us=anchor, read_hi_us=anchor + 5)
+    reverse.update(read_lo_us=anchor + 3, read_hi_us=anchor + 7)
+    (dest / REPORT).write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="queue probe chronology"):
+        replay(*args, ipv4_loopback=True, rxq_overflow=True)
+    reverse["read_lo_us"] = anchor + 4
+    (dest / REPORT).write_text(json.dumps(report))
+    assert replay(*args, ipv4_loopback=True, rxq_overflow=True) == result
+    forward.update(original_forward)
+    reverse.update(original_reverse)
+    forward["marker_hex"] = rxq.marker("reverse").hex()
     (dest / REPORT).write_text(json.dumps(report))
     with pytest.raises(ValueError, match="scope or read interval"):
         replay(*args, ipv4_loopback=True, rxq_overflow=True)
