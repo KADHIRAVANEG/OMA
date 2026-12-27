@@ -350,6 +350,41 @@ modeled, independently replayed from declared inputs, or attributed to
 published sources. OMA hardware validation remains future work; no lab
 access or physical result is assumed.
 
+## 27 December 2026 - evening evidence and mechanical checkpoint
+
+The [22:09:06 IST cutoff](https://github.com/KADHIRAVANEG/OMA/commit/1592f4f8b728692971e3499cb0dc1bf5991fb7b2)
+contains the 24 retained non-merge commits published on 27 December (including
+the history checkpoints), 613 total retained non-merge commits and 192 merged
+PR records. The [end-of-day index](merged-pr-index.md#27-december-2026-end-of-day-continuation)
+records all 18 PRs since the 10:06 cutoff, with exact revisions and merge
+times. Both final exact-head [Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52138676932)
+and [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52138676963)
+workflows passed; 1,310 local Python tests passed.
+
+| Verified changes | Research value and limit |
+| --- | --- |
+| [#184](https://github.com/KADHIRAVANEG/OMA/pull/184) | Preserved the author-review and journal eligibility checkpoint above; private manuscript and correspondence remained private. |
+| [#185](https://github.com/KADHIRAVANEG/OMA/pull/185), [#186](https://github.com/KADHIRAVANEG/OMA/pull/186) | CM5 module connector stack/vertical clearance and USB-C mating reference reviewed. Nominal connector identity is not an installed fit observation. |
+| [#187](https://github.com/KADHIRAVANEG/OMA/pull/187), [#190](https://github.com/KADHIRAVANEG/OMA/pull/190), [#191](https://github.com/KADHIRAVANEG/OMA/pull/191) | Fail closed on incomplete native report scope, incompatible optical verdict inputs and missing traceability requirements. Existing A0 failure and fabrication block remain. |
+| [#188](https://github.com/KADHIRAVANEG/OMA/pull/188), [#189](https://github.com/KADHIRAVANEG/OMA/pull/189), [#193](https://github.com/KADHIRAVANEG/OMA/pull/193) | Separate CM5 normal/recovery power, supported Gen 2 x1 host bridge service and thermal boundaries from the Gigabit pilot and the hypothetical 32 Gb/s directional matched link. No powered assembly or bridge qualification. |
+| [#192](https://github.com/KADHIRAVANEG/OMA/pull/192), [#197](https://github.com/KADHIRAVANEG/OMA/pull/197) | Reject receiver counter combinations inconsistent with qualified payloads or the parser's sequence bounds. Native software controls, not physical BER evidence. |
+| [#194](https://github.com/KADHIRAVANEG/OMA/pull/194), [#195](https://github.com/KADHIRAVANEG/OMA/pull/195), [#196](https://github.com/KADHIRAVANEG/OMA/pull/196) | Source-verified AArch64 socket ABI fallback, four actual isolated local Linux x64 queue-timing acquisitions and stricter probe chronology. In three paused-reader controls seven intact records and 93 missing corresponded to a live count of 93 and a subsequent marker of 93. These are two observation times of the same socket counter, not independent loss instruments or real CM5, copper or optical measurements. |
+| [#198](https://github.com/KADHIRAVANEG/OMA/pull/198), [#199](https://github.com/KADHIRAVANEG/OMA/pull/199) | Native Windows source-only replay matched the frozen JSON and CSV hashes; six raw checkout blobs verified. This is portable review evidence for the specific benchmark, not full Windows toolchain qualification. |
+| [#200](https://github.com/KADHIRAVANEG/OMA/pull/200), [#201](https://github.com/KADHIRAVANEG/OMA/pull/201) | Separate local round-plug passage from admissible lateral clearance; build a four-hole 44 x 12 x 1.6 mm print-only coupon in Blender. The [operator guide](../docs/mechanical/CM5-HOLE-COUPON.md) and [STL](../cad/cm5-fit/oma-cm5-hole-coupon.stl) are available. The Blender-generated 40,284-byte mesh reproduced exactly, with four openings on both faces. No actual print, case fit or PCB manufacturing result; the original fit plate remains unchanged. |
+
+The original frozen JSON study hash remains
+`9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c`.
+The coupon STL has SHA-256
+`8c40b9fa98750f44e0216bd8e420fdf66dff8883d6b21dce95144086ab03ecdb`;
+its digitized geometry is not a measured printing tolerance.
+
+The latest verified mailbox check on 27 December at 13:25 IST found no new
+reply or delivery failure for either the JAEDS or the IJECBE eligibility
+inquiry. No author-private draft changes, manuscript submission, acceptance,
+formal similarity verification or DOI are claimed at this technical cutoff.
+The 15-page reviewed manuscript and venue-gate status remain as documented
+above. Physical prototyping remains future work.
+
 ## Maintaining the history
 
 Keep dated, verified entries in this folder as work proceeds. Keep important
