@@ -45,6 +45,9 @@ Record enclosure, thermal/fan condition, switch background settings and
 config changes. A whole-assembly power experiment needs a separately
 declared boundary for both variants; do not add vendor typical watts.
 
+Separate the normal-power and recovery-boot source qualification using the
+[CM5 power and recovery readiness note](CM5-POWER-RECOVERY.md).
+
 ## One controlled service profile
 
 - Isolated, untagged test segment with no default route on the test NICs;
