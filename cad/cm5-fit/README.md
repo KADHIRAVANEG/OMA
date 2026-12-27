@@ -53,7 +53,10 @@ The reference archive SHA-256 is
 This repository contains no copied vendor schematic, layout, or STEP model.
 
 For a candidate chassis, use the [mounting-pitch rejection screen](../../docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md)
-to identify spacing conflicts before printing the full gauge.
+to identify spacing conflicts before printing the full gauge. For actual prints,
+record single-hole passage separately from the
+[outer hole-form bound](../../docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md#a-passing-round-plug-is-not-a-hole-form-measurement);
+plug size alone cannot establish lateral clearance.
 
 Before any chassis trial, print the [true-size orientation card](../../docs/mechanical/OMA-CM5-R2-ORIENTATION-CARD.pdf)
 and fix the top face, front connector edge and asymmetric corner. Four
