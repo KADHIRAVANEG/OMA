@@ -5,9 +5,13 @@ Copyright © 2026 Kadhiravan EG. All Rights Reserved.
 ## Hardware evidence audit
 
 Run `python tools/audit_traceability.py`. The audit checks file references in the
-requirements matrix and lists rows whose actual evidence is unavailable. Current
-result: 23 requirements, no missing reference files, 12 rows with unavailable
-evidence. Existing files do not establish that acceptance criteria passed. This
+requirements matrix and lists rows whose actual evidence is unavailable.
+It also checks that each requirement ID in the separate hardware requirements
+table and each of the five declared verification gates occurs exactly once;
+missing, malformed, duplicate or ambiguous rows cannot certify reference
+integrity. Current result: 23 rows (18 requirements and five verification
+gates), no missing reference files, 11 rows with unavailable evidence.
+Existing files do not establish that acceptance criteria passed. This
 command grants no fabrication or physical-validation status.
 
 ## Reproducibility and analytical checks
