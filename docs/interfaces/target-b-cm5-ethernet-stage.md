@@ -47,6 +47,8 @@ declared boundary for both variants; do not add vendor typical watts.
 
 Separate the normal-power and recovery-boot source qualification using the
 [CM5 power and recovery readiness note](CM5-POWER-RECOVERY.md).
+The [CM5 thermal and host-service boundary](CM5-THERMAL-BOUNDARY.md)
+adds the cooling/host diagnostic requirements and their limits.
 
 ## One controlled service profile
 
