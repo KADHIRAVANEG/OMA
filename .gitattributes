@@ -5,3 +5,6 @@ src/oma/matched_link.py text eol=lf
 src/oma/matched_link_audit.py text eol=lf
 src/oma/matched_link_manifest.py text eol=lf
 src/oma/models.py text eol=lf
+
+# Preserve the exact printable blank record bytes.
+docs/mechanical/OMA-CM5-R2-FIT-RECORD.pdf binary
