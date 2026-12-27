@@ -36,3 +36,20 @@ def test_scalar_power_screen_cannot_rank_sampled_separation() -> None:
 
     assert gains == [F(1, 4), F(1, 4), F(1, 8)]
     assert separations == [F(1, 4), F(0), F(1, 8)]
+
+
+def test_equal_isolated_leak_power_does_not_fix_detected_power() -> None:
+    # Constructed normalized fields, not a calibrated channel or error model.
+    desired = F(1)
+    leak = F(1, 10)
+    alone_ratio = leak**2 / desired**2
+    assert alone_ratio == F(1, 100)
+    assert 10 * log10(float(alone_ratio)) == -20
+    # Real aligned/opposed fields are the analytic coherent extrema;
+    # orthogonal quadrature has zero cross term, as does the averaged case.
+    low = (desired - leak) ** 2
+    high = (desired + leak) ** 2
+    zero_cross = desired**2 + leak**2
+    assert (low, zero_cross, high) == (F(81, 100), F(101, 100), F(121, 100))
+    assert round(10 * log10(float(low)), 3) == -0.915
+    assert round(10 * log10(float(high)), 3) == 0.828
