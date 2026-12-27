@@ -22,6 +22,35 @@ def _witness(counter_hex: str | None) -> dict[str, object]:
     }
 
 
+@pytest.mark.parametrize("machine", ["x86_64", "aarch64"])
+def test_known_linux_socket_abi_without_python_constant(monkeypatch, machine) -> None:
+    monkeypatch.delattr(socket, "SO_RXQ_OVFL", raising=False)
+    monkeypatch.setattr(rxq.platform, "machine", lambda: machine)
+    monkeypatch.setattr(sys, "maxsize", (1 << 63) - 1)
+    assert rxq.option() == 40
+
+
+@pytest.mark.parametrize(
+    "machine,maxsize",
+    [("aarch64", (1 << 31) - 1), ("armv7l", (1 << 31) - 1), ("mips64", (1 << 63) - 1)],
+)
+def test_missing_python_constant_does_not_guess_unknown_abi(monkeypatch, machine, maxsize) -> None:
+    monkeypatch.delattr(socket, "SO_RXQ_OVFL", raising=False)
+    monkeypatch.setattr(rxq.platform, "machine", lambda: machine)
+    monkeypatch.setattr(sys, "maxsize", maxsize)
+    with pytest.raises(ValueError, match="unavailable on this Python/architecture"):
+        rxq.option()
+
+
+def test_python_constant_preferred_and_nonlinux_still_refused(monkeypatch) -> None:
+    monkeypatch.setattr(socket, "SO_RXQ_OVFL", 99, raising=False)
+    monkeypatch.setattr(rxq.platform, "machine", lambda: "unknown")
+    assert rxq.option() == 99
+    monkeypatch.setattr(sys, "platform", "darwin")
+    with pytest.raises(ValueError, match="requires Linux"):
+        rxq.option()
+
+
 def test_counter_absence_and_exact_uint32_reconciliation() -> None:
     assert rxq.reconcile(_witness(None), "forward", 100, 9) == {
         "socket_drop_counter": None,
