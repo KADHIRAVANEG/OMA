@@ -65,3 +65,8 @@ For an installed module and enclosure, independently check the
 [vertical-clearance evidence](../../docs/mechanical/CM5-VERTICAL-CLEARANCE.md).
 The two documented connector stacks trade underneath clearance against
 above-module room; the flat gauge cannot establish either.
+
+For the USB-C power access opening, check the
+[reference connector identity and mating datum](../../docs/mechanical/CM5-USB-C-MATING.md).
+The nominal footprint model and the component identity fields differ;
+the flat gauge cannot certify a fully seated cable.
