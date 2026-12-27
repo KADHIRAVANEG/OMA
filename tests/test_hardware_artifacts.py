@@ -120,3 +120,88 @@ def test_summary_never_promotes_a_rule_or_optical_pass_to_hardware_release(tmp_p
     drc_path.write_text(json.dumps(drc))
     with pytest.raises(KeyError):
         summarize(tmp_path)
+
+
+def test_native_summary_refuses_ambiguous_or_incomplete_scope(tmp_path):
+    import runpy
+    import shutil
+
+    import pytest
+
+    module = runpy.run_path(str(ROOT / "tools/record_hardware_evidence.py"))
+    for name in module["INPUTS"] + module["REPORTS"]:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, path)
+    summarize = module["summarize"]
+    original = summarize(tmp_path)
+    assert original["design_rule_checks"]["status"] == "PASS"
+
+    for kind, name in zip(("erc", "drc"), module["NATIVE_ANALYTICAL_REPORTS"][:2], strict=True):
+        path = tmp_path / name
+        content = path.read_text()
+        for severities in ([], ["warning"], ["error"], ["error", "warning", "error"], None):
+            data = json.loads(content)
+            data["included_severities"] = severities
+            path.write_text(json.dumps(data))
+            with pytest.raises(ValueError, match="must include error and warning"):
+                summarize(tmp_path)
+        for field in ("$schema", "source"):
+            data = json.loads(content)
+            data[field] = "wrong"
+            path.write_text(json.dumps(data))
+            with pytest.raises(ValueError, match=f"Unexpected {kind.upper()}"):
+                summarize(tmp_path)
+        # Contradictory repeated finding fields (nested for ERC) must not
+        # silently resolve to the last empty list.
+        duplicate = content.replace(
+            '"violations": []', '"violations": [{"type": "synthetic"}], "violations": []'
+        )
+        assert duplicate != content
+        path.write_text(duplicate)
+        with pytest.raises(ValueError, match="Duplicate report field: violations"):
+            summarize(tmp_path)
+        path.write_text(content)
+
+    budget_path = tmp_path / module["NATIVE_ANALYTICAL_REPORTS"][2]
+    budget = budget_path.read_text()
+    duplicate = budget.replace(
+        '"window_closed": false', '"window_closed": true, "window_closed": false'
+    )
+    assert duplicate != budget
+    budget_path.write_text(duplicate)
+    with pytest.raises(ValueError, match="Duplicate report field: window_closed"):
+        summarize(tmp_path)
+    budget_path.write_text(budget.replace('"window_closed": false', '"window_closed": NaN'))
+    with pytest.raises(ValueError, match="Nonfinite report constant"):
+        summarize(tmp_path)
+    budget_path.write_text(budget)
+    assert summarize(tmp_path) == original
+
+
+def test_verify_refuses_duplicate_saved_manifest(tmp_path):
+    import runpy
+    import shutil
+    import subprocess
+    import sys
+
+    tool = "tools/record_hardware_evidence.py"
+    module = runpy.run_path(str(ROOT / tool))
+    for name in module["INPUTS"] + module["REPORTS"] + [module["RECORD"], tool]:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, path)
+    command = [sys.executable, str(tmp_path / tool), "--verify"]
+    subprocess.run(command, check=True)
+    manifest = tmp_path / module["RECORD"]
+    original = manifest.read_text()
+    mutated = original.replace(
+        '"hardware_validation": "Not available"',
+        '"hardware_validation": "synthetic claimed pass", "hardware_validation": "Not available"',
+    )
+    assert mutated != original
+    manifest.write_text(mutated)
+    result = subprocess.run(command, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "Duplicate report field: hardware_validation" in result.stderr
+    assert manifest.read_text() == mutated
