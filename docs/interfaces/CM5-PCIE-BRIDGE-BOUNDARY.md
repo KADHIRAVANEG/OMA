@@ -89,6 +89,11 @@ identifies the four reference retention datums. An exact endpoint card,
 retainer, installed clearance and optical connector service path are still
 required; the nominal host-card form factor does not establish those gates.
 
+The [local M.2 power allocation review](CM5-M2-POWER-BOUNDARY.md)
+separately identifies the shared reference rail and the upstream
+power constraint. Do not use the regulator's component current rating
+as the optical endpoint allocation or as a measured rail capability.
+
 ## Primary references
 
 - Raspberry Pi [CM5 datasheet RP-008180-DS-9](https://pip-assets.raspberrypi.com/categories/944-raspberry-pi-compute-module-5/documents/RP-008180-DS-9-cm5-datasheet.pdf),

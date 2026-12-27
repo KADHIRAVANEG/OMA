@@ -101,6 +101,11 @@ for these cases. This is not a wiring procedure, boot command, flashing
 authorization, PCB release or physical acceptance. The matched-link
 simulation and existing board-fit geometry remain unchanged.
 
+For a selected future PCIe optical endpoint, separately consider the
+[reference M.2 local power allocation](CM5-M2-POWER-BOUNDARY.md); it
+is a shared rail drawing from the same main supply, not a separate
+PSU budget or a qualified recovery load.
+
 ## Primary references
 
 - Raspberry Pi, [CM5IO datasheet RP-008182-DS-3](https://pip-assets.raspberrypi.com/categories/1097-raspberry-pi-compute-module-5-io-board/documents/RP-008182-DS-3-cm5io-datasheet.pdf),
