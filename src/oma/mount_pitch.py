@@ -180,3 +180,44 @@ def screen_four_support_heights(sites: tuple[SupportSite, ...], gap_upper: int) 
     return SeatingCheck(
         "obstruction" if residual > allowance else "no_obstruction", residual, allowance
     )
+
+
+@dataclass(frozen=True)
+class VerticalInterval:
+    """Conservative vertical bounds in integer micrometres, common datum."""
+
+    lower: int
+    upper: int
+
+    def __post_init__(self) -> None:
+        if type(self.lower) is not int or type(self.upper) is not int:
+            raise ValueError("vertical bounds require integer micrometres")
+        if self.lower > self.upper:
+            raise ValueError("vertical lower bound must not exceed upper bound")
+
+
+@dataclass(frozen=True)
+class LocalVerticalGap:
+    state: Literal["obstruction", "clear_within_bounds", "unresolved"]
+    gap_lower: int
+    gap_upper: int
+
+
+def screen_local_vertical_gap(
+    assembly_top: VerticalInterval, opposing_bottom: VerticalInterval, required_gap: int
+) -> LocalVerticalGap:
+    """Check a single overlapping section, not the full assembly.
+
+    Caller must establish XY overlap, common datum, actual configuration
+    and conservative surface bounds. No result establishes thermal,
+    connector mating, access or whole-enclosure qualification.
+    """
+    if type(required_gap) is not int or required_gap < 0:
+        raise ValueError("nonnegative integer required gap required")
+    lower = opposing_bottom.lower - assembly_top.upper
+    upper = opposing_bottom.upper - assembly_top.lower
+    if upper < required_gap:
+        return LocalVerticalGap("obstruction", lower, upper)
+    if lower >= required_gap:
+        return LocalVerticalGap("clear_within_bounds", lower, upper)
+    return LocalVerticalGap("unresolved", lower, upper)

@@ -60,3 +60,8 @@ and fix the top face, front connector edge and asymmetric corner. Four
 unlabelled case mounts can coincide under a wrong pose; the
 [orientation and pitch guide](../../docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md#orientation-is-a-separate-gate)
 explains the rejection control. No geometry or physical qualification changed.
+
+For an installed module and enclosure, independently check the
+[vertical-clearance evidence](../../docs/mechanical/CM5-VERTICAL-CLEARANCE.md).
+The two documented connector stacks trade underneath clearance against
+above-module room; the flat gauge cannot establish either.
