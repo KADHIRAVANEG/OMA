@@ -35,6 +35,10 @@ on a real chassis, printed at 100% in millimeters. Verify the actual printed
 hole diameter and enclosure clearances. It is not an electrically functional
 part, structural/thermal qualification, or a drawing for a PCB fabricator.
 
+Before printing the full gauge, the separate [44 x 12 mm hole coupon](../../docs/mechanical/CM5-HOLE-COUPON.md)
+allows nominal through-hole clearance trials on a small print. The coupon is
+not a dimensional calibration or full-board fit certificate.
+
 Generate the STL and Blender source with Blender 4.3.2:
 
 ```sh
