@@ -153,6 +153,13 @@ def check_measurement_window(source: BinaryIO, max_report_gap_ms: int) -> dict[s
                 raise ValueError("payload mismatch increment exceeds compared bits")
             if delta["good"] + delta["reorder"] + delta["crc"] > delta["frames"]:
                 raise ValueError("disjoint frame outcome increments exceed candidate frames")
+            # Both qualified outcomes require exactly zero payload mismatches.
+            # Every CRC-good unqualified candidate has at least one mismatch;
+            # CRC-bad candidates can have zero (e.g. only the CRC bytes differ).
+            unqualified = delta["frames"] - delta["good"] - delta["reorder"]
+            minimum_errors = unqualified - delta["crc"]
+            if not minimum_errors <= delta["errors"] <= PAYLOAD_BITS * unqualified:
+                raise ValueError("payload mismatch increment contradicts frame outcomes")
         # Both counters are reset together and incremented once per candidate.
         # One full uint32 frame-counter cycle advances uint64 bits by 2^41.
         # That modulus also divides 2^64, so older overflow cannot break

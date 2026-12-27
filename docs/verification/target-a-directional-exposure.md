@@ -147,6 +147,15 @@ in [mega2560.c](../../firmware/src/mega2560.c):
   the selected nonwrapping interval. Their total cannot exceed the increase
   in `frames`. A payload mismatch that nevertheless has a matching
   payload CRC need not be counted in any of the three categories.
+- Let U be the increase in frames minus the increases in good and
+  reorder, and C the increase in crc. The actual firmware requires zero
+  payload mismatch bits for both qualified sequence outcomes. Each
+  remaining CRC-good candidate contributes at least one mismatch bit;
+  a CRC-bad candidate may contribute none (only the CRC bytes may differ).
+  Consequently the mismatch increment E must satisfy
+  U - C <= E <= 512 * U, inclusive, in addition to the disjoint-outcome
+  constraint C <= U. This is a necessary counter consistency check,
+  not a reconstruction of individual frames or wire errors.
 - Gap/header/UART/overrun counts are distinct event indicators. Do not
   add them to a physical bit error numerator. `txseq` is queued-frame
   progress, not proof of physical transmission.
@@ -158,6 +167,13 @@ ordinary byte-integrity check accepts these constructed records; the
 measurement-window mode rejects them. A valid control with five new
 candidates, 2560 compared bits, two newly good, one reordered, one CRC
 failure and one other mismatch is consistent but not error-free.
+Additional sealed synthetic controls show the tighter constraint: one
+newly good frame cannot account for one mismatch; one candidate with
+zero qualified outcomes, zero CRC failures and zero mismatches is
+impossible; a CRC failure with zero payload mismatches is permitted.
+Two CRC-good unqualified candidates require at least two mismatch bits.
+These checks use only within-window increments, preserving the prior-wrap
+scope of absolute counter checks.
 
 The mode reports local interval and exact deltas for review, never
 automatically declares a service pass, a BER estimate, or calibrated

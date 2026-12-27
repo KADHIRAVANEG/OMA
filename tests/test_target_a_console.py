@@ -161,6 +161,40 @@ def test_rehashed_semantic_contradictions_are_rejected(changes, message) -> None
         check_measurement_window(BytesIO(raw), 1500)
 
 
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"frames": 13, "bits": 6656, "good": 13, "errors": 1},
+        {"frames": 13, "bits": 6656, "reorder": 1, "errors": 1},
+        {"frames": 13, "bits": 6656, "errors": 0},
+        {"frames": 14, "bits": 7168, "good": 13, "crc": 1, "errors": 513},
+        {"frames": 15, "bits": 7680, "crc": 1, "errors": 1},
+    ],
+)
+def test_mismatch_count_must_agree_with_qualified_frame_outcomes(changes) -> None:
+    raw = _window_report(10) + _window_report(11, ms=2000, **changes)
+    assert check_capture(BytesIO(raw))["records"] == 2
+    with pytest.raises(ValueError, match="payload mismatch increment contradicts frame outcomes"):
+        check_measurement_window(BytesIO(raw), 1500)
+
+
+@pytest.mark.parametrize(
+    "changes,expected",
+    [
+        ({"frames": 13, "bits": 6656, "crc": 1}, 0),
+        ({"frames": 13, "bits": 6656, "crc": 1, "errors": 512}, 512),
+        ({"frames": 13, "bits": 6656, "errors": 1}, 1),
+        ({"frames": 13, "bits": 6656, "errors": 512}, 512),
+        ({"frames": 14, "bits": 7168, "good": 13, "reorder": 1}, 0),
+        ({"frames": 15, "bits": 7680, "crc": 1, "errors": 2}, 2),
+        ({"frames": 15, "bits": 7680, "crc": 1, "errors": 1536}, 1536),
+    ],
+)
+def test_mismatch_bounds_allow_crc_only_failures_and_inclusive_edges(changes, expected) -> None:
+    raw = _window_report(10) + _window_report(11, ms=2000, **changes)
+    assert check_measurement_window(BytesIO(raw), 1500)["delta_errors"] == expected
+
+
 @pytest.mark.parametrize("offset", [1, 512])
 def test_measurement_window_rejects_constant_impossible_counter_offset(offset: int) -> None:
     # Both records have correct CRCs, consecutive ordinals and consistent
