@@ -18,9 +18,11 @@ def option() -> int:
     value = getattr(socket, "SO_RXQ_OVFL", None)
     if type(value) is int:
         return value
-    # Python may omit the Linux option. The x86-64 Linux UAPI value is 40;
-    # don't guess on other architectures that lack the Python constant.
-    if platform.machine() == "x86_64":
+    # Linux v6.12 asm-generic/socket.h defines 40; the ARM64 UAPI
+    # inherits that mandatory header (no arch override), including the
+    # Raspberry Pi rpi-6.12.y source. Restrict fallback to known ABIs.
+    machine = platform.machine()
+    if machine == "x86_64" or (machine == "aarch64" and sys.maxsize > 2**32):
         return 40
     raise ValueError("SO_RXQ_OVFL unavailable on this Python/architecture")
 

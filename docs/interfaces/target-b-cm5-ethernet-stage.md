@@ -236,9 +236,19 @@ queue counter independently visible during the IPv4 rehearsal. Linux
 `SO_RXQ_OVFL` is a cumulative uint32 drop count attached to a received
 datagram as ancillary data ([socket(7)](https://man7.org/linux/man-pages/man7/socket.7.html)).
 The option is enabled before offers begin on fresh, private connected
-sockets. On x86-64, if the Python socket module lacks the constant,
-the [Linux UAPI value](https://github.com/torvalds/linux/blob/master/include/uapi/asm-generic/socket.h)
-is used. Other systems without the constant are refused, not guessed.
+sockets. On x86-64 and 64-bit AArch64 Linux (the intended CM5 host
+architecture), if Python omits the constant, use UAPI option 40.
+The [Linux v6.12 generic header](https://github.com/torvalds/linux/blob/v6.12/include/uapi/asm-generic/socket.h)
+defines that value; its [mandatory header list](https://github.com/torvalds/linux/blob/v6.12/include/uapi/asm-generic/Kbuild)
+and [wrapper generation](https://github.com/torvalds/linux/blob/v6.12/scripts/Makefile.asm-headers)
+select the generic header for ARM64, which has no socket.h override.
+The [Raspberry Pi 6.12 kernel source](https://github.com/raspberrypi/linux/blob/rpi-6.12.y/include/uapi/asm-generic/socket.h)
+was independently checked to use the same definition and fallback.
+Other ABIs without the Python constant are refused, including a
+32-bit process reporting aarch64. This is a source-backed selection,
+not a live ARM64 result. The actual installed CM5 kernel and Python
+must still accept the option and produce valid ancillary data in an
+isolated rehearsal; the current native replay is x86-64 only.
 
 A receiver which drains datagrams already queued before overflow may
 never see a counter in those reads. After the sender has stopped, the
