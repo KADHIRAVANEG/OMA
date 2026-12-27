@@ -113,3 +113,18 @@ The same refresh includes host tests that finish a frame before acknowledging a
 pause and require a fresh transmit-complete observation before admitting local
 receive reset. AVR binary was rebuilt. The two-endpoint synchronized measurement
 procedure remains unverified, and local diagnostics cannot replace a peer witness.
+
+### Native report scope integrity
+
+The historical summary previously accepted a synthetic DRC report restricted
+to warnings and a contradictory repetition of the violations field whose
+last value was empty. Neither should be interpreted as a clean report for
+the declared error-and-warning check. The reader now rejects duplicate JSON
+fields (including nested findings and the saved manifest), nonstandard
+nonfinite constants, wrong
+native report schema/source and severity lists missing either errors or
+warnings. This is a validation of the recorded report format and declared
+scope only; ignored-check settings and report provenance still require
+review. The original report files and saved evidence record are unchanged.
+See `tests/test_hardware_artifacts.py` for the temporary-copy negative
+controls. No new native-tool or physical results are asserted.

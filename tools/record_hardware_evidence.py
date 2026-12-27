@@ -39,9 +39,48 @@ REPORTS = NATIVE_ANALYTICAL_REPORTS + [
 RECORD = "docs/verification/artifact-evidence.json"
 
 
+def _unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate report field: {key}")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError(f"Nonfinite report constant: {value}")
+
+
+def _read_report(path: Path) -> dict:
+    result = json.loads(
+        path.read_text(), object_pairs_hook=_unique_fields, parse_constant=_reject_constant
+    )
+    if not isinstance(result, dict):
+        raise ValueError(f"Report must be an object: {path.name}")
+    return result
+
+
+def _require_native_scope(report: dict, kind: str, source: str) -> None:
+    if report.get("$schema") != f"https://schemas.kicad.org/{kind}.v1.json":
+        raise ValueError(f"Unexpected {kind.upper()} report schema")
+    if report.get("source") != source:
+        raise ValueError(f"Unexpected {kind.upper()} report source")
+    severities = report.get("included_severities")
+    if (
+        not isinstance(severities, list)
+        or not all(isinstance(severity, str) for severity in severities)
+        or len(set(severities)) != len(severities)
+        or not {"error", "warning"}.issubset(severities)
+    ):
+        raise ValueError(f"{kind.upper()} must include error and warning severities")
+
+
 def summarize(root: Path) -> dict:
     """Compute independent results; an absent or malformed report cannot pass."""
-    erc, drc, budget = (json.loads((root / path).read_text()) for path in NATIVE_ANALYTICAL_REPORTS)
+    erc, drc, budget = (_read_report(root / path) for path in NATIVE_ANALYTICAL_REPORTS)
+    _require_native_scope(erc, "erc", "oma_link_adapter.kicad_sch")
+    _require_native_scope(drc, "drc", "oma_link_adapter.kicad_pcb")
     if not erc["sheets"]:
         raise ValueError("ERC report must contain at least one sheet")
     if not all(isinstance(sheet["violations"], list) for sheet in erc["sheets"]):
@@ -104,7 +143,7 @@ def main() -> None:
     report = summarize(ROOT)
     destination = ROOT / RECORD
     if args.refresh_verdicts or args.verify:
-        previous = json.loads(destination.read_text())
+        previous = _read_report(destination)
         if previous["inputs_sha256"] != report["inputs_sha256"]:
             raise SystemExit("Design inputs changed; rerun the documented native checks.")
         if args.verify:
