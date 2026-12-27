@@ -160,6 +160,11 @@ def check_measurement_window(source: BinaryIO, max_report_gap_ms: int) -> dict[s
             minimum_errors = unqualified - delta["crc"]
             if not minimum_errors <= delta["errors"] <= PAYLOAD_BITS * unqualified:
                 raise ValueError("payload mismatch increment contradicts frame outcomes")
+            # The firmware advances the expected sequence only on a
+            # payload-qualified in-order/ahead candidate. The unsigned
+            # forward delta must be strictly below the uint32 half range.
+            if delta["gaps"] > ((1 << 31) - 1) * delta["good"]:
+                raise ValueError("sequence gap increment contradicts qualified forward frames")
         # Both counters are reset together and incremented once per candidate.
         # One full uint32 frame-counter cycle advances uint64 bits by 2^41.
         # That modulus also divides 2^64, so older overflow cannot break

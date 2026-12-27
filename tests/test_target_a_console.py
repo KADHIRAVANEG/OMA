@@ -195,6 +195,28 @@ def test_mismatch_bounds_allow_crc_only_failures_and_inclusive_edges(changes, ex
     assert check_measurement_window(BytesIO(raw), 1500)["delta_errors"] == expected
 
 
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"gaps": 1},
+        {"frames": 13, "bits": 6656, "reorder": 1, "gaps": 1},
+        {"frames": 13, "bits": 6656, "crc": 1, "gaps": 1},
+        {"frames": 13, "bits": 6656, "good": 13, "gaps": 1 << 31},
+    ],
+)
+def test_impossible_sequence_gap_increment_is_rejected(changes) -> None:
+    raw = _window_report(10) + _window_report(11, ms=2000, **changes)
+    assert check_capture(BytesIO(raw))["records"] == 2
+    with pytest.raises(ValueError, match="sequence gap increment contradicts"):
+        check_measurement_window(BytesIO(raw), 1500)
+
+
+@pytest.mark.parametrize("gap", [0, (1 << 31) - 1])
+def test_qualified_forward_sequence_gap_inclusive_edge(gap: int) -> None:
+    raw = _window_report(10) + _window_report(11, ms=2000, frames=13, bits=6656, good=13, gaps=gap)
+    assert check_measurement_window(BytesIO(raw), 1500)["delta_gaps"] == gap
+
+
 @pytest.mark.parametrize("offset", [1, 512])
 def test_measurement_window_rejects_constant_impossible_counter_offset(offset: int) -> None:
     # Both records have correct CRCs, consecutive ordinals and consistent
