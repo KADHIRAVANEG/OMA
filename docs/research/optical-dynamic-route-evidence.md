@@ -68,6 +68,53 @@ Reproduce the scalar screen and all four symbol histories from the root:
 PYTHONPATH=src python -m pytest -q tests/test_optical_dynamic_control.py
 ```
 
+## Neighbor activity is a separate qualification condition
+
+[Rubuls et al., IEEE Access 14, 129103-129119 (2026), DOI](https://doi.org/10.1109/ACCESS.2026.3725486)
+([publisher abstract](https://ieeexplore.ieee.org/document/11660440)) modeled
+parallel 1550 nm polymer guides with a 224 GBaud PAM4 signal. Their modeled
+interference depends on guide spacing, overlap length and polarization; a
+crosstalk figure is insufficient without the received power, channel loss and
+receiver noise. This is simulation prior art, not a measured 224 GBaud PCB
+link or a transferable spacing requirement. A distinct analysis by
+[Duong et al., IEEE TVLSI 24(7), 2475-2487 (2016), DOI](https://doi.org/10.1109/TVLSI.2015.2511039)
+([institutional abstract](https://repository.hkust.edu.hk/ir/Record/1783.1-77765))
+includes coherent and incoherent interference in microresonator-based
+interconnects; its component or network results do not characterize OMA.
+
+A simple constructed example explains why isolated leakage power alone
+cannot guarantee receiver margin. Normalize the desired field amplitude to
+one. A co-polarized same-frequency interfering field of amplitude 0.1 would
+deliver 1% of the desired power (-20 dB) if tested alone. With both fields
+present, ideal square-law detection gives normalized instantaneous power
+`1.01 + 0.2*cos(phase)`, spanning 0.81 to 1.21. An incoherent or sufficiently
+averaged beat term instead gives mean power 1.01, not an instantaneous bound.
+The corresponding coherent extrema are about -0.915 dB and +0.828 dB
+relative to the desired field alone. These are invented normalized field
+values, not a link penalty, BER prediction, launch specification or OMA
+measurement. The example does not assume that a particular polymer path
+is coherent or that the physical receiver follows the toy.
+
+For a later authorized array experiment, keep the victim path, receiver,
+launch, alignment, temperature and useful service fixed. Compare independently:
+
+| Neighbor configuration | Comparison purpose |
+| --- | --- |
+| Off | Isolated reference; retain noise, loss and actual error exposure |
+| Powered, unmodulated | Distinguish a powered background from active modulation |
+| Independently modulated | Record the applied pattern and victim sampling/error response |
+| Matched driven nonadjacent control, if available | Help separate local optical coupling from shared thermal/electrical changes |
+
+Use the same calibrated power reference, record actual relative source
+wavelength/coherence and polarization configuration where applicable,
+retain the matched dynamic capture and directional bit exposure, and
+repeat at justified channel/temperature corners. Recheck launch and
+victim service rather than assuming the neighbor does not change either.
+No single favorable configuration establishes simultaneous qualified
+payload across the bundle. Link-level margin, error qualification and
+system energy remain separate evidence gates. No fabrication or lab
+measurements have been performed.
+
 ## Future route worksheet and decision
 
 For a selected directional link, fill one row per physical operating
@@ -76,7 +123,7 @@ Do not construct a row by borrowing another route's best measurement.
 
 | Required entry | What to retain |
 | --- | --- |
-| Physical configuration | Specimen and lot ID, actual length and geometry, direction, layer and end treatment, connector state |
+| Physical configuration | Specimen and lot ID, actual length and geometry, direction, layer and end treatment, connector state, neighboring route activity if applicable |
 | Optical conditions | Wavelength/source spectrum, input launch/offset, collection, fixed reference planes, operating temperature and stress state |
 | Steady screen | Loss interval and measurement reference, launch/receive metric, sensitivity/overload and channel cap with sourced applicability |
 | Dynamic screen | Pulse/transfer response or eye evidence, measurement/instrument reference, matched wavelength, launch/offset and collection; report uncertainty and bandwidth definition |
