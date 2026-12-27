@@ -26,6 +26,19 @@ enclosure clearance, thermal performance or PCB manufacture.
    actual chassis without forcing fasteners, then verify all intended mounts
    together and inspect connectors, cable approach and component clearance.
 
+The [blank A4 four-post fit record](OMA-CM5-R2-FIT-RECORD.pdf) is intended
+for an actual supervised unpowered inspection, not a geometry template.
+It records the four stock case IDs, actual hole and shaft limits,
+separate frame and measurement uncertainty, individual passage and
+the separate simultaneous-fit and seating observations. Never treat a
+blank numeric cell as zero. Retain evidence references for the recorded bounds.
+To rebuild the record (ReportLab 4.4.10 used for the checked output):
+
+```sh
+PYTHONPATH=src python cad/cm5-fit/build_fit_record.py docs/mechanical/OMA-CM5-R2-FIT-RECORD.pdf
+pytest -q tests/test_cm5_fit_record.py
+```
+
 ## Synthetic example
 
 For two nominal 2.70 mm holes and 2.50 mm pins, each center can shift at most
