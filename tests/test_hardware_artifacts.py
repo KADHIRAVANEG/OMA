@@ -110,6 +110,19 @@ def test_summary_never_promotes_a_rule_or_optical_pass_to_hardware_release(tmp_p
     budget["optical_reference_budget"]["window_closed"] = True
     budget["release_blockers"] = []
     budget_path.write_text(json.dumps(budget))
+    # A self-proclaimed pass contradicting the unchanged reference parameters
+    # cannot be summarized, even in a freshly generated evidence record.
+    with pytest.raises(ValueError, match="Optical reference replay mismatch"):
+        summarize(tmp_path)
+
+    from oma.engineering import report
+
+    design_path = tmp_path / module["INPUTS"][0]
+    design = json.loads(design_path.read_text())
+    design["optical"]["assumed_extra_loss_db"] = 3.5
+    design_path.write_text(json.dumps(design))
+    budget = report(design)
+    budget_path.write_text(json.dumps(budget))
     result = summarize(tmp_path)
     assert result["requirement_closure"]["reference_optical_window_A05"] == "PASS"
     assert result["requirement_closure"]["status"] == "BLOCKED"
@@ -205,3 +218,53 @@ def test_verify_refuses_duplicate_saved_manifest(tmp_path):
     assert result.returncode != 0
     assert "Duplicate report field: hardware_validation" in result.stderr
     assert manifest.read_text() == mutated
+
+
+def test_optical_reference_replay_rejects_wrong_derived_fields(tmp_path):
+    import runpy
+    import shutil
+
+    import pytest
+
+    from oma.engineering import report
+
+    module = runpy.run_path(str(ROOT / "tools/record_hardware_evidence.py"))
+    for name in module["INPUTS"] + module["REPORTS"]:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, path)
+    summarize = module["summarize"]
+    budget_path = tmp_path / module["REPORTS"][2]
+    original = budget_path.read_text()
+    for section, key, bad in (
+        ("optical_reference_budget", "overload_reserve_db", 2.4),
+        ("optical_reference_budget", "received_min_dbm", True),
+        ("optical_reference_budget", "window_closed", 0),
+        ("optical_reference_loss_window", "min_total_added_loss_db", 0),
+        ("optical_reference_loss_window", "assumed_added_loss_meets_window", True),
+        ("optical_reference_loss_window", "nonnegative_window_exists", 1),
+    ):
+        budget = json.loads(original)
+        budget[section][key] = bad
+        budget_path.write_text(json.dumps(budget))
+        with pytest.raises(ValueError, match="Optical reference replay mismatch"):
+            summarize(tmp_path)
+    # Changing the registered assumption without regenerating the optical
+    # calculations is also rejected, including close-to-boundary cases.
+    budget_path.write_text(original)
+    design_path = tmp_path / module["INPUTS"][0]
+    design = json.loads(design_path.read_text())
+    for loss, closed in ((2.899999999, False), (2.9, True), (4.1, True), (4.100000001, False)):
+        design["optical"]["assumed_extra_loss_db"] = loss
+        design_path.write_text(json.dumps(design))
+        budget = report(design)
+        budget_path.write_text(json.dumps(budget))
+        result = summarize(tmp_path)
+        assert result["requirement_closure"]["reference_optical_window_A05"] == (
+            "PASS" if closed else "FAIL"
+        )
+        assert result["requirement_closure"]["status"] == "BLOCKED"
+        assert result["fabrication_release"] == "NOT RELEASED"
+    budget_path.write_text(original)
+    with pytest.raises(ValueError, match="Optical reference replay mismatch"):
+        summarize(tmp_path)
