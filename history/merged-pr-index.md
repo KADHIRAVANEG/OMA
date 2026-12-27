@@ -228,3 +228,35 @@ first-parent entries and 174 merged PR records.
 | 2026-12-27 06:01:46 | [#181](https://github.com/KADHIRAVANEG/OMA/pull/181) - Verify historical replay provenance | [`0cb328657d`](https://github.com/KADHIRAVANEG/OMA/commit/0cb328657d3d50193cad11b516d6bc8ddca82c18) |
 | 2026-12-27 08:08:18 | [#182](https://github.com/KADHIRAVANEG/OMA/pull/182) - Test practical saving sensitivity to shared system power | [`9870ee9a66`](https://github.com/KADHIRAVANEG/OMA/commit/9870ee9a66edf56dfb43e8b641629ce085f52c77) |
 | 2026-12-27 10:06:48 | [#183](https://github.com/KADHIRAVANEG/OMA/pull/183) - Distinguish parallel optical crosstalk from isolated route qualification | [`f657108a49`](https://github.com/KADHIRAVANEG/OMA/commit/f657108a491450cdc8a21f139e99f9b9752b2067) |
+
+
+## 27 December 2026 end-of-day continuation
+
+Later snapshot: [`1592f4f8b728692971e3499cb0dc1bf5991fb7b2`](https://github.com/KADHIRAVANEG/OMA/commit/1592f4f8b728692971e3499cb0dc1bf5991fb7b2)
+at 22:09:06 IST. There are 18 additional non-merge commits since the
+10:06 cutoff, for 613 retained non-merge commits, 201 first-parent entries
+and 192 merged PR records (187 explicit merge messages and five earlier
+squashed PR references). The 27 December local day has 24 retained non-merge
+commits by committer timestamp. No additional commits are represented by
+the merge entries or by these documentation cutoffs.
+
+| Date/time (IST) | Change | Main revision |
+| --- | --- | --- |
+| 2026-12-27 10:53:46 | [#184](https://github.com/KADHIRAVANEG/OMA/pull/184) - Record December 27 research evidence and author-review checkpoint | [`b1afeb7a68`](https://github.com/KADHIRAVANEG/OMA/commit/b1afeb7a687fb73f51fc7983f59b5aeb79b6178d) |
+| 2026-12-27 10:57:52 | [#185](https://github.com/KADHIRAVANEG/OMA/pull/185) - Separate nominal CM5 connector stack and vertical clearance evidence | [`d2c84e101e`](https://github.com/KADHIRAVANEG/OMA/commit/d2c84e101e34f54d4972cd91646f217dab4f2337) |
+| 2026-12-27 12:06:38 | [#186](https://github.com/KADHIRAVANEG/OMA/pull/186) - Audit CM5 USB-C mating datum and connector identity | [`e46f39e7c7`](https://github.com/KADHIRAVANEG/OMA/commit/e46f39e7c710d088d015b909fecf61bc4658f67f) |
+| 2026-12-27 12:11:08 | [#187](https://github.com/KADHIRAVANEG/OMA/pull/187) - Reject ambiguous native hardware reports and incomplete severity scope | [`01d9bd86b2`](https://github.com/KADHIRAVANEG/OMA/commit/01d9bd86b2401431c2ae4c83f146f39d772806f9) |
+| 2026-12-27 14:04:17 | [#188](https://github.com/KADHIRAVANEG/OMA/pull/188) - Separate CM5 normal and recovery power readiness | [`a798da7978`](https://github.com/KADHIRAVANEG/OMA/commit/a798da797864678bee595904ca9ba3a3e8a69c9c) |
+| 2026-12-27 14:07:47 | [#189](https://github.com/KADHIRAVANEG/OMA/pull/189) - Bound future optical bridge by the supported CM5 host interface | [`e12eb708d4`](https://github.com/KADHIRAVANEG/OMA/commit/e12eb708d493c474fbcab4c96ea52c8c80b15db5) |
+| 2026-12-27 14:11:30 | [#190](https://github.com/KADHIRAVANEG/OMA/pull/190) - Reject optical reference verdicts inconsistent with registered inputs | [`edeb4a19f4`](https://github.com/KADHIRAVANEG/OMA/commit/edeb4a19f488955b92e0619d59436c635d6edc29) |
+| 2026-12-27 14:15:45 | [#191](https://github.com/KADHIRAVANEG/OMA/pull/191) - Require complete hardware traceability coverage | [`6e39247253`](https://github.com/KADHIRAVANEG/OMA/commit/6e39247253a4607aa6739721a7bd5821839ac2a7) |
+| 2026-12-27 16:07:44 | [#192](https://github.com/KADHIRAVANEG/OMA/pull/192) - Reject contradictory Target A payload mismatch counters | [`0b8bdd00af`](https://github.com/KADHIRAVANEG/OMA/commit/0b8bdd00af74fe3f34367626a9b56b500ec19da3) |
+| 2026-12-27 16:10:56 | [#193](https://github.com/KADHIRAVANEG/OMA/pull/193) - Separate CM5 thermal readiness from matched link service | [`68374777de`](https://github.com/KADHIRAVANEG/OMA/commit/68374777de391e90e6ce0746749af644403051ed) |
+| 2026-12-27 16:14:45 | [#194](https://github.com/KADHIRAVANEG/OMA/pull/194) - Enable source-verified AArch64 receive queue diagnostics fallback | [`cc9ca2c6d3`](https://github.com/KADHIRAVANEG/OMA/commit/cc9ca2c6d3d537a1dcad4f8ea102d47cef15e044) |
+| 2026-12-27 18:10:55 | [#195](https://github.com/KADHIRAVANEG/OMA/pull/195) - Measure local queue counter observation timing on one socket | [`15023dd602`](https://github.com/KADHIRAVANEG/OMA/commit/15023dd602b69c2fd552b68c692dcc2f87dc13fa) |
+| 2026-12-27 18:14:36 | [#196](https://github.com/KADHIRAVANEG/OMA/pull/196) - Reject contradictory post-drain queue probe chronology | [`d40cb3e981`](https://github.com/KADHIRAVANEG/OMA/commit/d40cb3e9812d471973e270cc762d517eaab87954) |
+| 2026-12-27 18:18:34 | [#197](https://github.com/KADHIRAVANEG/OMA/pull/197) - Reject sequence gap counts incompatible with actual Target A parser | [`62f7833680`](https://github.com/KADHIRAVANEG/OMA/commit/62f78336800f9579733207be535add75330f05bd) |
+| 2026-12-27 20:07:31 | [#198](https://github.com/KADHIRAVANEG/OMA/pull/198) - Preserve frozen matched-link report bytes across host newlines | [`a67a5c3d7b`](https://github.com/KADHIRAVANEG/OMA/commit/a67a5c3d7b8dbcc6a64f40ccf94bd8072f00cddd) |
+| 2026-12-27 20:12:54 | [#199](https://github.com/KADHIRAVANEG/OMA/pull/199) - Pin checkout bytes for matched-link manifest provenance | [`276dc68c65`](https://github.com/KADHIRAVANEG/OMA/commit/276dc68c6534954cb490891efeb74f58d314e090) |
+| 2026-12-27 22:03:52 | [#200](https://github.com/KADHIRAVANEG/OMA/pull/200) - Separate CM5 plug passage from lateral clearance evidence | [`48d4d41ed6`](https://github.com/KADHIRAVANEG/OMA/commit/48d4d41ed645072de8822bb8d8a85db404f99466) |
+| 2026-12-27 22:09:06 | [#201](https://github.com/KADHIRAVANEG/OMA/pull/201) - Add Blender-generated printable CM5 clearance coupon | [`1592f4f8b7`](https://github.com/KADHIRAVANEG/OMA/commit/1592f4f8b728692971e3499cb0dc1bf5991fb7b2) |
