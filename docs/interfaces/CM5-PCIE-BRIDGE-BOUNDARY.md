@@ -94,6 +94,10 @@ separately identifies the shared reference rail and the upstream
 power constraint. Do not use the regulator's component current rating
 as the optical endpoint allocation or as a measured rail capability.
 
+The [commercial SFP endpoint screen](CM5-SFP-ENDPOINT-CANDIDATE.md)
+identifies a one-port Gigabit candidate and a manufacturer/upstream
+driver discrepancy that must be resolved before selection.
+
 ## Primary references
 
 - Raspberry Pi [CM5 datasheet RP-008180-DS-9](https://pip-assets.raspberrypi.com/categories/944-raspberry-pi-compute-module-5/documents/RP-008180-DS-9-cm5-datasheet.pdf),
