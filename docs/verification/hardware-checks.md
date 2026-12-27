@@ -70,6 +70,11 @@ A successful software runner establishes only that its scheduled commands
 completed; it does not override the optical requirement failure or authorize
 fabrication. This reporting revision summarizes existing reports without
 rerunning the native tools or rebinding changed design inputs.
+The verifier also independently replays the A0 reference optical-window
+fields from the registered design assumptions using exact decimal rational
+arithmetic. A claimed pass inconsistent with its numerical reserves or
+loss interval is rejected, even when the report is newly summarized.
+This is an analytical consistency check, not an optical measurement.
 
 ## December 25 offline replay
 

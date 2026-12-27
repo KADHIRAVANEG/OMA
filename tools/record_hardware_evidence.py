@@ -7,6 +7,8 @@ Copyright © 2026 Kadhiravan EG. All Rights Reserved.
 import argparse
 import hashlib
 import json
+import math
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +78,65 @@ def _require_native_scope(report: dict, kind: str, source: str) -> None:
         raise ValueError(f"{kind.upper()} must include error and warning severities")
 
 
+def _validate_reference_window(root: Path, budget: dict) -> bool:
+    """Recompute the reference verdict from the hashed A0 design parameters."""
+    optical = _read_report(root / INPUTS[0])["optical"]
+    keys = (
+        "tx_min_dbm",
+        "tx_max_dbm",
+        "rx_min_dbm",
+        "rx_max_dbm",
+        "assumed_extra_loss_db",
+        "assumed_reserve_db",
+    )
+    values = [optical[key] for key in keys]
+    if not all(type(value) in (int, float) and math.isfinite(value) for value in values):
+        raise ValueError("Reference optical parameters must be finite numbers")
+    tx_lo, tx_hi, rx_lo, rx_hi, loss, reserve = (Fraction(str(value)) for value in values)
+    if tx_lo > tx_hi or rx_lo > rx_hi or loss < 0 or reserve < 0:
+        raise ValueError("Invalid reference optical parameters")
+
+    received_lo, received_hi = tx_lo - loss, tx_hi - loss
+    sensitivity, overload = received_lo - rx_lo, rx_hi - received_hi
+    closed = min(sensitivity, overload) >= reserve
+    min_loss = max(Fraction(0), tx_hi - rx_hi + reserve)
+    max_loss = tx_lo - rx_lo - reserve
+    exists = min_loss <= max_loss
+    expected = {
+        "optical_reference_budget": {
+            "received_min_dbm": float(received_lo),
+            "received_max_dbm": float(received_hi),
+            "sensitivity_margin_db": float(sensitivity),
+            "overload_margin_db": float(overload),
+            "sensitivity_reserve_db": float(sensitivity - reserve),
+            "overload_reserve_db": float(overload - reserve),
+            "window_closed": closed,
+        },
+        "optical_reference_loss_window": {
+            "min_total_added_loss_db": float(min_loss) if exists else None,
+            "max_total_added_loss_db": float(max_loss) if exists else None,
+            "nonnegative_window_exists": exists,
+            "assumed_added_loss_meets_window": min_loss <= loss <= max_loss,
+        },
+    }
+    for section, fields in expected.items():
+        actual = budget[section]
+        if not isinstance(actual, dict) or actual.keys() != fields.keys():
+            raise ValueError(f"Incomplete optical reference section: {section}")
+        for key, value in fields.items():
+            observed = actual[key]
+            if isinstance(value, float):
+                # JSON numbers may use integer notation, but booleans are not numbers.
+                agrees = (
+                    type(observed) in (int, float) and math.isfinite(observed) and observed == value
+                )
+            else:
+                agrees = type(observed) is type(value) and observed == value
+            if not agrees:
+                raise ValueError(f"Optical reference replay mismatch: {section}.{key}")
+    return closed
+
+
 def summarize(root: Path) -> dict:
     """Compute independent results; an absent or malformed report cannot pass."""
     erc, drc, budget = (_read_report(root / path) for path in NATIVE_ANALYTICAL_REPORTS)
@@ -93,7 +154,7 @@ def summarize(root: Path) -> dict:
     }
     if not all(isinstance(v, list) for v in native_checks.values()):
         raise ValueError("Native report findings must be lists")
-    window_closed = budget["optical_reference_budget"]["window_closed"]
+    window_closed = _validate_reference_window(root, budget)
     blockers = budget["release_blockers"]
     if not isinstance(window_closed, bool) or not isinstance(blockers, list):
         raise ValueError("Analytical report must explicitly state closure and blockers")
