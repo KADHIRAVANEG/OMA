@@ -92,7 +92,7 @@ head checks and merge to main. Count the evidence categories separately.
 
 | Asset or research track | Location and current boundary |
 | --- | --- |
-| Model and original data | [Frozen matched-link assumptions](../benchmarks/matched-link-hypothetical.json), [method](../docs/research/matched-link.md), [audit](../docs/research/matched-link-audit.md). Frozen independent replay revision `dfbfe32279bd1643ac70027601b465bbdccfe41`, 20 conditional cases at 32 Gb/s per direction; comparison of matched service and power bounds, not device measurements. |
+| Model and original data | [Frozen matched-link assumptions](../benchmarks/matched-link-hypothetical.json), [method](../docs/research/matched-link.md), [audit](../docs/research/matched-link-audit.md). Frozen independent replay revision [`dfbfe32279bd1643ac700276a01b465bbdccfe41`](https://github.com/KADHIRAVANEG/OMA/commit/dfbfe32279bd1643ac700276a01b465bbdccfe41), 20 conditional cases at 32 Gb/s per direction; comparison of matched service and power bounds, not device measurements. |
 | Original OMA and CM5 models | [Blender files and source](../visualization/blender/), original and CM5 carrier showcases, [STEP/STL/GLB](../cad/). Showcases depict architecture, not manufacturing authority. |
 | Printable dimensions and fit | [Rev2 nominal fit gauge](../cad/cm5-fit/oma-cm5io-r2-fit.stl), [drawing PDF](../docs/mechanical/OMA-CM5-R2-PRINT-BLUEPRINT.pdf), [orientation card](../docs/mechanical/OMA-CM5-R2-ORIENTATION-CARD.pdf), [mount screen](../docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md). Nominal 160 x 90 x 1.6 mm plate, eight 2.7 mm holes; fit, actual case/support dimensions, connector mating and thermal clearance unverified. |
 | Target A low-rate optical adapter | [Engineering candidate](../hardware/prototype/README.md), [native schematic](../hardware/prototype/schematics/oma_link_adapter.kicad_sch), [routed PCB](../hardware/prototype/pcb/oma_link_adapter.kicad_pcb), [manifest and checks](../docs/verification/hardware-checks.md), [offline closeout](../docs/verification/target-a-offline-closeout.md). A0 loss/drive gate fails, not fabrication-ready; A1 pin/net and power-state review is a separate unqualified candidate. |
@@ -272,6 +272,40 @@ not an authorization to publish the private draft.
   fit gauges alone do not constitute board manufacturing data.
 - Complete author review, venue-specific disclosure, rights and originality
   checks before any eligible journal submission.
+
+## 27 December 2026 - morning technical follow-up
+
+The pre-update cutoff is the [main revision at 04:06:12 IST](https://github.com/KADHIRAVANEG/OMA/commit/c6bb0c2fd2371d14ac915989a90a618bdcd3b67f).
+The [retained index continuation](merged-pr-index.md#27-december-2026-morning-continuation)
+records three additional merged PRs since the previous cutoff (one history
+documentation change and two technical research changes). The cumulative
+count is 592 retained non-merge commits and 171 merged PR records.
+The latest 1,252 Python tests passed. Both exact-head
+[Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52018682375)
+and [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52018682351)
+workflows passed for the last technical change.
+
+| Time (IST) | Verified change | Boundary |
+| --- | --- | --- |
+| 00:10 | [#178](https://github.com/KADHIRAVANEG/OMA/pull/178): expanded the project, manuscript and publication history at the end-of-26-December cutoff. | Documentation, not a physical experiment. |
+| 02:06 | [#179](https://github.com/KADHIRAVANEG/OMA/pull/179): disclose exact rational utilization endpoints when a display value rounds away the true bound. | An invented near-full-load corner gave an apparently empty interval with a strict point verdict. Exact fraction fields restore interpretation; no hardware precision or changed original benchmark. The one-factor optical idle control gained an exact 31/65 upper endpoint in 12 rows, with all original numbers and classifications unchanged. |
+| 04:06 | [#180](https://github.com/KADHIRAVANEG/OMA/pull/180): independently check every absolute model quantity and strict domain in the 20-case study and two 20-case controls. | 60 modeled rows, 128 joint endpoint selections per medium per row (15,360 evaluations). The separate exact-rational reference detects intentionally altered serialization, withheld service and energy-unit outputs. No physical observations or calibration. |
+
+**Replay provenance correction, 27 December IST.** The earlier history row omitted
+one character from the frozen commit ID. The correct full revision is
+[`dfbfe32279bd1643ac700276a01b465bbdccfe41`](https://github.com/KADHIRAVANEG/OMA/commit/dfbfe32279bd1643ac700276a01b465bbdccfe41).
+Both that historical revision and the current technical cutoff have the
+identical [benchmark input blob](https://github.com/KADHIRAVANEG/OMA/blob/dfbfe32279bd1643ac700276a01b465bbdccfe41/benchmarks/matched-link-hypothetical.json)
+`35417fad9b88fba92c80c57ccf2f41aa85cf5bef`. A fresh detached historical
+checkout replayed the original model and reproduced the exact recorded
+report digest
+`9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c`.
+The correction changes the history reference only, not the model input,
+report, study findings or historical publication status.
+
+No later mailbox observation or manuscript submission is claimed at this
+technical cutoff. The manuscript checkpoint and new editorial status will
+be dated separately when verified.
 
 ## Maintaining the history
 
