@@ -156,6 +156,19 @@ in [mega2560.c](../../firmware/src/mega2560.c):
   U - C <= E <= 512 * U, inclusive, in addition to the disjoint-outcome
   constraint C <= U. This is a necessary counter consistency check,
   not a reconstruction of individual frames or wire errors.
+- The firmware increments gaps only when a payload-qualified
+  in-order/ahead candidate advances the expected sequence after
+  initialization. Its unsigned sequence delta must be below 2^31.
+  In a no-wrap measurement interval, gap increments therefore cannot
+  exceed (2^31 - 1) times the increase in good. In particular no new
+  good frame means no new gap count. The exact half-range delta is
+  treated as reordered, not a forward gap. This is a necessary
+  consistency bound for the actual parser, not a bound on real losses.
+  An offline native harness using the unchanged C parser on CRC-valid
+  frames confirmed both edges: reset, feed sequence 0 then 0x80000000
+  yields good=2, gaps=2147483647 and reorder=0; reset, feed sequence 0
+  then 0x80000001 yields good=1, gaps=0 and reorder=1. These are
+  arbitrary generated sequence jumps, not an observed physical loss.
 - Gap/header/UART/overrun counts are distinct event indicators. Do not
   add them to a physical bit error numerator. `txseq` is queued-frame
   progress, not proof of physical transmission.
