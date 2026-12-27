@@ -1,0 +1,7 @@
+# Exact-byte provenance for the bundled matched-link replay.
+benchmarks/matched-link-hypothetical.json text eol=lf
+src/oma/__init__.py text eol=lf
+src/oma/matched_link.py text eol=lf
+src/oma/matched_link_audit.py text eol=lf
+src/oma/matched_link_manifest.py text eol=lf
+src/oma/models.py text eol=lf
