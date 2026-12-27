@@ -17,6 +17,8 @@ enclosure clearance, thermal performance or PCB manufacture.
    physical claim, measure the actual parts. CAD values can instead screen
    the nominal design; they do not bound printer error. Do not apply this
    screen unchanged to slots, flexible mounts, floating posts or forced fits.
+   A round plug test is not an upper bound on lateral clearance in a
+   noncircular printed hole; see the separate form check below.
 3. Record values in integer micrometres. Round an upper diameter up, a lower
    diameter down, and increase the center error bound to cover coordinate
    rounding. If the bounds are unknown, record the fit as unverified rather
@@ -49,6 +51,38 @@ pin-center distance cannot exceed the two radial clearances plus the four
 center error bounds. The code uses exact integer comparisons, including for
 diagonal distances. Passing each necessary pairwise inequality does not
 establish one simultaneous assembly position.
+
+## A passing round plug is not a hole-form measurement
+
+Keep individual through-hole passage and optimistic lateral clearance separate.
+A largest passing round plug does not bound the outer cross section of an oval
+or otherwise irregular printed hole. One or two caliper spans or a top-face
+photo also cannot establish the full opening through the print thickness.
+For the circular rejection screen, a defensible outer circular enclosure and
+its center uncertainty can be used conservatively, if actually established.
+Otherwise withhold the numerical physical verdict; do not substitute nominal
+CAD or the largest passing plug for an upper diameter.
+
+Synthetic counterexample in millimetres (not an OMA print): two straight oval
+holes have 3.20 x 2.60 sections, 58.00 center pitch and major axes along the
+pitch. The largest round plug is 2.60; two 2.50 pins on a 58.30 pitch can fit
+at opposite 0.15 offsets along the major axis. Using the plug as the circular
+hole upper bound would incorrectly reject: two radial clearances of 0.05
+cannot absorb the 0.30 mismatch. In the ideal elliptical control, the maximum
+of the normalized ellipse function on each pin boundary is 0.9504183 at
+0.15 offset (inside) and 1.0280045 at 0.30 offset (outside). The genuinely
+circular 2.60 mm case does reject. A verified circular outer enclosure of
+3.20 mm about each ellipse center would instead withhold rejection. An
+enclosure check is still necessary-only.
+
+Reproduce the exact rational ellipse-boundary control and the circular
+screen comparison with `pytest -q tests/test_mount_hole_form.py`.
+For a later physical operator check, record the actual through-shaft,
+individual unforced passage, profile/form and center uncertainty separately,
+then observe all four fixed posts together without force and check seating.
+[Moylan et al., NIST (2014), sections 8.1.2-8.1.3 and 8.2](https://nvlpubs.nist.gov/nistpubs/jres/119/jres.119.017.pdf#page=17)
+separates hole form, straightness, positions, diameters and measurement strategy.
+The source supports separate observables, not an OMA tolerance or qualification.
 
 ## Orientation is a separate gate
 
