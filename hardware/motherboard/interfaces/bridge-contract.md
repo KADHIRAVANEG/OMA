@@ -25,3 +25,7 @@ path. Optical conversion occurs only in external switch SFPs. A bounded loopback
 control verifies OMA1 datagram handling and file replay; no board or switch has
 been tested. This route leaves all processor, memory, PCIe and coherency interface
 requirements above open; it neither replaces those transports nor closes them.
+
+The [CM5 PCIe expansion boundary review](../../../docs/interfaces/CM5-PCIE-BRIDGE-BOUNDARY.md)
+quantifies the supported host-link ceiling and separates endpoint data,
+clock, reset, software and local-power prerequisites from the optical path.
