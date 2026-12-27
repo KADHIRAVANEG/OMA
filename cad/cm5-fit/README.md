@@ -82,3 +82,9 @@ For the USB-C power access opening, check the
 [reference connector identity and mating datum](../../docs/mechanical/CM5-USB-C-MATING.md).
 The nominal footprint model and the component identity fields differ;
 the flat gauge cannot certify a fully seated cable.
+
+
+For a future M.2 optical daughterboard, the [retention and mechanical service
+review](../../docs/mechanical/CM5-M2-RETENTION.md) separates the four
+reference card-retention positions from the stock carrier case posts.
+The original flat gauge does not qualify installed card or fiber access.

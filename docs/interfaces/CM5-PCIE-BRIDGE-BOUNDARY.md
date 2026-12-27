@@ -84,6 +84,11 @@ and the original matched-link 32 Gb/s simulation is not reinterpreted
 as a Gen 2 or CM5 measurement. No change to the experimental Gigabit
 carrier path or the printable fit gauge.
 
+The independent [M.2 retention and mechanical service review](../mechanical/CM5-M2-RETENTION.md)
+identifies the four reference retention datums. An exact endpoint card,
+retainer, installed clearance and optical connector service path are still
+required; the nominal host-card form factor does not establish those gates.
+
 ## Primary references
 
 - Raspberry Pi [CM5 datasheet RP-008180-DS-9](https://pip-assets.raspberrypi.com/categories/944-raspberry-pi-compute-module-5/documents/RP-008180-DS-9-cm5-datasheet.pdf),
