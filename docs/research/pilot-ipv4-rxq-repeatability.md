@@ -180,3 +180,7 @@ analyze the original eight captures.
 The [separate collector phase control](pilot-collector-phases.md)
 adds optional wall-time and thread CPU evidence; it does not reconstruct
 the uninstrumented historical gap.
+
+The [separate same-socket observation-time control](pilot-meminfo-timing.md)
+compares the live SO_MEMINFO count with queued and post-drain SO_RXQ_OVFL
+ancillary values; it neither replaces the marker nor revises these runs.
