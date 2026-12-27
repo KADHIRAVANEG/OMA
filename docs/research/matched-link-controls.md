@@ -46,3 +46,46 @@ withheld there; it does not turn into a copper or optical win. The power
 formula at 0.15 m is unchanged. These perturbations are arithmetic controls,
 not estimates of extra hardware power or channel loss. The sampled distances
 in the table do not establish a physical reach limit.
+
+## Same absolute difference, different practical saving
+
+The endpoint boundary matters even for a resource that consumes the same
+constant power in both implementations. If the frozen comparison is extended
+to include an additional common load C watts at both ends combined, the
+absolute optical-minus-copper difference and the strict sign regions do not
+change. But the denominator of a percentage saving increases. This is a
+separate hypothetical boundary sensitivity, not an estimate of host power
+or a proposed change to the original model.
+
+At 15 cm the worst relative optical saving at positive matched load u is
+attained at the optical upper power and copper lower power endpoints. To
+establish an illustrative 10% saving throughout the input box requires
+
+`0.38 + 0.40u + C <= 0.90 * (0.16 + 0.80u + C)`.
+
+Equivalently, u must be at least 0.7375 + 0.3125 C, with C in watts.
+The upper-power difference remains 0.22 - 0.40u W. The threshold is
+inclusive, unlike the strict sign test; no zero-traffic comparison is
+implied. The full-load bounds for the common overhead are:
+
+| Additional common load (W) | Minimum utilization for 10% guaranteed saving | Worst full-load saving |
+| --- | --- | --- |
+| 0 | 73.75% | 18.75% |
+| 0.40 | 86.25% | 13.24% |
+| 0.84 | 100% | 10.00% |
+| 0.85 | Not attainable in [0,1] | 9.94% |
+
+All four rows still have a strict optical power advantage at full load,
+subject to the original loss gates. The precise common load could include
+unchanged electronics only if they were excluded from the original boundary
+and their additional power really were identical under the matched load.
+Do not subtract a measured host baseline or cancel a shared resource without
+establishing that accounting; active-state dependencies, conversion loss or
+unequal delivered rates can invalidate the arithmetic. At 35 cm the same
+additional common load does not repair the uncertain copper loss gate.
+The 10% requirement is an illustration, not a measured or agreed deployment
+threshold. No extra power has been measured and no hardware conclusion follows.
+
+Replay the exact endpoint arithmetic, threshold boundary and shifted model
+using `pytest -q tests/test_matched_link_shared_overhead.py`. The original
+20-case input and output are unchanged.
