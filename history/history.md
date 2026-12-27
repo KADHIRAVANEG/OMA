@@ -307,6 +307,49 @@ No later mailbox observation or manuscript submission is claimed at this
 technical cutoff. The manuscript checkpoint and new editorial status will
 be dated separately when verified.
 
+## 27 December 2026 - author review and research evidence checkpoint
+
+The technical cutoff is the [10:06:48 IST main revision](https://github.com/KADHIRAVANEG/OMA/commit/f657108a491450cdc8a21f139e99f9b9752b2067),
+with 595 retained non-merge commits and 174 merged PR records. The
+[late-morning index](merged-pr-index.md#27-december-2026-late-morning-continuation)
+preserves the three changes since the 04:06 cutoff. At the latest
+technical change, 1,257 tests and the exact-head
+[Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52057378459)
+and [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52057378524)
+checks passed.
+
+| Time (IST) | Evidence and change | Interpretation |
+| --- | --- | --- |
+| 06:01 | [#181](https://github.com/KADHIRAVANEG/OMA/pull/181) - independently reproduce the corrected historical commit's report digest. | Historical and current input bytes agree; no revision of the original 20 cases. |
+| 08:08 | [#182](https://github.com/KADHIRAVANEG/OMA/pull/182) - [equal shared-power sensitivity](../docs/research/matched-link-controls.md). | Adding an equal hypothetical 0.40 W system load leaves the absolute difference unchanged but raises the modeled guaranteed 10% optical-saving threshold from 73.75% to 86.25% utilization. No measured board-level energy claim. |
+| 10:06 | [#183](https://github.com/KADHIRAVANEG/OMA/pull/183) - [parallel optical route evidence](../docs/research/optical-dynamic-route-evidence.md). | Published optical research motivates independent neighboring-path controls. A synthetic 1% power leakage example permits a coherent normalized range of 0.81 to 1.21; isolated-route qualification cannot establish a multi-route error rate. |
+
+### Manuscript and journal checkpoint
+
+- 10:19 IST: delivered the revised private author-review manuscript, 15 A4
+  pages, 14 tables, five monochrome figures and 26 references, with the
+  independently checked control study and explicit limitations. The
+  original 20-case output digest above is unchanged.
+- 10:32-10:34 IST: the sole author completed review and confirmed the
+  factual author declarations. The separate disclosure covers actual
+  generative-AI assistance; no AI tool is attributed authorship.
+- 10:40 IST: targeted review of the JAEDS Chief Editor correspondence
+  showed no new reply or delivery error after the 24 December resend.
+- 10:46 IST: following approval, a separate eligibility inquiry was sent
+  to the IJECBE Chief Editor and verified in Sent. It asks about current
+  format, fee-free publication, full AI disclosure and reviewer-only
+  replay access under the existing research software license.
+  No manuscript or private artifact was attached. Both inquiries are
+  monitored for replies; neither is a journal submission.
+
+The new checkpoint completes author review but not venue clearance, formal
+similarity verification or submission. No DOI or acceptance is claimed.
+The two eligibility inquiries do not constitute simultaneous manuscript
+submissions. All numerical evidence described here is either explicitly
+modeled, independently replayed from declared inputs, or attributed to
+published sources. OMA hardware validation remains future work; no lab
+access or physical result is assumed.
+
 ## Maintaining the history
 
 Keep dated, verified entries in this folder as work proceeds. Keep important
