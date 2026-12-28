@@ -217,3 +217,36 @@ def test_unsigned_correlation_boundary_literals_and_reverse_receipts():
     assert book.unique == 5 and book.missing == 0
     with pytest.raises(ValueError):
         Record(REQUEST, 0x0102, 2**32, b"x")
+
+
+def test_full_selector_domain_cannot_credit_undeclared_endpoint():
+    # Independent literal fixture pairs; do not derive them from the route map.
+    valid = {(0x0102, 0xA1), (0x0304, 0xB2)}
+    accepted = set()
+    for selector in range(2**16):
+        request = Record(REQUEST, selector, 42, b"x")
+        direct_result, mapped_result = direct(request), mapped(request)
+        assert direct_result == mapped_result
+        for tag in (0xA1, 0xB2):
+            result = Record(RESULT, selector, 42, bytes([tag]) + b"x")
+            if (selector, tag) in valid:
+                book = ReceiptBook((Expected(request, tag),))
+                assert book.observe(result) == "unique"
+                assert direct_result == result
+                accepted.add((selector, tag))
+            else:
+                with pytest.raises(ValueError, match="declared selector/tag"):
+                    Expected(request, tag)
+                assert direct_result != result
+        if selector not in (0x0102, 0x0304):
+            assert direct_result is None
+    assert accepted == valid
+
+
+def test_unknown_result_cannot_reuse_known_correlation_to_credit_service():
+    request = Record(REQUEST, 0x0102, 42, b"x")
+    book = ReceiptBook((Expected(request, 0xA1),))
+    assert book.observe(Record(RESULT, 0xFFFF, 42, b"\xa1x")) == "oracle_mismatch"
+    assert book.observe(Record(RESULT, 0x0102, 42, b"\xb2x")) == "oracle_mismatch"
+    assert book.unique == 0 and book.missing == 1
+    assert book.observe(Record(RESULT, 0x0102, 42, b"\xa1x")) == "unique"
