@@ -38,6 +38,16 @@ discovery, routing of IP packets or automatic fallback.
 
 A separate immutable 1-256-entry intended roster declares each distinct
 correlation ID, expected selector, expected fixture tag and exact payload.
+The roster accepts only the two independent declared selector/tag pairs;
+the wire parser may still represent an unknown uint16 selector so that
+dispatch can reject it explicitly. This separation prevents an unsupported
+selector or swapped tag from becoming a successful receipt simply because
+a caller declares it. In the initial implementation, a roster with
+selector 0xffff and tag A1 could wrongly credit a fabricated matching
+result even though both dispatch arms returned no result. The regression
+exercises all 65,536 selector values with both tags (131,072 pairs);
+only the two declared pairs can enter the acceptance roster.
+
 Only an exact matching result counts as unique; duplicates add no useful
 delivery, wrong-tag or altered results are rejected, and an absent receipt
 remains missing. The decoder is direction-specific, accepts fragmented or

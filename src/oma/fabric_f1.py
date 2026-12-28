@@ -173,9 +173,10 @@ class Expected:
         if (
             self.request.kind != REQUEST
             or type(self.tag) is not int
-            or self.tag not in (0xA1, 0xB2)
+            # Acceptance domain is declared independently of the dispatch table.
+            or (self.request.selector, self.tag) not in ((0x0102, 0xA1), (0x0304, 0xB2))
         ):
-            raise ValueError("expected request and independent fixture tag required")
+            raise ValueError("expected request for a declared selector/tag pair required")
 
 
 class ReceiptBook:
