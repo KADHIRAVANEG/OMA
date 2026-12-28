@@ -32,8 +32,14 @@ Read from the 6 mm end. The y coordinate of every center is 6 mm.
 An inscribed regular 48-gon gives across-flats diameter
 `D * cos(pi / 48)`; these are geometry, not measured plastic sizes.
 The binary mesh is a single closed orientable surface with four
-through-openings (Euler characteristic -6). Its bounds and both face
-openings are independently inspected by `tests/test_cm5_hole_coupon.py`.
+through-openings (Euler characteristic -6). Opposed edge winding alone
+cannot distinguish a globally inverted shell: the signed volume from
+triangle vertices also has to be positive and consistent with the
+rectangular area less four regular 48-gons, times nominal thickness.
+The committed mesh gives 804.025712 mm3 versus the independent nominal
+804.025706 mm3 (geometric volume, not predicted print material).
+The bounds, both face openings and an inverted-shell rejection are
+independently inspected by `tests/test_cm5_hole_coupon.py`.
 
 Regenerate from the repository root:
 
