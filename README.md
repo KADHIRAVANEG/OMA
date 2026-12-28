@@ -24,7 +24,7 @@
 | Research component | Purpose | Current evidence |
 | --- | --- | --- |
 | **[OMA Link (P1)](docs/research/oma-link-p1.md)** | Experimental local data-link protocol between controlled endpoints. | Bounded offline reference: versioned records, CRC-32, COBS framing and independent exact-payload acceptance. |
-| **[OMA Fabric](docs/roadmap.md#protocol-tracks)** | Proposed communication overlay layer for logical endpoint communication over existing IP and standard transports. | Research plan; no deployed overlay or Internet standard. |
+| **[OMA Fabric (F1)](docs/research/oma-fabric-f1.md)** | Experimental application communication overlay above existing reliable transports. | Bounded offline matched-dispatch reference and exact-response acceptance; no deployed overlay or Internet standard. |
 
 OMA Link and OMA Fabric are separate from the physical Optical Communication
 Fabric (OCF) subsystem and the 32 Gb/s simulation. Neither implies hardware
@@ -317,7 +317,7 @@ validate a 32 Gb/s implementation or establish a measured energy crossover.
 ### Phase 5 - System Integration
 
 - [x] Investigate multi-endpoint optical communication at the model level ([graph abstraction](src/oma/topology.py))
-- [ ] Evaluate protocol integration (OMA Link P1 reference implemented; OMA Fabric research planned)
+- [ ] Evaluate protocol integration (OMA Link P1 and OMA Fabric F1 offline references implemented; real hardware and transport integration pending)
 - [x] Develop conceptual system-level architecture models ([architecture](docs/architecture/overview.md))
 - [ ] Compare against conventional motherboard designs at system level
 - [ ] Assess commercialization feasibility

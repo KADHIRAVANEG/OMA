@@ -13,7 +13,7 @@ distinct artifacts. Start with the path relevant to the work you need.
 | Review the low-rate optical diagnostic baseline | [Target A design](../hardware/prototype/README.md), [firmware](../firmware/README.md), [UART format](interfaces/prototype-uart.md) |
 | Plan a distinct Gigabit pilot | [Bench operator card](research/pilot-operator-run-card.md), [Target B integration](interfaces/target-b-cm5-ethernet-stage.md) |
 | **OMA Link (P1)** - experimental local data-link protocol | [Selected profile and replay](research/oma-link-p1.md), [known framing references](research/link-framing-reference.md) |
-| **OMA Fabric** - proposed communication overlay layer | [Research roadmap, scope and standards](roadmap.md#protocol-tracks) |
+| **OMA Fabric (F1)** - proposed communication overlay layer | [Selected F1 profile and replay](research/oma-fabric-f1.md), [roadmap and standards](roadmap.md#protocol-tracks) |
 | Check what was actually verified | [Hardware checks](verification/hardware-checks.md), [test evidence](testing-report.md), [release gates](manufacturing/prototype-release-gate.md) |
 | Understand requirements and progress | [Hardware requirements](requirements/hardware-requirements.md), [risk register](requirements/risk-register.md), [roadmap](roadmap.md), [project history](../history/history.md) |
 
