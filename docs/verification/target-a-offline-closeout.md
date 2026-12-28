@@ -69,7 +69,9 @@ the wire protocol; it is not an estimate of observed CPU load. The
 separate report integrity, continuity and counter-consistency checks.
 A correct report CRC is neither authentication nor proof that a measurement
 session actually occurred; local time and sequence progress cannot certify
-peer transmission.
+peer transmission. The subsequent [octet-insertion replay](target-a-insertion-controls.md)
+adds 153,600 independent native stream controls without changing firmware
+or physical acceptance.
 
 ## Remaining A1 decisions before any schematic can qualify
 

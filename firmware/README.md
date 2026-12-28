@@ -319,3 +319,9 @@ Rebuild and inspect `avr-objdump -d build/oma_mega2560.elf` and
 `avr-nm -S build/oma_mega2560.elf` if the toolchain or flags
 change; timings refer only to these reviewed binary instructions.
 No endpoint has been flashed and no physical tests have occurred.
+
+## Independent single-octet insertion replay
+
+The separate [Target A insertion controls](../docs/verification/target-a-insertion-controls.md)
+replay 153,600 bounded native streams with an independent encoder and
+exact delivery oracle. They do not change firmware or establish physical reliability.
