@@ -432,6 +432,38 @@ The original frozen JSON digest remains
 No physical measurement, lab access, PCB fabrication, hardware acceptance,
 or physical print fit is inferred from this checkpoint.
 
+## 28 December 2026 evening evidence checkpoint
+
+The [20:07:20 IST cutoff](https://github.com/KADHIRAVANEG/OMA/commit/76101572823e37522c04e408590970fe49e80aee)
+contains 22 retained non-merge commits on 28 December: 14 at the midday
+cutoff and eight afterward, including its history checkpoint PR. The
+[evening PR index](merged-pr-index.md#28-december-2026-evening-continuation)
+records the seven additional PRs and exact main revisions. Both final
+exact-head [Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52315411727)
+and [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52315411721)
+workflows succeeded; 1,514 Python tests passed in the hosted 3.12 job.
+
+| Verified changes | Research value and limit |
+| --- | --- |
+| [#215](https://github.com/KADHIRAVANEG/OMA/pull/215) | Preserved the midday evidence checkpoint and prior closure distinction. |
+| [#216](https://github.com/KADHIRAVANEG/OMA/pull/216) | Implemented the reviewed [OMA Link P1](../docs/research/oma-link-p1.md) offline profile: versioned records, bounded COBS framing with CRC-32, and independent payload receipts. 320 independently encoded records. This is not a hardware interface or network standard. |
+| [#217](https://github.com/KADHIRAVANEG/OMA/pull/217) | Independently decoded P1 and reproduced [matched framing byte costs](../docs/research/oma-link-p1-framing-replay.md). For the 320 declared cases, P1 uses 16,480 octets versus 17,211 for minimum HDLC-like quoting and 25,850 for all-low-32 quoting, with 10,400 independent useful payload octets. P1 is shorter/equal/longer than minimum quoting in 61/27/232 cases; aggregate savings are workload-specific, not measured rate. All 648 single interior bit changes in one control were rejected. |
+| [#218](https://github.com/KADHIRAVANEG/OMA/pull/218), [#219](https://github.com/KADHIRAVANEG/OMA/pull/219) | Strengthened [CM5 paper-template verification](../docs/mechanical/README.md): page-tree viewport and clipping rejection, followed by an operator check for skew that preserves both 50 mm side lengths. The synthetic 0.1-degree affine skew makes the stock-post diagonals 139.830 and 139.621 mm despite nominal side lengths. Measurement uncertainty controls interpretation; the PDF/STL remain unchanged and no real print or fit is claimed. |
+| [#220](https://github.com/KADHIRAVANEG/OMA/pull/220) | Implemented the reviewed [OMA Fabric F1](../docs/research/oma-fabric-f1.md) application overlay reference with a bounded 10-octet header, two deterministic endpoints and independent exact receipts. 128 matched cases produce 11,008 application octets in both arms; 11,264 split-read and 34 mixed-stream controls, five unsigned ID literals. No network I/O or timing claim; same byte count does not prove equal latency. |
+| [#221](https://github.com/KADHIRAVANEG/OMA/pull/221) | Reproduced false acceptance of an unsupported selector in a declared roster. Fixed the independent allowed selector/tag domain; all 131,072 selector/tag combinations exercised. This does not authenticate endpoints or establish transport security. |
+
+The frozen matched-link study output remains
+`9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c`.
+P1 and F1 are distinct experiments, separate from the frozen 32 Gb/s
+simulation, the low-rate Target A diagnostic and the physical optical
+fabric. No laboratory measurements, physical print, functional PCB,
+protocol standardization or manufactured prototype is claimed.
+
+The most recent targeted journal correspondence check recorded today
+remains the 13:25 IST check above. The reviewed manuscript is unchanged;
+venue eligibility, submission and DOI remain unconfirmed. Private author
+material, manuscript and correspondence are not replicated in this history.
+
 ## Maintaining the history
 
 Keep dated, verified entries in this folder as work proceeds. Keep important

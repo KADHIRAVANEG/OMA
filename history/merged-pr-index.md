@@ -286,3 +286,22 @@ are not merges and add no commits.
 | 2026-12-28 12:04:05 | [#212](https://github.com/KADHIRAVANEG/OMA/pull/212) - Verify actual CM5 blueprint vector scale and mounting geometry | [`26d5b5f0bd`](https://github.com/KADHIRAVANEG/OMA/commit/26d5b5f0bdb8ae82db1fe2053259b269a2e014cd) |
 | 2026-12-28 12:42:19 | [#213](https://github.com/KADHIRAVANEG/OMA/pull/213) - Separate expected SFP identity from received optical diagnostics | [`1ca173267d`](https://github.com/KADHIRAVANEG/OMA/commit/1ca173267d26533106862a0a8132033753ac3997) |
 | 2026-12-28 12:50:02 | [#214](https://github.com/KADHIRAVANEG/OMA/pull/214) - Bound incremental known-marker observation and recovery | [`7f7f7d3edc`](https://github.com/KADHIRAVANEG/OMA/commit/7f7f7d3edcee5dd07e091cbc9e668424420af76b) |
+
+## 28 December 2026 evening continuation
+
+Technical cutoff: [`76101572823e37522c04e408590970fe49e80aee`](https://github.com/KADHIRAVANEG/OMA/commit/76101572823e37522c04e408590970fe49e80aee)
+at 20:07:20 IST. Since the midday cutoff, seven PRs retained eight
+non-merge commits (#218 retained two). The cumulative records are 635
+retained non-merge commits, 221 first-parent entries and 212 merged PR
+records. The 28 December retained total at this cutoff is 22, based on
+actual commit timestamps, not merge dates or experimental result counts.
+
+| Date/time (IST) | Change | Main revision |
+| --- | --- | --- |
+| 2026-12-28 14:09:44 | [#215](https://github.com/KADHIRAVANEG/OMA/pull/215) - Record December 28 midday research evidence and verified history | [`cfb56d512b`](https://github.com/KADHIRAVANEG/OMA/commit/cfb56d512bb44cf8d48c502d028990c205adc4eb) |
+| 2026-12-28 14:27:29 | [#216](https://github.com/KADHIRAVANEG/OMA/pull/216) - Implement approved OMA Link P1 offline profile and document protocol tracks | [`828567e67c`](https://github.com/KADHIRAVANEG/OMA/commit/828567e67cb2a49cae53e55535795019ebaa153f) |
+| 2026-12-28 15:21:18 | [#217](https://github.com/KADHIRAVANEG/OMA/pull/217) - Independently decode P1 records and replay matched framing costs | [`c0cd6d2fc0`](https://github.com/KADHIRAVANEG/OMA/commit/c0cd6d2fc0b32ef10c21e8db0da8bb71df05e559) |
+| 2026-12-28 16:15:24 | [#218](https://github.com/KADHIRAVANEG/OMA/pull/218) - Reject clipped or ambiguous CM5 blueprint viewports; Distinguish external primary citations from local evidence links | [`f74063529b`](https://github.com/KADHIRAVANEG/OMA/commit/f74063529b3640d6c04186a40e1869e0bdd393f8) |
+| 2026-12-28 18:09:54 | [#219](https://github.com/KADHIRAVANEG/OMA/pull/219) - Document bounded paper-template skew check and reproduce diagonal counterexample | [`7b782304f1`](https://github.com/KADHIRAVANEG/OMA/commit/7b782304f14f9a7f88b0a96892be86ca8a7fbb18) |
+| 2026-12-28 19:29:56 | [#220](https://github.com/KADHIRAVANEG/OMA/pull/220) - Implement approved OMA Fabric F1 offline matched-service reference | [`1889848c55`](https://github.com/KADHIRAVANEG/OMA/commit/1889848c55ae41434e445bf0dc205e635f7b0ee1) |
+| 2026-12-28 20:07:20 | [#221](https://github.com/KADHIRAVANEG/OMA/pull/221) - Reject undeclared F1 selector-tag pairs in independent receipt roster | [`7610157282`](https://github.com/KADHIRAVANEG/OMA/commit/76101572823e37522c04e408590970fe49e80aee) |
