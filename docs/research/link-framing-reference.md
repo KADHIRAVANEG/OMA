@@ -85,3 +85,47 @@ Primary references:
   Section III-B and III-C.
 - W. Simpson, [RFC 1662: PPP in HDLC-like Framing](https://www.rfc-editor.org/rfc/rfc1662.html),
   Sections 3.1, 4.2, 4.4.2, 4.5.2 and 7.1.
+
+## Independent marker-loss witness
+
+A finite in-memory scanner now independently partitions received octets
+by the chosen delimiter. It ignores the preamble before the first
+marker, retains only nonempty closed candidates at or below the
+declared encoded-body cap, discards oversized candidates through the
+next marker, and keeps empty segments and an incomplete tail distinct.
+It is not a live receiver, decoder, validity check, timing bound or
+memory bound for the entire input/retained corpus.
+
+Three distinct invented bodies of 74 nonzero data bytes (repeated
+0x41, 0x42 and 0x43) allow an exact-content oracle. Basic COBS code
+0x4B precedes each body, making encoded records 75 octets with
+delimiter 0. Minimum RFC 1662-like quoting leaves these particular
+bodies at 74 octets with delimiter 0x7E. For this bounded comparison
+the encoded caps are 75 (compact COBS for this short body length)
+and 148 (maximum doubled quoting for a 74-byte body). Both profiles
+use the same intended roster. Initial and final markers are preserved
+and one internal marker is deleted at each possible boundary.
+
+| Method | Shared / separate sent octets | Shared: exact intact records | Separate: exact intact records | Shared: merged candidate |
+| --- | ---: | ---: | ---: | --- |
+| Compact COBS | 229 / 231 | 1 of 3 | 3 of 3 | 150 octets, rejected by cap |
+| Minimum octet quoting | 226 / 228 | 1 of 3 | 3 of 3 | 148 octets, within cap but not an intended record |
+
+The shared marker loss merges two encoded bodies. A cap alone may
+still admit this merged candidate as the second row shows; it does
+not imply successful delivery. Two separate markers at the same
+boundary tolerate deletion of exactly one marker in this fixture.
+No statement is made about simultaneous errors, a real FCS, general
+resynchronization probability, optical BER or reliability at scale.
+An inserted zero within the middle COBS body produces four closed
+candidates, but only two are complete intended byte sequences. A
+separate 10,000-octet over-cap segment and 10,001-octet open tail
+control demonstrates that a discarded closed candidate and incomplete
+observation do not mean the same thing.
+
+Run `pytest -q tests/test_link_marker_reference.py`. An independent
+split-based oracle checks exhaustive short strings at multiple caps,
+while the marker-deletion tests compare actual encoded bytes with
+their predeclared original record roster. This extends the RFC 1662
+Section 4.4.2 tradeoff into a bounded offline control, not the design
+of a new wire protocol. The first local OMA Link format is unselected.
