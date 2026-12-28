@@ -62,11 +62,14 @@ include an endpoint-to-PAL boundary and framed bits at the optical interface.
 The low-rate [Target A implementation](../firmware/README.md) is a diagnostic
 baseline, not a commercial interconnect or the modeled 32 Gb/s link.
 
-* **OMA Link** is the working name for an experimental link protocol between
-  controlled endpoints. Specify framing, versioning, bounded recovery and
-  error evidence before assessing throughput or reliability.
-* **OMA Fabric** is a separate working name for endpoint communication
-  over existing Internet Protocol. Explore it in isolated environments,
+* **OMA Link** is the experimental local data-link protocol between
+  controlled endpoints. The selected [P1 offline reference](research/oma-link-p1.md)
+  specifies framing, versioning, bounded recovery and exact-payload evidence.
+  Throughput, reliability and physical interoperability remain unmeasured.
+* **OMA Fabric** names a separate proposed communication overlay layer for
+  logical endpoint communication over existing Internet Protocol. It is
+  distinct from the physical Optical Communication Fabric (OCF) subsystem.
+  Explore it in isolated environments,
   retaining standard transport and security semantics. It is not a
   replacement for IP, a registered protocol number, or a deployed standard.
 

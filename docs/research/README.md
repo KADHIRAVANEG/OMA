@@ -43,3 +43,6 @@ and energy observations. Preserve uncertainty, rejected runs and
 reconnect variability. A Gigabit Ethernet pilot studies the method,
 not the 32 Gb/s model. The [offline framing controls](link-framing-reference.md)
 are a separate experimental protocol preparation track.
+
+The selected [OMA Link P1 profile](oma-link-p1.md) defines an offline finite
+record experiment and includes an independently checked implementation.

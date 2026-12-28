@@ -23,3 +23,7 @@ For future local-link framing research, use the
 [known-method byte-length reference](../research/link-framing-reference.md)
 before selecting any experimental format. This is an offline accounting
 control, not a change to the existing interfaces.
+
+[OMA Link P1](../research/oma-link-p1.md) is the first selected local
+experimental profile. It does not establish a physical PAL/EOI interface,
+change Target A framing or define OMA Fabric.

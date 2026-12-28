@@ -128,7 +128,7 @@ split-based oracle checks exhaustive short strings at multiple caps,
 while the marker-deletion tests compare actual encoded bytes with
 their predeclared original record roster. This extends the RFC 1662
 Section 4.4.2 tradeoff into a bounded offline control, not the design
-of a new wire protocol. The first local OMA Link format is unselected.
+of a new wire protocol. At this baseline checkpoint no local OMA Link format had been selected.
 
 ## Separate check-byte arithmetic control
 
@@ -205,3 +205,9 @@ An empty input read is not a delimiter or automatic observation end.
 The first experimental wire format and transport are still unselected;
 the known-method control does not change Target A or the matched-link
 study. Run `pytest -q tests/test_link_incremental_marker.py`.
+
+## Selected follow-on experiment
+
+The separately specified [OMA Link P1 profile](oma-link-p1.md) uses these
+controls as references. The known-method comparisons above remain distinct
+from the selected finite in-memory profile and any physical test.
