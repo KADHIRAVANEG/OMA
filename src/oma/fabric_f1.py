@@ -171,7 +171,8 @@ class Expected:
 
     def __post_init__(self) -> None:
         if (
-            self.request.kind != REQUEST
+            type(self.request) is not Record
+            or self.request.kind != REQUEST
             or type(self.tag) is not int
             # Acceptance domain is declared independently of the dispatch table.
             or (self.request.selector, self.tag) not in ((0x0102, 0xA1), (0x0304, 0xB2))
@@ -185,6 +186,8 @@ class ReceiptBook:
     def __init__(self, roster: tuple[Expected, ...]) -> None:
         if type(roster) is not tuple or not 1 <= len(roster) <= MAX_ROSTER:
             raise ValueError("expected immutable 1..256 roster")
+        if any(type(entry) is not Expected for entry in roster):
+            raise ValueError("roster entries must be validated Expected records")
         by_id = {entry.request.correlation: entry for entry in roster}
         if len(by_id) != len(roster):
             raise ValueError("duplicate correlation in roster")
@@ -204,6 +207,8 @@ class ReceiptBook:
         return self.declared - self.unique
 
     def observe(self, result: Record) -> Receipt:
+        if type(result) is not Record:
+            raise ValueError("receipt must be a validated Record")
         expected = self._roster.get(result.correlation)
         if expected is None:
             return "unexpected_id"

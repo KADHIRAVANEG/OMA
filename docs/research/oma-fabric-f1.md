@@ -48,6 +48,17 @@ result even though both dispatch arms returned no result. The regression
 exercises all 65,536 selector values with both tags (131,072 pairs);
 only the two declared pairs can enter the acceptance roster.
 
+The in-memory constructor boundary also requires exact validated
+`Record` and `Expected` instances. A mutable shape-compatible request
+previously passed the expected-record constructor, then changed its
+selector to 0xffff after validation. Both dispatch arms returned no
+result, but the receipt book credited the matching constructed result.
+A shape-compatible roster entry could also skip expected-record
+validation. Both inputs are now rejected, and shape-compatible receipt
+objects cannot be counted in place of validated records. These are
+local input-contract controls, not authentication or protection against
+arbitrary code modifying process memory.
+
 Only an exact matching result counts as unique; duplicates add no useful
 delivery, wrong-tag or altered results are rejected, and an absent receipt
 remains missing. The decoder is direction-specific, accepts fragmented or
