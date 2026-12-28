@@ -129,3 +129,46 @@ while the marker-deletion tests compare actual encoded bytes with
 their predeclared original record roster. This extends the RFC 1662
 Section 4.4.2 tradeoff into a bounded offline control, not the design
 of a new wire protocol. The first local OMA Link format is unselected.
+
+## Separate check-byte arithmetic control
+
+The previous marker experiment intentionally did not validate FCS.
+For a fixed invented 72-octet pre-check body, compare the two known
+check-width options in RFC 1662 Section 3.1 and Appendix C.2/C.3.
+Both operate on the decoded body, append the check in low-octet-first
+order, and exclude framing markers and transparency bytes. This is
+a check arithmetic reference, not PPP frame acceptance, negotiation,
+an OMA Link wire format, Target A firmware or an authentication scheme.
+
+For the standard ASCII string 123456789, the computed check octets
+are 6E 90 and 26 39 F4 CB for the two- and four-octet alternatives.
+The independent test oracle uses the normal polynomial and bit
+orientation, rather than the implementation's reflected arithmetic.
+A separate exact 72-octet increasing-value fixture tests all 592
+single-bit mutations of its 74-octet decoded FCS16 record and all 608
+of its 76-octet FCS32 record; every tested mutation fails its respective
+residue check. Both unchanged records pass, as does a separately
+composed valid record with reversed content: FCS does not establish
+expected identity, freshness, duplicate suppression or an error rate.
+
+The actual check bytes participate in subsequent transparency
+encoding. The nominal two-octet difference in unstuffed check width
+does not always imply two extra transmitted octets for octet quoting.
+The following reproducible examples exclude the outer flags:
+
+| Same invented 72-byte body | FCS16 bytes | FCS32 bytes | Compact COBS, 16 / 32 | All-low-control quoting, 16 / 32 |
+| --- | --- | --- | ---: | ---: |
+| Values 0 to 71 | 57 0D | F7 D4 E0 1D | 75 / 77 | 107 / 109 |
+| Repeated 0x37 | 1A 16 | 25 4E F5 57 | 75 / 77 | 76 / 76 |
+| Repeated 0xA4 | 67 9E | 1B 15 CE 17 | 75 / 77 | 74 / 79 |
+
+The examples are deliberately selected witnesses, not a representative
+traffic distribution. The equal quoted lengths in the middle row
+reflect two extra escapes in the narrower check; the five-octet
+difference in the last row includes three extra escapes in the wider
+check. No comparative multi-bit reliability or general detection
+probability is inferred. A future protocol profile must fix which
+fields are protected, the decoded length and the expected record
+identity independent of the FCS.
+
+Replay with `pytest -q tests/test_link_fcs_reference.py`.
