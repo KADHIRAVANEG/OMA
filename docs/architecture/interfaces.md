@@ -18,3 +18,8 @@ metrics named in [models](../research/models.md). Unavailable latency or energy
 is JSON `null`; NaN and infinity are prohibited in exported files.
 The visualization validates these records locally. No performance is inferred
 from mesh dimensions. Link IDs must match the scene and technology mode.
+
+For future local-link framing research, use the
+[known-method byte-length reference](../research/link-framing-reference.md)
+before selecting any experimental format. This is an offline accounting
+control, not a change to the existing interfaces.
