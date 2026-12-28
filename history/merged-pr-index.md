@@ -260,3 +260,29 @@ the merge entries or by these documentation cutoffs.
 | 2026-12-27 20:12:54 | [#199](https://github.com/KADHIRAVANEG/OMA/pull/199) - Pin checkout bytes for matched-link manifest provenance | [`276dc68c65`](https://github.com/KADHIRAVANEG/OMA/commit/276dc68c6534954cb490891efeb74f58d314e090) |
 | 2026-12-27 22:03:52 | [#200](https://github.com/KADHIRAVANEG/OMA/pull/200) - Separate CM5 plug passage from lateral clearance evidence | [`48d4d41ed6`](https://github.com/KADHIRAVANEG/OMA/commit/48d4d41ed645072de8822bb8d8a85db404f99466) |
 | 2026-12-27 22:09:06 | [#201](https://github.com/KADHIRAVANEG/OMA/pull/201) - Add Blender-generated printable CM5 clearance coupon | [`1592f4f8b7`](https://github.com/KADHIRAVANEG/OMA/commit/1592f4f8b728692971e3499cb0dc1bf5991fb7b2) |
+
+
+## 28 December 2026 midday continuation
+
+Technical cutoff: [`7f7f7d3edcee5dd07e091cbc9e668424420af76b`](https://github.com/KADHIRAVANEG/OMA/commit/7f7f7d3edcee5dd07e091cbc9e668424420af76b)
+at 12:50:02 IST. From the previous cutoff, 13 PRs retained 14 non-merge
+commits (PR #207 retained two). The cumulative records are 627 retained
+non-merge commits, 214 first-parent entries and 205 merged PR records.
+The three old PR closures described in [history](history.md#28-december-2026-midday-evidence-checkpoint)
+are not merges and add no commits.
+
+| Date/time (IST) | Change | Main revision |
+| --- | --- | --- |
+| 2026-12-28 00:06:31 | [#202](https://github.com/KADHIRAVANEG/OMA/pull/202) - Record December 27 closing research and mechanical evidence | [`8bf3e1c2a7`](https://github.com/KADHIRAVANEG/OMA/commit/8bf3e1c2a7e3492029b8f5fa978750f8c574f956) |
+| 2026-12-28 00:10:43 | [#203](https://github.com/KADHIRAVANEG/OMA/pull/203) - Add reproducible blank four-post CM5 fit evidence record | [`29a91a5387`](https://github.com/KADHIRAVANEG/OMA/commit/29a91a5387334b7d6494590ad401554cd4482965) |
+| 2026-12-28 02:03:16 | [#204](https://github.com/KADHIRAVANEG/OMA/pull/204) - Separate CM5 M.2 retention datums and optical card clearance | [`0e231f7c64`](https://github.com/KADHIRAVANEG/OMA/commit/0e231f7c64c79f58c4b5ddc2d3950b9c5ac421ab) |
+| 2026-12-28 02:10:59 | [#205](https://github.com/KADHIRAVANEG/OMA/pull/205) - Bound reference CM5 M.2 local rail and shared power allocation | [`e32c582724`](https://github.com/KADHIRAVANEG/OMA/commit/e32c58272458d70afa6618aac4a794f2c7527329) |
+| 2026-12-28 04:04:36 | [#206](https://github.com/KADHIRAVANEG/OMA/pull/206) - Screen CM5 M.2 optical Ethernet endpoint and driver evidence | [`e72c7f3acd`](https://github.com/KADHIRAVANEG/OMA/commit/e72c7f3acdc8aade1a8e7834e92614f343d7c2b3) |
+| 2026-12-28 06:09:10 | [#207](https://github.com/KADHIRAVANEG/OMA/pull/207) - Reject invalid CM5 fit-gauge mesh winding and verify both faces; Reject globally inverted measurement coupon shell | [`15ea2c7d40`](https://github.com/KADHIRAVANEG/OMA/commit/15ea2c7d4083f24bf6ab2f79b42644fd64eb72e6) |
+| 2026-12-28 08:11:27 | [#208](https://github.com/KADHIRAVANEG/OMA/pull/208) - Establish known octet framing length reference controls | [`9cab275414`](https://github.com/KADHIRAVANEG/OMA/commit/9cab27541415e8aaf3d57a1e5afb273b3b810956) |
+| 2026-12-28 10:06:26 | [#209](https://github.com/KADHIRAVANEG/OMA/pull/209) - Compare existing framing marker-loss controls on finite byte streams | [`666c7279bb`](https://github.com/KADHIRAVANEG/OMA/commit/666c7279bbf67d0b031a2a7eefebeb06722cc861) |
+| 2026-12-28 11:52:57 | [#210](https://github.com/KADHIRAVANEG/OMA/pull/210) - Compare known frame checks on matched decoded-byte fixtures | [`863779ee7f`](https://github.com/KADHIRAVANEG/OMA/commit/863779ee7fd8c6d4106c799e88358b2651e45630) |
+| 2026-12-28 11:57:54 | [#211](https://github.com/KADHIRAVANEG/OMA/pull/211) - Preserve current project, research and mechanical documentation indexes | [`a5b3d7681b`](https://github.com/KADHIRAVANEG/OMA/commit/a5b3d7681b0b38813935b98afd7f4a489efeb9d2) |
+| 2026-12-28 12:04:05 | [#212](https://github.com/KADHIRAVANEG/OMA/pull/212) - Verify actual CM5 blueprint vector scale and mounting geometry | [`26d5b5f0bd`](https://github.com/KADHIRAVANEG/OMA/commit/26d5b5f0bdb8ae82db1fe2053259b269a2e014cd) |
+| 2026-12-28 12:42:19 | [#213](https://github.com/KADHIRAVANEG/OMA/pull/213) - Separate expected SFP identity from received optical diagnostics | [`1ca173267d`](https://github.com/KADHIRAVANEG/OMA/commit/1ca173267d26533106862a0a8132033753ac3997) |
+| 2026-12-28 12:50:02 | [#214](https://github.com/KADHIRAVANEG/OMA/pull/214) - Bound incremental known-marker observation and recovery | [`7f7f7d3edc`](https://github.com/KADHIRAVANEG/OMA/commit/7f7f7d3edcee5dd07e091cbc9e668424420af76b) |
