@@ -172,3 +172,36 @@ fields are protected, the decoded length and the expected record
 identity independent of the FCS.
 
 Replay with `pytest -q tests/test_link_fcs_reference.py`.
+
+## Incremental input observation
+
+The earlier finite burst scan returns a retained collection and exact
+finite byte counts. A local incremental control instead consumes one
+octet at a time, emitting at most one closed candidate/empty/oversize
+event. A separate state records whether the first marker has been
+observed and whether a candidate is pending or being discarded.
+After the first byte beyond the configured positive encoded cap,
+the scanner clears the candidate and discards all following nonmarkers
+until the next marker. No unbounded exact length counter or completed
+record history is retained by the scanner.
+
+For either known marker value (0x00 or 0x7E), the independent split
+oracle compares every partition of all length-0-through-6 strings
+over that marker and two nonmarker byte values, at three positive
+caps. This is 167,964 finite combinations. For the previous 229-octet
+COBS fixture, all 230 single-cut positions produce exactly the same
+three candidates, including an empty intervening chunk. A separate
+100,000-octet overflow extension retains zero pending candidate
+octets and emits an oversized event only at the next marker.
+An open pending or oversized tail at explicit observation end is
+reported distinctly and never promoted to a closed candidate; a
+new observation must synchronize again.
+
+This is a bounded logical encoded-candidate store, not a bound on
+Python object allocation, caller queues, elapsed time, physical input
+rate or an end-to-end protocol receiver. A downstream decoder must
+qualify the actual length, structure, check bytes and expected identity.
+An empty input read is not a delimiter or automatic observation end.
+The first experimental wire format and transport are still unselected;
+the known-method control does not change Target A or the matched-link
+study. Run `pytest -q tests/test_link_incremental_marker.py`.
