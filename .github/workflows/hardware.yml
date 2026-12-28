@@ -13,6 +13,11 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y iverilog gcc-avr avr-libc
       - run: python -m pip install -e '.[dev]'
       - run: make -C firmware test && make -C firmware avr
+      - name: Replay independent Target A octet-insertion controls
+        run: |
+          cc -O2 -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -Ifirmware/include \
+            firmware/src/oma_protocol.c firmware/tests/insertion_sweep.c -o /tmp/oma-insertion-sweep
+          /tmp/oma-insertion-sweep
       - run: iverilog -g2012 -s tb_prbs7 -o /tmp/oma-prbs.vvp fpga/rtl/oma_prbs7.v fpga/testbench/tb_prbs7.v && vvp /tmp/oma-prbs.vvp
       - run: pytest -q
   engineering-cad:
