@@ -119,3 +119,7 @@ two candidates in the finite fixture; this is not general fault recovery.
 An independently implemented endpoint, device timing and matched
 service benchmarks are future work. No hardware or network result
 is claimed here.
+
+For independent whole-record decoding and the 320-case equal-body
+COBS versus octet-quote comparison, see
+[framing replay](oma-link-p1-framing-replay.md).
