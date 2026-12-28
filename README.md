@@ -17,7 +17,7 @@
 **Usage Rights:** All Rights Reserved  
 **Research Domain:** Computer Architecture, Silicon Photonics, Optical Interconnects, Hardware Systems
 
-[Research evidence and replay command](#12-current-project-status) | [Development roadmap](#11-development-roadmap)
+[Project documentation](docs/README.md) | [Research evidence and replay command](#12-current-project-status) | [Development roadmap](#11-development-roadmap)
 
 ---
 

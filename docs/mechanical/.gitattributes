@@ -1,0 +1,2 @@
+# Preserve exact printable document bytes on all platforms.
+*.pdf binary
