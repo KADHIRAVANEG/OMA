@@ -33,3 +33,17 @@ cable space, cooler clearance or electrical compatibility. See the
 [M.2 retention](CM5-M2-RETENTION.md) evidence before an installed-system
 review. No physical print, chassis fit, functioning motherboard or PCB
 fabrication is qualified by these artifacts.
+
+## Digital scale readback
+
+The current two-page blueprint's page tree and decoded page-one vector
+stream are checked independently of its printed labels. The media box
+is 297 x 210 mm; the unscaled outline spans 160 x 90 mm, with 3.5 mm
+corner tangent offsets. All eight 2.7 mm circular path bounds are
+compared with the nominal hole-center coordinates, and the separate
+reference square has 50 mm sides. The test checks the vector centerline
+geometry within 0.001 mm of the nominal values, not printer tolerances.
+Three intentional decoded-stream mutations (a nonidentity graphics
+transform, a distorted scale square and a displaced hole-path point)
+must be rejected. Run `pytest -q tests/test_cm5_blueprint_vector.py`.
+The PDF bytes remain unchanged, and no physical printed result is claimed.
