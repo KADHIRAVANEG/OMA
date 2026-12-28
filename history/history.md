@@ -385,6 +385,53 @@ formal similarity verification or DOI are claimed at this technical cutoff.
 The 15-page reviewed manuscript and venue-gate status remain as documented
 above. Physical prototyping remains future work.
 
+## 28 December 2026 midday evidence checkpoint
+
+The [12:50:02 IST cutoff](https://github.com/KADHIRAVANEG/OMA/commit/7f7f7d3edcee5dd07e091cbc9e668424420af76b)
+contains 14 retained non-merge commits on 28 December across 13 PRs,
+627 retained non-merge commits in total and 205 merged PR records. The
+[midday index](merged-pr-index.md#28-december-2026-midday-continuation)
+records the exact main revisions. The final exact-head
+[Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52246332782)
+and [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52246332836)
+checks succeeded; 1,393 local Python tests passed.
+
+| Verified changes | Research value and limit |
+| --- | --- |
+| [#202](https://github.com/KADHIRAVANEG/OMA/pull/202) | Preserved the previous day's closing evidence and reproducibility checkpoint. |
+| [#203](https://github.com/KADHIRAVANEG/OMA/pull/203) | Created a reproducible blank [four-post fit record](../docs/mechanical/OMA-CM5-R2-FIT-RECORD.pdf); measurements and uncertainties are unfilled until an operator records them. |
+| [#204](https://github.com/KADHIRAVANEG/OMA/pull/204), [#205](https://github.com/KADHIRAVANEG/OMA/pull/205) | Distinguished [CM5 M.2 retention references](../docs/mechanical/CM5-M2-RETENTION.md) from chassis mounting, and bounded the [local power rail](../docs/interfaces/CM5-M2-POWER-BOUNDARY.md) from the pinned carrier archive and component specifications. No installed clearance, measured supply margin or qualified expansion card current. |
+| [#206](https://github.com/KADHIRAVANEG/OMA/pull/206), [#213](https://github.com/KADHIRAVANEG/OMA/pull/213) | Screened the [Gigabit SFP Ethernet endpoint candidate](../docs/interfaces/CM5-SFP-ENDPOINT-CANDIDATE.md) against vendor specifications and Linux driver source. Independent expected module identity, checksums and stable before/after bytes are separate from a received numeric diagnostic. No deployed driver, authenticated module identity or physical data-path qualification. |
+| [#207](https://github.com/KADHIRAVANEG/OMA/pull/207) | Rebuilt the original fit gauge in Blender 4.3.2 byte-for-byte; two commits reject local face reversal and globally inverted mesh shells. The original gauge and four-hole coupon STL are unchanged. Digital topology and volume are not physical fit or print results. |
+| [#208](https://github.com/KADHIRAVANEG/OMA/pull/208), [#209](https://github.com/KADHIRAVANEG/OMA/pull/209), [#210](https://github.com/KADHIRAVANEG/OMA/pull/210), [#214](https://github.com/KADHIRAVANEG/OMA/pull/214) | Established [known framing reference controls](../docs/research/link-framing-reference.md) for byte counts, lost separators, independent checksums and bounded incremental marker segmentation. 167,964 finite partition controls tested in #214; these are in-memory byte fixtures rather than a selected protocol, security guarantee or networking measurement. |
+| [#211](https://github.com/KADHIRAVANEG/OMA/pull/211) | Preserved the [project documentation index](../docs/README.md), research and mechanical indexes and existing printable PDF blobs. |
+| [#212](https://github.com/KADHIRAVANEG/OMA/pull/212) | Checked committed blueprint page-one vector scale, 160 x 90 mm outline, eight 2.7 mm holes and 50 mm square against digital references. The 0.001 mm vector tolerance does not specify printer or fabrication accuracy. |
+
+### Superseded pull requests
+
+With maintainer approval, [#5](https://github.com/KADHIRAVANEG/OMA/pull/5),
+[#8](https://github.com/KADHIRAVANEG/OMA/pull/8) and
+[#9](https://github.com/KADHIRAVANEG/OMA/pull/9) were closed unmerged after
+the useful documentation was preserved. #5 was superseded by separate
+website development; there was no website change. The printable blueprint
+from #8 and the selected Light Key branding from #9 were already present
+on main. The three source branch references were retained, not deleted.
+These closures are not added to the merge or retained-commit totals.
+
+### Publication status
+
+The 13:25 IST targeted mailbox check found no new reply or delivery
+failure from either journal's Chief Editor after the previously recorded
+eligibility inquiries. The reviewed 15-page simulation manuscript is
+unchanged. Journal selection and submission remain pending; no acceptance
+or DOI is claimed. Publication correspondence and the author-private draft
+remain separate from the public technical record.
+
+The original frozen JSON digest remains
+`9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c`.
+No physical measurement, lab access, PCB fabrication, hardware acceptance,
+or physical print fit is inferred from this checkpoint.
+
 ## Maintaining the history
 
 Keep dated, verified entries in this folder as work proceeds. Keep important
