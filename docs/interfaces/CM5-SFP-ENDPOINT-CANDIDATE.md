@@ -90,3 +90,71 @@ screen does not change the 32 Gb/s matched-link model or its benchmark.
 - Raspberry Pi, [CM5IO datasheet RP-008182-DS-3](https://pip-assets.raspberrypi.com/categories/1097-raspberry-pi-compute-module-5-io-board/documents/RP-008182-DS-3-cm5io-datasheet.pdf),
   sections 4.1, 4.3 and 5.1.
 - PCI-SIG, [Gen 2 and Gen 3 signaling and encoding FAQ](https://pcisig.com/how-does-pcie-30-8gts-double-pcie-20-5gts-bit-rate).
+
+## Identity and diagnostics are distinct acceptance gates
+
+An SFP EEPROM read is not automatically evidence about the intended
+module. The upstream Linux v6.12 igb module-information and EEPROM
+functions use a PHY-register I2C helper. On that source version the
+information path can refuse a copper/unknown media type, fail on an I/O
+error or expose only the base address space when the diagnostic/address
+mode is unsupported. Intel's December 3, 2026 net-next patch posting
+describes a separate issue on designs with an external SGMII PHY: that
+helper may return PHY register content instead of the module EEPROM.
+The posted change switches to the module-byte helper. The presence of
+the older code or a proposed patch does not establish the topology,
+installed kernel, patch status or behavior of EGPL-G1F1.
+
+A future host-attached optical candidate must record three independent
+verdicts:
+
+- Module identity: independently recorded package label or inventory,
+  exact card/interface and kernel/igb build, plus raw module identifier
+  bytes from that interface. If the label differs from the EEPROM, or
+  the management read is unavailable, the identity evidence is unresolved.
+- Local diagnostic: after the identity and observation interval are
+  recorded, retain the coherent RX word, data-ready status, and metric
+  declaration from the same module. Matching reported optical power
+  is not proof of calibration, received useful bits or optical loss.
+- Ethernet service: independently received application payload at the
+  declared link configuration. A readable management EEPROM does not
+  prove service; a successful service test does not fill in an absent
+  diagnostic read. Neither alone qualifies the entire prototype.
+
+A bounded offline acceptance helper now reads exactly the 96 identifier
+octets at A0h 0-95 for management identifier 0x03. It checks the two
+independent base and extended check octets and decodes the vendor name,
+company identifier, part, revision and serial fields described by
+SFF-8472 Rev 12.5a. The local strict profile requires an exact nonempty
+vendor/name, part and serial tuple from an independent record. It strips
+only the specified right-side space padding; valid modules with unspecified
+fields or unresolved naming differences are withheld, not declared
+nonconformant. The helper conservatively requires the complete identifier
+snapshots before and after the supplied diagnostic to be identical before
+interpreting the existing typed RX-power word. This is not hardware
+authentication, proof that A2h came from that physical module, proof of
+continuous attachment, a general SFF compliance test or a new driver.
+
+Two invented identity records differ only in serial label and the
+corresponding check octet. Both yield the same 1000-word, 100,000 nW
+average-power result using the original standalone numeric decoder.
+Only the independently expected identity is admitted by the new check.
+A second fixture with the same label but changed diagnostic declaration
+is withheld even with valid check octets. Base-only/short buffers,
+altered checks, an unsupported management identifier, unspecified serial,
+and invalid ASCII are separate refusal controls. These are local
+software fixtures, not output captured from an installed SFP or driver.
+Run `pytest -q tests/test_sfp_identity.py tests/test_sfp_rx_diagnostic.py`.
+
+Primary sources for this boundary:
+
+- Linux v6.12 [igb module operations](https://github.com/torvalds/linux/blob/v6.12/drivers/net/ethernet/intel/igb/igb_ethtool.c)
+  (module info and EEPROM functions).
+- [December 3, 2026 net-next patch posting](https://lists.openwall.net/netdev/2026/12/03/40)
+  (external SGMII PHY condition; proposed change, not a deployed fix).
+- SNIA, [SFF-8472 Rev 12.5a](https://members.snia.org/document/dl/25916),
+  Table 4-2, Sections 5.1, 7.1-7.4, 8.2, 8.6, 8.8 and 8.12.
+
+The existing switched pilot, isolated service experiments and frozen
+matched-link study remain unchanged. No module is selected, read,
+purchased, flashed or qualified.
