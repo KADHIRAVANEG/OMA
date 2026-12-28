@@ -45,8 +45,19 @@ Generate the STL and Blender source with Blender 4.3.2:
 blender -b -P build_fit_plate.py -- ./output
 ```
 
-Verified the binary STL bounds, 1,788 triangles, two faces per mesh edge,
-and eight through-holes by Euler characteristic. No printer or chassis was
+The Blender 4.3.2 factory-startup regeneration produces the committed
+89,484-byte STL (SHA-256
+`15ca6931affed26bf3f7e32a869f1560a56ee5b0131260ff296c0f21839f23c8`).
+Independent STL readback checks 1,788 triangles, one connected surface,
+two opposite-oriented faces per edge, Euler characteristic -14, and
+nine closed boundary loops (one perimeter and eight distinct openings)
+on each flat face. Signed volume is about 22,949.9219 mm3, in agreement
+with the nominal faceted outline and eight polygonal holes, without
+relying on stored STL normals. This is geometric solid volume, not an
+estimate of material usage or slicer performance. An inverted shell or
+single reversed triangle retains the earlier bottom-face dimensional
+checks but fails the stronger winding checks. Run
+`pytest -q tests/test_cm5_orientation.py`. No printer or chassis was
 available to verify a physical fit.
 
 Sources: [CM5 design and electrical requirements](https://www.raspberrypi.com/documentation/computers/compute-module.html),
