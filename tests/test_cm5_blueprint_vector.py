@@ -5,6 +5,7 @@ general PDF interpreter or a claim about a physical printer.
 """
 
 import base64
+import math
 import re
 import zlib
 from pathlib import Path
@@ -183,3 +184,32 @@ def test_vector_readback_refuses_clipping_even_when_coordinates_match(operator):
     )
     with pytest.raises(AssertionError):
         _check_true_size_vectors(modified)
+
+
+def test_paper_skew_preserves_axis_scale_but_splits_stock_diagonals():
+    # Synthetic affine map, not a measurement of a printer.
+    angle = math.radians(0.1)
+
+    def skew(point):
+        x, y = point
+        return x + y * math.sin(angle), y * math.cos(angle)
+
+    stock = {
+        datum.paper_id: (datum.x_um / 1000, datum.y_um / 1000)
+        for datum in MOUNTS
+        if datum.chassis_mount
+    }
+    assert set(stock) == {"3", "4", "7", "8"}
+    for target, nominal in (((50, 0), 50), ((0, 50), 50)):
+        assert math.dist(skew((0, 0)), skew(target)) == pytest.approx(nominal)
+    for a, b, nominal in (("3", "4", 121.5), ("3", "7", 69)):
+        assert math.dist(stock[a], stock[b]) == pytest.approx(nominal)
+        assert math.dist(skew(stock[a]), skew(stock[b])) == pytest.approx(nominal)
+
+    diagonals = [("3", "8"), ("4", "7")]
+    assert [math.dist(stock[a], stock[b]) for a, b in diagonals] == pytest.approx(
+        [139.725624, 139.725624], abs=1e-6
+    )
+    d1, d2 = (math.dist(skew(stock[a]), skew(stock[b])) for a, b in diagonals)
+    assert (d1, d2) == pytest.approx((139.830304, 139.620865), abs=1e-6)
+    assert 0.05 + 0.05 < abs(d1 - d2) < 0.15 + 0.15

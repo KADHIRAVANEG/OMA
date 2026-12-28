@@ -17,6 +17,32 @@ not Fit to page. Measure the 50 mm reference square in both directions
 before comparing the outline; do not mirror it or use it as a drill jig.
 Page 2 distinguishes stock case posts 3, 4, 7 and 8 (121.5 x 69 mm
 pitch) from accessory mounting holes 1, 2, 5 and 6 (58 x 49 mm pitch).
+Use page 2 only to identify the corresponding centers on the full-scale
+page 1; do not measure the reduced reference drawing. Confirm that the
+whole outline, scale square and four stock-post circles are visible.
+[Adobe's print guidance](https://helpx.adobe.com/acrobat/desktop/print-documents/set-up-and-print-pdfs/page-size.html)
+notes that unscaled output can still crop content.
+
+The two 50 mm lengths check axis scale but cannot exclude skew. Where
+the measuring tool and printed center locations permit, record both
+opposite-center spans 3-8 and 4-7 on page 1. Each nominal span is
+139.726 mm (sqrt(121.5^2 + 69^2)); also retain the scale-square readings.
+Record a credible absolute error bound for each diagonal, including
+center-location and readout uncertainty. If the absolute measured
+difference exceeds the sum of those bounds, equal diagonals are excluded.
+If it does not, skew remains unresolved; this is not a print-acceptance
+tolerance or a certificate that the paper is square. Equal diagonals
+also cannot detect a mirror or every local distortion.
+
+For illustration only, a uniform affine skew of 0.1 degree preserves
+both 50 mm side lengths and the two mounting pitches, while the
+nominal diagonals become 139.830 and 139.621 mm (difference 0.209 mm).
+With an absolute bound of 0.15 mm on each diagonal, that difference
+is unresolved; with bounds of 0.05 mm each it excludes equality.
+This is a mathematical counterexample, not a printer measurement.
+Reproduce it with the stock coordinate roster via
+`pytest -q tests/test_cm5_blueprint_vector.py -k paper_skew`.
+
 Use the orientation card and [mounting-pitch screen](CM5-MOUNT-PITCH-SCREEN.md)
 before a later unpowered fit check.
 
