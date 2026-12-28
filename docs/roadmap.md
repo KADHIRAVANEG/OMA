@@ -69,8 +69,9 @@ baseline, not a commercial interconnect or the modeled 32 Gb/s link.
 * **OMA Fabric** names a separate proposed communication overlay layer for
   logical endpoint communication over existing Internet Protocol. It is
   distinct from the physical Optical Communication Fabric (OCF) subsystem.
-  Explore it in isolated environments,
-  retaining standard transport and security semantics. It is not a
+  The [F1 offline reference](research/oma-fabric-f1.md) checks bounded
+  application records, static dispatch and independent exact responses.
+  Future network work must retain standard transport and security semantics. It is not a
   replacement for IP, a registered protocol number, or a deployed standard.
 
 Compare equivalent delivered service, including framing and recovery costs.
