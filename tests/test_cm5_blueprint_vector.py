@@ -25,20 +25,43 @@ TOL_MM = 0.001
 
 
 def _page_one_stream(blob):
-    objects = dict(re.findall(rb"(?ms)^(\d+) 0 obj\n(.*?)^endobj$", blob))
-    pages = [obj for obj in objects.values() if re.search(rb"/Type /Page\b", obj)]
-    assert len(pages) == 2
-    assert all(b"/UserUnit" not in page and b"/CropBox" not in page for page in pages)
-    assert all(b"/Rotate 0" in page for page in pages)
-    # Resolve page one through the declared page tree, rather than picking
-    # the first arbitrary compressed stream from the document.
-    tree = next(obj for obj in objects.values() if b"/Type /Pages" in obj)
-    first = re.search(rb"/Kids \[ (\d+) 0 R \d+ 0 R \]", tree)
-    assert first is not None
-    page = objects[first[1]]
-    media = re.search(rb"/MediaBox \[ 0 0 ([\d.]+) ([\d.]+) \]", page)
-    assert media is not None
-    assert [float(v) * POINT_TO_MM for v in media.groups()] == pytest.approx([297, 210], abs=TOL_MM)
+    records = re.findall(rb"(?ms)^(\d+) 0 obj\n(.*?)^endobj$", blob)
+    objects = dict(records)
+    assert len(objects) == len(records), "ambiguous object IDs"
+    # Support the existing simple one-level ReportLab page tree only. The
+    # catalog in the trailer must select that exact tree, and each of its
+    # two ordered leaf references must point back to it.
+    root = re.search(rb"(?s)trailer\s*<<.*?/Root (\d+) 0 R.*?>>", blob)
+    assert root is not None
+    catalog = objects[root[1]]
+    assert b"/Type /Catalog" in catalog
+    pages_ref = re.search(rb"/Pages (\d+) 0 R", catalog)
+    assert pages_ref is not None
+    tree_id = pages_ref[1]
+    tree = objects[tree_id]
+    assert re.search(rb"/Type /Pages\b", tree)
+    assert b"/Count 2" in tree and b"/Parent" not in tree
+    kids = re.search(rb"/Kids \[ (\d+) 0 R (\d+) 0 R \]", tree)
+    assert kids is not None and kids[1] != kids[2]
+    leaf_ids = {key for key, obj in objects.items() if re.search(rb"/Type /Page\b", obj)}
+    assert leaf_ids == set(kids.groups())
+    # CropBox is inheritable. For this artifact there must be none on
+    # either the root or a leaf; the visible/print viewport is MediaBox.
+    assert all(
+        b"/CropBox" not in obj and b"/UserUnit" not in obj
+        for obj in (tree, *(objects[key] for key in kids.groups()))
+    )
+    for key in kids.groups():
+        page = objects[key]
+        parent = re.search(rb"/Parent (\d+) 0 R", page)
+        assert parent is not None and parent[1] == tree_id
+        assert re.search(rb"/Rotate 0\b", page)
+        media = re.search(rb"/MediaBox \[ 0 0 ([\d.]+) ([\d.]+) \]", page)
+        assert media is not None
+        assert [float(v) * POINT_TO_MM for v in media.groups()] == pytest.approx(
+            [297, 210], abs=TOL_MM
+        )
+    page = objects[kids[1]]
     contents = re.search(rb"/Contents (\d+) 0 R", page)
     assert contents is not None
     stream = re.search(rb"stream\n(.*?)endstream", objects[contents[1]], re.S)
@@ -61,6 +84,10 @@ def _check_true_size_vectors(content):
     # This particular generator uses absolute point coordinates and a single
     # identity transform. A future PDF with different graphics transforms
     # requires a revised readback, not silently assuming those are identity.
+    # The known generator emits no clipping-path or external graphics-state
+    # operators. Geometry can remain unchanged while a clip hides most of
+    # the printed template; reject those unsupported content controls.
+    assert not re.search(r"(?:^|\s)(?:W\*?|gs)(?=\s|$)", content)
     transforms = re.findall(r"(?:^|\n)([^\n]+?) cm\b", content)
     assert transforms == ["1 0 0 1 0 0"]
     paths = re.findall(r"(?m)^n\n((?:[^\n]+ [mlc]\n|h\n)+)S$", content)
@@ -125,3 +152,34 @@ def test_readback_refuses_scale_and_hole_mutations(original, modified):
     assert original in content
     with pytest.raises(AssertionError):
         _check_true_size_vectors(content.replace(original, modified, 1))
+
+
+@pytest.mark.parametrize(
+    ("original", "replacement"),
+    [
+        (b"/Count 2 /Kids", b"/CropBox [ 0 0 300 595.2756 ] /Count 2 /Kids"),
+        (b"/Parent 9 0 R", b"/Parent 7 0 R"),
+        (b"/Kids [ 4 0 R 6 0 R ]", b"/Kids [ 4 0 R 4 0 R ]"),
+        (b"/MediaBox [ 0 0 841.8898 595.2756 ]", b"/MediaBox [ 0 0 300 595.2756 ]"),
+    ],
+)
+def test_page_dictionary_refuses_ambiguous_or_clipped_viewport(original, replacement):
+    blob = (ROOT / "docs/mechanical/OMA-CM5-R2-PRINT-BLUEPRINT.pdf").read_bytes()
+    assert original in blob
+    # Dictionary-level negative fixtures for this narrow readback, not
+    # rewritten valid PDFs with regenerated cross-reference offsets.
+    with pytest.raises(AssertionError):
+        _page_one_stream(blob.replace(original, replacement, 1))
+
+
+@pytest.mark.parametrize("operator", ["W", "W*"])
+def test_vector_readback_refuses_clipping_even_when_coordinates_match(operator):
+    blob = (ROOT / "docs/mechanical/OMA-CM5-R2-PRINT-BLUEPRINT.pdf").read_bytes()
+    content = _page_one_stream(blob)
+    # Clip the entire page to a 300-point region. Vector geometry is
+    # untouched, but it is not all visible or printable.
+    modified = content.replace(
+        "1 0 0 1 0 0 cm", f"1 0 0 1 0 0 cm\nn 0 0 300 595 re {operator} n", 1
+    )
+    with pytest.raises(AssertionError):
+        _check_true_size_vectors(modified)

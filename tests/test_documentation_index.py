@@ -18,6 +18,10 @@ def test_research_entry_points_exist():
         links = re.findall(r"\]\(([^)]+)\)", content)
         assert links
         for link in links:
+            # External primary-source citations are not repository entry
+            # points; CI verifies local paths and anchors, not live sites.
+            if link.startswith(("https://", "http://")):
+                continue
             relative, _, anchor = link.partition("#")
             target = (index.parent / relative).resolve()
             assert target.is_relative_to(ROOT), link

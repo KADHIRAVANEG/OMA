@@ -47,3 +47,14 @@ Three intentional decoded-stream mutations (a nonidentity graphics
 transform, a distorted scale square and a displaced hole-path point)
 must be rejected. Run `pytest -q tests/test_cm5_blueprint_vector.py`.
 The PDF bytes remain unchanged, and no physical printed result is claimed.
+
+The digital check also follows the catalog-selected page tree and both
+leaf-parent references, rejects inherited or leaf crop boxes
+([ISO 32000-1, Table 30](https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf#page=85)), and rejects
+unsupported clipping-path or external graphics-state operators. A valid
+disposable PDF with a 300-point parent-only crop has an effective width
+of 105.833 mm despite retaining the original 297 mm MediaBox and 160 mm
+outline; Poppler and pypdf independently report the narrower viewport.
+The previous coordinate-only verifier accepted analogous dictionary and
+clipping-path mutations. The committed PDF is unchanged. These are digital
+viewport checks, not a general PDF interpreter or physical print test.
