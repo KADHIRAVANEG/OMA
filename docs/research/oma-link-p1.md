@@ -4,7 +4,8 @@ P1 is a maintainer-approved local record experiment, selected on 28
 December 2026 after the [known framing controls](link-framing-reference.md).
 It is not a published standard, proof of novelty, PPP implementation,
 physical link, authenticated session or replacement for Internet protocols.
-OMA Fabric is a separate prospective communication-overlay research track.
+The [OMA Fabric F1](oma-fabric-f1.md) offline application overlay is a
+separate research track.
 Target A's UART framing, OMA1 UDP, and the frozen 32 Gb/s matched-link
 comparison are unchanged.
 
@@ -123,3 +124,39 @@ is claimed here.
 For independent whole-record decoding and the 320-case equal-body
 COBS versus octet-quote comparison, see
 [framing replay](oma-link-p1-framing-replay.md).
+
+
+## Fault localization in a finite record stream
+
+An independent four-record fixture uses payload lengths 1, 16, 32 and
+64, distinct content and sequence IDs 0-3. Its encoded stream contains
+189 octets. Sweep each possible single-octet deletion and each possible
+single inserted zero marker (including both stream ends). The expected
+unique IDs are declared independently from the injected position, not
+deduced from the decoder's totals.
+
+| Fault plan | Cases | All four delivered | Exactly one missing |
+| --- | ---: | ---: | ---: |
+| Delete one octet | 189 | 6 | 183 |
+| Insert zero at a byte boundary | 190 | 13 | 177 |
+
+The six harmless deletions are the two markers at each of three
+inter-record boundaries, considered separately: the other marker
+remains. Losing the initial or final marker loses its respective record;
+the final deletion leaves a pending tail. The 181 encoded-interior
+deletions each lose only the affected record in this fixture. Inserted
+markers between encoded octets lose that record in 177 cases, whereas
+the remaining 13 positions preserve all four. Exact unique receipts,
+missing counts, duplicate exclusion and terminal tail are checked.
+
+Two further controls delete both markers between 16- and 31-octet
+payload records (81 encoded octets combined), and between 16- and
+32-octet payload records (82 combined). The first closes with an FCS
+rejection for that particular content; the second exceeds the scanner
+cap. Both then accept the separate intact third record. No generalized
+FCS guarantee follows from the first example.
+
+Reproduce with `pytest -q tests/test_link_p1.py -k 'finite_stream_single or double_boundary_loss_at_exact_cap'`.
+These are exhaustively enumerated positions in one declared finite
+stream and two additional deterministic boundary controls, not sampled
+physical errors, a BER estimate, timing, or general fault tolerance.

@@ -2,7 +2,7 @@
 
 import pytest
 
-from oma.link_p1 import MAX_ENCODED, P1Receiver, Receipt, encode_record
+from oma.link_p1 import MAX_ENCODED, P1Receiver, Receipt, ReceiptKind, encode_record
 
 EPOCH = 0x01020304
 
@@ -215,3 +215,67 @@ def test_double_marker_loss_at_maximum_cap() -> None:
     assert collect(rx, first[:-1] + second[1:]) == [Receipt("oversized")]
     assert collect(rx, second)[-1] == Receipt("unique", 1)
     assert rx.finish().missing == 1
+
+
+def test_finite_stream_single_octet_loss_and_inserted_marker_localization() -> None:
+    # Four distinct payloads and independent encoded records. Expectations
+    # come from the location of the injected fault, not scanner output.
+    payloads = (b"\x00", b"\xff" * 16, bytes(range(32)), bytes(range(64)))
+    frames = tuple(reference_frame(body(payload, i)) for i, payload in enumerate(payloads))
+    assert [len(frame) for frame in frames] == [20, 35, 51, 83]
+    starts = [0, 20, 55, 106]
+    stream = b"".join(frames)
+    assert len(stream) == 189
+    expected = set(range(4))
+
+    def check(wire: bytes, lost: set[int], pending: bool = False) -> None:
+        receiver = P1Receiver(EPOCH, payloads)
+        events = collect(receiver, wire)
+        unique = [e.sequence for e in events if e.kind in ("unique", "unique_reordered")]
+        assert unique == sorted(expected - lost)
+        assert not any(e.kind == "duplicate" for e in events)
+        result = receiver.finish()
+        assert (result.unique, result.missing) == (4 - len(lost), len(lost))
+        assert result.tail.kind == ("pending" if pending else "between_markers")
+
+    loss_counts = [0, 0]
+    for deleted in range(len(stream)):
+        lost = set()
+        for i, (start, frame) in enumerate(zip(starts, frames, strict=True)):
+            end = start + len(frame) - 1
+            if start < deleted < end or deleted in (0, len(stream) - 1) and start <= deleted <= end:
+                lost.add(i)
+        assert len(lost) <= 1
+        check(stream[:deleted] + stream[deleted + 1 :], lost, deleted == len(stream) - 1)
+        loss_counts[len(lost)] += 1
+    assert loss_counts == [6, 183]
+
+    insertion_counts = [0, 0]
+    for cut in range(len(stream) + 1):
+        lost = {
+            i
+            for i, (start, frame) in enumerate(zip(starts, frames, strict=True))
+            if start + 1 < cut < start + len(frame) - 1
+        }
+        check(stream[:cut] + b"\x00" + stream[cut:], lost)
+        insertion_counts[len(lost)] += 1
+    assert insertion_counts == [13, 177]
+
+
+@pytest.mark.parametrize(
+    "second_length,combined,diagnostic", [(31, 81, "fcs"), (32, 82, "oversized")]
+)
+def test_double_boundary_loss_at_exact_cap_with_intact_following_record(
+    second_length: int, combined: int, diagnostic: ReceiptKind
+) -> None:
+    payloads = (b"A" * 16, b"B" * second_length, b"C")
+    a, b, c = (reference_frame(body(payload, i)) for i, payload in enumerate(payloads))
+    assert len(a) + len(b) - 4 == combined
+    receiver = P1Receiver(EPOCH, payloads)
+    assert collect(receiver, a[:-1] + b[1:] + c) == [
+        Receipt(diagnostic),
+        Receipt("empty"),
+        Receipt("unique", 2),
+    ]
+    result = receiver.finish()
+    assert (result.unique, result.missing, result.tail.kind) == (1, 2, "between_markers")
