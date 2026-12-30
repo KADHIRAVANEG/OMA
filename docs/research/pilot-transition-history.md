@@ -42,6 +42,66 @@ recommendation, or a correction. Neither equal counts nor a passed minimum
 proves the absence of carryover. Retain all observations and decide before
 data collection how incomplete or disturbed blocks will be handled.
 
+## Balanced switch counts can still conceal directional residuals
+
+Consider a long-settled power contrast rather than the deliberate
+history-mixture estimand. A witnessed fiber conditioning state followed
+by copper-fiber-fiber-copper / fiber-copper-copper-fiber supplies four
+accepted windows per medium, three after a real medium switch and one
+uninterrupted hold for each. For equal two-minute windows starting at
+minutes 0, 10, ..., 70, each arm has the same mean time (36 minutes)
+and mean squared time (5464/3 minutes squared). Both common linear
+and quadratic drift terms cancel. Yet the post-switch residual may be
+specific to the direction of the change.
+
+The [ICH E9 statistical principles, section 3.2.2](https://www.ema.europa.eu/en/documents/scientific-guideline/ich-e-9-statistical-principles-clinical-trials-step-5_en.pdf#page=14)
+identify unequal residual effects as a source of bias in additive
+crossover models. This is a methodological analogy, not a transfer of
+clinical parameters or a claim about the candidate switches.
+
+| Synthetic medium | Settled power (mW) | Number switched / held | Extra mean residual in switched windows (mW) | Observed mean (mW) |
+| --- | ---: | ---: | ---: | ---: |
+| Copper | 8000 | 3 / 1 | 0 | 8000 |
+| Fiber | 7980 | 3 / 1 | 40 | 8010 |
+
+The common chronology and switch counts balance, but the
+copper-to-fiber residual contributes 30 mW to the fiber-minus-copper contrast.
+An underlying -20 mW difference can read +10 mW. The 40 mW residue is
+an illustrative mean across an accepted window, not an instantaneous
+switch transient or a measured decay. A same-medium shakedown alone
+does not bound a residue specific to cross-medium switching.
+
+For a predeclared long-settled power comparison, let each observed
+window power be its settled value plus a post-transition residual
+bounded by an independently supported interval [l, u], in mW.
+The additive bias in the difference of equal-weight medium means
+is contained in
+
+    [mean_F(l) - mean_C(u), mean_F(u) - mean_C(l)].
+
+Subtract its upper endpoint from the observed difference to obtain
+the lower bound on the settled contrast, and subtract its lower
+endpoint for the upper bound. Unknown residuals must not be
+substituted with zero. This interval is conditional on the stated
+additive model and valid per-window bounds, not a confidence interval
+or a claim that every endpoint combination is achievable. If the
+media have different delivered rates, this watts worksheet cannot
+be reused as an energy-per-bit bound without the rate weights.
+
+For the constructed example, suppose the three copper-to-fiber
+residuals are in [0, 40] mW and the remaining five residuals are zero.
+Then the additional bias is in [0, 30] mW; the observed +10 mW implies
+only a settled contrast in [-20, +10] mW. The ordering is unresolved.
+These hypothetical bounds are not established by a successful
+same-medium reconnect check, equal counts or balanced timestamps.
+When actual crossover testing is authorized, distinguish the two
+directions of switching when retaining independent settling evidence,
+and predeclare how that evidence will bound the mean residual over
+each accepted window. Keep the term separate from meter uncertainty
+and shared time drift without double-counting overlapping errors.
+No change to the first same-medium shakedown, physical data or
+accepted energy result follows from this arithmetic.
+
 ## Declare the history estimand before collecting data
 
 Use the eventual experiment to answer one explicit question:
