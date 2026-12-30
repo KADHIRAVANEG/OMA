@@ -181,5 +181,75 @@ This control uses no actual F1 dispatch, sockets, network paths or
 hardware. It supplies a check for future measurement methodology,
 not a timing result for either protocol arm.
 
+### Separate transport termination from an accepted result
+
+The current offline decoder's explicit end reports record completeness,
+not the cause of a transport ending. [RFC 9000 Sections 3.2 and 3.4](https://www.rfc-editor.org/rfc/rfc9000.html#section-3.2)
+distinguish a graceful stream finish from reset, permit different
+handling of buffered data around reset, and distinguish the two
+directions of a stream. A clean FIN is not an application receipt.
+
+A source comparison illustrates why the future transport adapter needs
+its own qualification. The default aioquic 1.4.0
+[asyncio callback](https://github.com/aiortc/aioquic/blob/1.4.0/src/aioquic/asyncio/protocol.py#L162-L179)
+signals reader EOF on both connection termination and a stream's
+end flag. It has no stream-reset branch despite the
+[low-level receiver](https://github.com/aiortc/aioquic/blob/1.4.0/src/aioquic/quic/stream.py#L115-L127)
+emitting a distinct reset event. In contrast, the upstream aioquic
+1.9.0 [stream-abort test](https://github.com/aiortc/aioquic/blob/1.9.0/tests/test_asyncio.py#L632-L690)
+expects a read-side ConnectionResetError, and the
+[connection-close test](https://github.com/aiortc/aioquic/blob/1.9.0/tests/test_asyncio.py#L746-L781)
+expects ConnectionError for an unfinished stream while an already
+aborted stream returns empty bytes. These are versioned source/test
+expectations rather than a tested OMA transport or a selected dependency.
+Even for the latter version, an empty read alone is insufficient to
+attribute the stream outcome.
+
+An independent local witness used a standard-library asyncio
+StreamReader with two literal F1 result records, for requests with
+correlation IDs 0x01020304 and 0x01020305, selectors 0x0102 and 0x0304,
+and one-octet bodies 00 and 01 respectively:
+
+- First result: `01020102010203040002a100`.
+- Second result: `01020304010203050002b201`.
+
+For each supplied byte prefix, feed it to a fresh memory-only reader,
+call feed_eof, consume the bytes with the existing F1 result decoder and
+the independently declared two-entry roster, and explicitly end the
+decoder after the empty read. Repeating under either invented cause
+label (graceful end or lost cause) yielded the same observations:
+
+| Supplied bytes | Exact unique | Missing | Pending before end | Decoder end |
+| --- | ---: | ---: | ---: | --- |
+| Both complete records | 2 | 0 | 0 | ended |
+| First only | 1 | 1 | 0 | ended |
+| First and second minus final byte | 1 | 1 | 11 | truncated |
+
+The second row is structurally complete despite missing expected service.
+These observations neither exercise aioquic nor claim to distinguish
+its actual stream causes. They demonstrate only that evidence lost at an
+EOF boundary cannot be recovered from the F1 bytes or receipt counter.
+
+Before timing any future approved transport experiment, pin the exact
+adapter/library release and qualify these ordinary fixture outcomes
+identically in both direct and mapped arms:
+
+| Test case | Adapter observation | Application evidence |
+| --- | --- | --- |
+| Complete exact result followed by graceful FIN | Direction ended cleanly | Credit exact result once |
+| Partial result followed by graceful FIN | Clean direction finish | Incomplete record, no credit |
+| Partial result followed by reset | Interrupted direction | No credit for partial result |
+| Previously logged exact result then interruption before another | Interrupted direction or connection | Preserve prior exact credit, second missing |
+| Connection closes before FIN | Connection termination | No additional receipt from closure |
+| Empty nonterminal read or observation timeout | Still open or unresolved at cutoff | No new credit; deadline maturity tracked independently |
+
+Distinguish termination cause, decoder outcome, accepted unique receipts,
+and deadline status when logging a run. Do not silently translate reset,
+connection failure or observation timeout into a graceful end; if the
+adapter cannot identify the cause, retain unknown termination. Do not
+assume that ending one direction ends the entire bidirectional stream
+or connection. No new transport, dependency, network test or timing
+measurement has been made.
+
 F1 is distinct from OMA Link P1, Target A, the physical Optical
 Communication Fabric and the frozen matched-link simulation.
