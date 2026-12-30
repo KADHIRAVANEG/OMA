@@ -504,6 +504,51 @@ at the latest verified 30 December 13:26 IST check. The reviewed
 simulation manuscript remains unchanged and no submission, acceptance
 or DOI is verified. Author-private material remains separate.
 
+## 30-31 December 2026 clean integration checkpoint
+
+The [31 December 02:11:22 IST cutoff](https://github.com/KADHIRAVANEG/OMA/commit/5a9cf7df1a86fccb3b0faedc9dc138f0ad15c0f9)
+contains nine additional merged PRs and ten retained non-merge commits
+since the preceding technical cutoff. The [continuation index](merged-pr-index.md#30-31-december-2026-integration-continuation)
+links the exact merge and actual commit timestamps, including a necessary
+formatting correction in #234. At this cutoff there are 652 retained
+non-merge commits, 237 first-parent entries and 228 merged PR records.
+The actual retained dates include 11 commits on 30 December (one
+formatting correction) and two on 31 December so far.
+
+| Verified changes | Research value and limit |
+| --- | --- |
+| [#229](https://github.com/KADHIRAVANEG/OMA/pull/229) | Preserved the previous protocol and carrier evidence cutoff. |
+| [#230](https://github.com/KADHIRAVANEG/OMA/pull/230) | [F1 termination boundary](../docs/research/oma-fabric-f1.md#separate-transport-termination-from-an-accepted-result): source-backed library behavior and memory-only record controls separate complete receipts, an incomplete record and transport closure. No actual transport or selected network dependency. |
+| [#231](https://github.com/KADHIRAVANEG/OMA/pull/231) | Fixed a rejected build-backend floor: setuptools 75.0.0 did not accept the project license metadata; 77.0.1 built both distributions. Independent no-dependency replay retains the frozen outputs and existing proprietary license and notice. |
+| [#232](https://github.com/KADHIRAVANEG/OMA/pull/232) | [Target A SRAM audit](../docs/verification/target-a-sram-audit.md): an exact AVR build has 508 static bytes and a conditional 745-byte stack budget, leaving 6,939 of 8,192 bytes unallocated under the stated call-path and interrupt assumptions. No measured high-water mark or timing. |
+| [#233](https://github.com/KADHIRAVANEG/OMA/pull/233) | [Offered-load cadence](../docs/verification/target-a-directional-exposure.md#offered-load-is-separate-from-successful-delivery): three synthetic schedules each deliver 7,205 exact frames, but extra idle lowers useful rate from 172,972.97 to 167,321.02 bit/s; equal total idle can also mask distinct maximum gaps. No observed firmware cadence or hardware timing. |
+| [#234](https://github.com/KADHIRAVANEG/OMA/pull/234) | [Independent FPGA PRBS phase](../fpga/README.md#independent-receiver-phase-control): all 127 cyclic offsets, aligned pause, substitution and omitted-valid stimulus. Each nonzero phase gives 64 mismatches per 127 valid samples, versus one for a single aligned substitution. No synchronization recovery or physical BER. |
+| [#235](https://github.com/KADHIRAVANEG/OMA/pull/235) | [STEP dimensional readback](../cad/README.md#step-interchange-readback): both native and regenerated 20-solid files pass bounds, volume and cylinder-axis checks. Actual STEP negatives with wrong assembly state and a 0.25 mm displaced PCB bore fail despite valid solid counts; bore shift preserves bounds and volume. Digital verification only. |
+| [#236](https://github.com/KADHIRAVANEG/OMA/pull/236) | [GLB scale correction](../cad/README.md#glb-scale-correction-and-binary-readback): actual binary PCB positions previously encoded 80 x 50 x 1.6 m; corrected to 0.08 x 0.05 x 0.0016 m. All 20 named meshes in both exports verify; STEP/STL bytes unchanged. CAD axes retained, not a physical print or website change. |
+| [#237](https://github.com/KADHIRAVANEG/OMA/pull/237) | [Shared local and hosted replay](../docs/verification/hardware-checks.md#shared-portable-replay-december-31): the actual disposable-checkout local runner completed KiCad, native firmware, AVR, FPGA, committed/regenerated CAD and 1,518 Python tests. Two independent 76,800-case insertion grids had zero failed controls; the prior unscaled GLB was rejected before regeneration. Recorded native reports remain unchanged. |
+
+Both final exact-head
+[Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52835234089)
+and [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52835233927)
+checks succeeded. Local integration reported zero ERC, DRC, unconnected and
+schematic-parity findings under its configured checks. Local ASan/UBSan
+ran with leak detection disabled; native cross-compile and FPGA replay
+do not establish physical operation. A fresh source, no-dependency wheel
+and source distribution reproduced the same two frozen outputs:
+
+| Output | SHA-256 |
+| --- | --- |
+| JSON | `9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c` |
+| CSV | `fe2fe6369901fc717d24feabdda534f4f4f00dbfb284b46712b16dae4bae851e` |
+
+This closes the planned offline integration/replay milestone at the
+specified revision. It does not change the A-05 reference optical window
+FAIL, requirement closure BLOCKED, physical validation NOT AVAILABLE
+or fabrication NOT RELEASED verdicts. The 32 Gb/s study remains hypothetical.
+The latest recorded journal check remains 30 December 13:26 IST; the
+eligibility inquiries are awaiting replies and no new submission, acceptance
+or DOI is verified. No private manuscript or correspondence is reproduced.
+
 ## Maintaining the history
 
 Keep dated, verified entries in this folder as work proceeds. Keep important
