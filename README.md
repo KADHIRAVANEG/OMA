@@ -267,7 +267,7 @@ Simulation outputs must distinguish theoretical assumptions from experimentally 
 
 ## 11. Development Roadmap
 
-Status reviewed 24 December 2026. A checked item means the stated research
+Status reviewed 31 December 2026 at the clean integration cutoff. A checked item means the stated research
 deliverable exists at the indicated level of evidence. A model, conceptual CAD
 or local software test does not establish physical hardware performance.
 
@@ -323,15 +323,16 @@ validate a 32 Gb/s implementation or establish a measured energy crossover.
 - [ ] Assess commercialization feasibility
 
 **Current stage:** Phase 2 simulation analysis complete for the declared study;
-Phase 3 pre-experiment work underway. Phase 4 and 5 concept work overlaps this
-sequence. See the [detailed research roadmap](docs/roadmap.md) for upcoming
+Phase 3 pre-experiment work underway, with offline integration replay
+complete. Phase 4 and 5 concept work overlaps this sequence. See the [detailed research roadmap](docs/roadmap.md) for upcoming
 acceptance gates.
 
 ## 12. Current Project Status
 
-**Evidence snapshot (24 December 2026):** the assumption-bounded comparison
-is reproducible, the bench method has been rehearsed in software, and the
-hardware tests remain pending. OMA is not a functioning optical motherboard.
+**Evidence snapshot (31 December 2026, [integration cutoff](https://github.com/KADHIRAVANEG/OMA/commit/5a9cf7df1a86fccb3b0faedc9dc138f0ad15c0f9)):**
+the assumption-bounded comparison reproduces from source, wheel and source
+distribution; the bench method has been rehearsed in software and the
+local and hosted offline hardware checks passed. Physical work remains pending. OMA is not a functioning optical motherboard.
 The [contribution comparison and experimental discriminator](docs/research/contribution-discriminator.md)
 positions the reproducible decision method against prior research without asserting
 a novel general crossover or measured hardware advantage.
@@ -345,8 +346,10 @@ a novel general crossover or measured hardware advantage.
 | Target A optical design | [A0 loss and drive gate](docs/research/target-a-a1-path.md); [A1 pin/net review](docs/architecture/target-a-a1-interface-review.md) and [power-state review](docs/architecture/target-a-a1-power-state-review.md) | A0 overload margin -1.4 dB (-2.4 dB after reserve); A1 remains a separate review candidate, not a released circuit |
 | Target A diagnostic firmware | [Host controls and AVR build](firmware/README.md) cover byte erasures, stale frames and gated pause/receive epochs | No endpoint flashed, physical throughput, timing or BER measured |
 | Target B service boundary | [Stock CM5 Ethernet path and IPv4 loopback replay](docs/interfaces/target-b-cm5-ethernet-stage.md) | External switched Gigabit link is distinct from optical PCIe, DDR or the 32 Gb/s model |
-| Mechanical design | [CM5 fit screen](docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md) | Nominal CAD checks do not establish physical fit or a manufacturable optical PCB |
-| Verification | [Independent hardware verdicts](docs/verification/hardware-checks.md); [GitHub Actions](https://github.com/KADHIRAVANEG/OMA/actions), 881 Python tests at this evidence snapshot | Recorded ERC/DRC pass; optical reference window FAIL; requirement closure BLOCKED; physical validation NOT AVAILABLE; fabrication NOT RELEASED |
+| Mechanical design | [CM5 fit screen](docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md), [STEP/GLB readback](cad/README.md#step-interchange-readback) | Nominal CAD checks do not establish physical fit or a manufacturable optical PCB |
+| Experimental protocol references | [OMA Link P1](docs/research/oma-link-p1.md) and [OMA Fabric F1](docs/research/oma-fabric-f1.md) offline matched controls | Not deployed protocols, physical links or Internet standards |
+| Integrated replay | [Shared portable replay](docs/verification/hardware-checks.md#shared-portable-replay-december-31) and [history](history/history.md#30-31-december-2026-clean-integration-checkpoint) | Native software, CAD and package reproducibility only; no physical performance claim |
+| Verification | [Independent hardware verdicts](docs/verification/hardware-checks.md); [Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52835234089), [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52835233927), 1,518 Python tests at this evidence snapshot | Recorded ERC/DRC pass; optical reference window FAIL; requirement closure BLOCKED; physical validation NOT AVAILABLE; fabrication NOT RELEASED |
 
 ### Reproduce the matched-link study
 

@@ -326,3 +326,27 @@ commit on 29 December was merged on 30 December.
 | 2026-12-30 12:06:34 | [#226](https://github.com/KADHIRAVANEG/OMA/pull/226) - Trace CM5 reference data lanes and screen optical-card host width | [`f52a32cc06`](https://github.com/KADHIRAVANEG/OMA/commit/f52a32cc06f0f8736bba0519a827286ac3ee5857) | 2026-12-30 12:02:58 | [`212576172c`](https://github.com/KADHIRAVANEG/OMA/commit/212576172cc07ba3a34edf33f8d61e45e520d844) |
 | 2026-12-30 14:05:38 | [#227](https://github.com/KADHIRAVANEG/OMA/pull/227) - Document CM5 external PCIe root-host evidence boundary | [`4723a67587`](https://github.com/KADHIRAVANEG/OMA/commit/4723a67587c23e23593d9b0ae3aea48d392343dd) | 2026-12-30 14:03:07 | [`cd8487191c`](https://github.com/KADHIRAVANEG/OMA/commit/cd8487191cfdb74f4d59613341d484e223469790) |
 | 2026-12-30 14:09:49 | [#228](https://github.com/KADHIRAVANEG/OMA/pull/228) - Define F1 scheduled-offer latency measurement boundary | [`a81c108bee`](https://github.com/KADHIRAVANEG/OMA/commit/a81c108bee841600e60cb0b27d29ce1da6962de4) | 2026-12-30 14:07:18 | [`8a7ca72efb`](https://github.com/KADHIRAVANEG/OMA/commit/8a7ca72efb71a834bb97c045c12a14d99ebddc2a) |
+
+
+## 30-31 December 2026 integration continuation
+
+Cutoff: [`5a9cf7df1a`](https://github.com/KADHIRAVANEG/OMA/commit/5a9cf7df1a86fccb3b0faedc9dc138f0ad15c0f9)
+on 31 December at 02:11:22 IST. Nine PRs retained ten non-merge
+commits after the prior technical cutoff; #234 includes one necessary
+formatter correction, not an independent experiment. Cumulative totals
+are 652 retained non-merge commits, 237 first-parent entries and 228
+merged PR records (223 explicit merge messages plus five earlier squashes).
+Actual retained committer dates: 23 on 28 December, three on 29 December,
+11 on 30 December and two on 31 December through this cutoff.
+
+| Merge time (IST) | Change | Main revision | Commit time (IST) | Retained commit |
+| --- | --- | --- | --- | --- |
+| 2026-12-30 16:06:31 | [#229](https://github.com/KADHIRAVANEG/OMA/pull/229) - Record December 29-30 verified protocol and carrier evidence | [`2a101c0b90`](https://github.com/KADHIRAVANEG/OMA/commit/2a101c0b9005d82735dfe17d04f24d53ae16b1dd) | 2026-12-30 16:03:33 | [`ea51bf9cfe`](https://github.com/KADHIRAVANEG/OMA/commit/ea51bf9cfe896bf06ac85bb5f08f3d1b40ef25c5) |
+| 2026-12-30 18:02:26 | [#230](https://github.com/KADHIRAVANEG/OMA/pull/230) - Distinguish F1 record completion and transport termination | [`b10a70b00c`](https://github.com/KADHIRAVANEG/OMA/commit/b10a70b00cdbbb3a389bdacedf27cccacbcbd784) | 2026-12-30 17:59:44 | [`1deb716424`](https://github.com/KADHIRAVANEG/OMA/commit/1deb7164245a9cf66f6d710f1c97be06c4d7df56) |
+| 2026-12-30 18:25:18 | [#231](https://github.com/KADHIRAVANEG/OMA/pull/231) - Correct setuptools build minimum and verify floor artifacts | [`80a5e88203`](https://github.com/KADHIRAVANEG/OMA/commit/80a5e88203e611bb99d91b3bc673cfb6ed437795) | 2026-12-30 18:22:36 | [`1377686ad8`](https://github.com/KADHIRAVANEG/OMA/commit/1377686ad8bee4e42525835a9aaf778110798399) |
+| 2026-12-30 20:07:52 | [#232](https://github.com/KADHIRAVANEG/OMA/pull/232) - Account for Target A linked AVR stack and static SRAM | [`004020d337`](https://github.com/KADHIRAVANEG/OMA/commit/004020d337af0a26a83e1138cf77c3f2013f9bd5) | 2026-12-30 20:04:05 | [`86ad94de79`](https://github.com/KADHIRAVANEG/OMA/commit/86ad94de79ce810672c94f5ad02db6e7b3b315e3) |
+| 2026-12-30 20:25:35 | [#233](https://github.com/KADHIRAVANEG/OMA/pull/233) - Separate Target A offered-load cadence from payload exposure | [`79cfeddf51`](https://github.com/KADHIRAVANEG/OMA/commit/79cfeddf51e7a796b0e92204e98f4dba2be35e3d) | 2026-12-30 20:21:25 | [`bbe7fbd89b`](https://github.com/KADHIRAVANEG/OMA/commit/bbe7fbd89ba61a7596ce6257cd7cb4d854ae54fa) |
+| 2026-12-30 21:44:39 | [#234](https://github.com/KADHIRAVANEG/OMA/pull/234) - Independently replay FPGA PRBS7 phase and valid-gating controls; Format the executable PRBS scalar witness | [`bcace7e92c`](https://github.com/KADHIRAVANEG/OMA/commit/bcace7e92c87fe8c7431ba8dc72dd783f9aa22f6) | 2026-12-30 21:34:34; 2026-12-30 21:40:05 | [`aeb595bb5b`](https://github.com/KADHIRAVANEG/OMA/commit/aeb595bb5b0ac2e7120fd5c22d790884624f472e); [`b136e24a48`](https://github.com/KADHIRAVANEG/OMA/commit/b136e24a48a6d928c59b794f54e1bb934a903438) |
+| 2026-12-30 22:04:39 | [#235](https://github.com/KADHIRAVANEG/OMA/pull/235) - Verify STEP geometry and mounting bore positions on interchange | [`46456ba887`](https://github.com/KADHIRAVANEG/OMA/commit/46456ba88753fd799d39bcd943806553a5b14dc4) | 2026-12-30 22:01:32 | [`c452d42518`](https://github.com/KADHIRAVANEG/OMA/commit/c452d4251884f6951dfc928c1b6d3ad7a20e22b1) |
+| 2026-12-31 00:05:19 | [#236](https://github.com/KADHIRAVANEG/OMA/pull/236) - Correct engineering GLB meter scale and verify binary position bounds | [`41103b8a9c`](https://github.com/KADHIRAVANEG/OMA/commit/41103b8a9c40a0f7b6fa9b1a84fbc60da7a7490e) | 2026-12-31 00:00:58 | [`fe8f9a8a9e`](https://github.com/KADHIRAVANEG/OMA/commit/fe8f9a8a9ec0acd8287d4a3f535df0065486e62b) |
+| 2026-12-31 02:11:22 | [#237](https://github.com/KADHIRAVANEG/OMA/pull/237) - Share independent hardware replay between local runner and CI | [`5a9cf7df1a`](https://github.com/KADHIRAVANEG/OMA/commit/5a9cf7df1a86fccb3b0faedc9dc138f0ad15c0f9) | 2026-12-31 02:07:04 | [`55b6364da6`](https://github.com/KADHIRAVANEG/OMA/commit/55b6364da6e94e3fb77869a7ae9e2ba0fdd46898) |
