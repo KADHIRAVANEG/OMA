@@ -74,6 +74,76 @@ jobs:
             benchmarks/matched-link-hypothetical.json \
             --output "$RUNNER_TEMP/matched-sdist.json"
           diff -u "$RUNNER_TEMP/matched-source.json" "$RUNNER_TEMP/matched-sdist.json"
+  minimum-build-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build using the declared setuptools floor
+        run: |
+          floor=$(python - <<'PYCODE'
+          import re
+          import tomllib
+          from pathlib import Path
+
+          requirements = tomllib.loads(Path("pyproject.toml").read_text())["build-system"]["requires"]
+          matches = [re.fullmatch(r"setuptools>=(\d+\.\d+\.\d+)", item) for item in requirements]
+          versions = [match.group(1) for match in matches if match]
+          if len(versions) != 1:
+              raise SystemExit("Expected a single exact setuptools version floor")
+          print(versions[0])
+          PYCODE
+          )
+          python -m venv "$RUNNER_TEMP/oma-floor"
+          builder="$RUNNER_TEMP/oma-floor/bin/python"
+          "$builder" -m pip install "setuptools==$floor" 'build>=1.2,<2' wheel
+          "$builder" -c 'from importlib.metadata import version; import sys; assert version("setuptools") == sys.argv[1]' "$floor"
+          "$builder" -m build --no-isolation --outdir "$RUNNER_TEMP/oma-floor-dist"
+      - name: Verify minimum-backend artifacts and frozen replay
+        run: |
+          set -- "$RUNNER_TEMP"/oma-floor-dist/*.whl
+          [[ $# -eq 1 && -f "$1" ]]
+          wheel="$1"
+          set -- "$RUNNER_TEMP"/oma-floor-dist/*.tar.gz
+          [[ $# -eq 1 && -f "$1" ]]
+          sdist="$1"
+          python - "$wheel" "$sdist" <<'PYCODE'
+          import sys
+          import tarfile
+          import zipfile
+          from email.parser import BytesParser
+          from pathlib import Path
+
+          with zipfile.ZipFile(sys.argv[1]) as whl:
+              metadata, = [name for name in whl.namelist() if name.endswith(".dist-info/METADATA")]
+              info = BytesParser().parsebytes(whl.read(metadata))
+              assert info["License-Expression"] == "LicenseRef-Proprietary"
+              assert set(info.get_all("License-File")) == {"LICENSE", "NOTICE.md"}
+              for name in ("LICENSE", "NOTICE.md"):
+                  assert whl.read(metadata.removesuffix("METADATA") + "licenses/" + name) == Path(name).read_bytes()
+          with tarfile.open(sys.argv[2]) as src:
+              for name in ("LICENSE", "NOTICE.md"):
+                  member, = [item for item in src.getmembers() if item.name.split("/", 1)[-1] == name]
+                  assert src.extractfile(member).read() == Path(name).read_bytes()
+          PYCODE
+          python -m venv "$RUNNER_TEMP/oma-floor-installed"
+          installed="$RUNNER_TEMP/oma-floor-installed/bin/python"
+          "$installed" -I -m pip install --no-deps --no-index "$wheel"
+          extracted=$(mktemp -d "$RUNNER_TEMP/oma-floor-sdist.XXXXXX")
+          tar -xzf "$sdist" -C "$extracted" --strip-components=1
+          config="$GITHUB_WORKSPACE/benchmarks/matched-link-hypothetical.json"
+          cd "$RUNNER_TEMP"
+          for format in json csv; do
+            PYTHONPATH="$GITHUB_WORKSPACE/src" python -B -S -P -m oma.matched_link "$config" --format "$format" --output "floor-source.$format"
+            "$installed" -I -m oma.matched_link "$config" --format "$format" --output "floor-wheel.$format"
+            PYTHONPATH="$extracted/src" python -B -S -P -m oma.matched_link "$extracted/benchmarks/matched-link-hypothetical.json" --format "$format" --output "floor-sdist.$format"
+            cmp "floor-source.$format" "floor-wheel.$format"
+            cmp "floor-source.$format" "floor-sdist.$format"
+          done
+          echo '9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c  floor-source.json' | sha256sum -c -
+          echo 'fe2fe6369901fc717d24feabdda534f4f4f00dbfb284b46712b16dae4bae851e  floor-source.csv' | sha256sum -c -
   matched-windows:
     runs-on: windows-latest
     steps:

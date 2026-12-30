@@ -49,6 +49,26 @@ inputs: locally edited or externally copied files are still hashed exactly as
 read. The manifest JSON also records the Python implementation and version, so
 it need not be byte-identical between different Python versions.
 
+### Build-backend compatibility
+
+The minimum setuptools requirement is 77.0.1, separately from the
+Python runtime requirement. The
+[setuptools PEP 639 migration guide](https://setuptools.pypa.io/en/stable/userguide/license_migration.html#requiring-a-compatible-setuptools)
+documents support for a string license expression and license-file list
+from 77.0.0. Version 77.0.0 was not available from the package index
+queried here; the first tested available version is 77.0.1.
+
+A disposable Python 3.12 environment reproduces the old declared floor
+75.0.0 failing at license metadata validation before forming an sdist.
+With 77.0.1 the sdist and wheel build successfully. The dedicated
+minimum-backend CI job selects the exact declared floor rather than
+allowing the latest resolver-selected version to mask a lower-bound
+incompatibility. It checks unchanged license expression and included
+LICENSE/NOTICE bytes, then independently replays the frozen JSON and
+CSV from source, wheel installed without dependencies, and extracted
+sdist. The separate normal build remains in CI. No license terms or
+model bytes are changed by the build requirement correction.
+
 ### Distinct modeled coordinates
 
 The deterministic distance and utilization axes must each contain distinct
