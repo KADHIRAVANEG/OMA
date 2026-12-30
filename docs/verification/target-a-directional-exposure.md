@@ -105,6 +105,88 @@ nominal-rate planning calculations, not timing measurements. The original
 scalar values in prototype-budget.json are planning arithmetic for a
 single denominator, not evidence of either direction or pair acceptance.
 
+## Offered load is separate from successful delivery
+
+The unchanged [Target A transmitter](../../firmware/src/mega2560.c)
+feeds USART1 from the foreground loop, using UDRE1 rather than a
+transmit-refill interrupt. The same loop drains received bytes,
+generates the next frame and formats and seals diagnostics.
+[Microchip DS40002211A, sections 22.6.1 and 22.6.3](https://ww1.microchip.com/downloads/en/devicedoc/atmega640-1280-1281-2560-2561-datasheet-ds40002211a.pdf#page=207)
+distinguishes the CPU-facing transmit buffer from the serial shifter.
+If foreground service is delayed beyond the available buffered data,
+the next UART start bit can be late while all transmitted bytes remain
+correct. This is a possible source-side idle interval, not an observed
+delay or a demonstrated defect in the current firmware.
+
+Consider three idealized, perfectly received schedules for the
+7,205-frame simultaneous initial exposure row in one direction.
+Each sends exactly 533,170 UART characters (7,205 * 74) and 3,688,960 useful bits.
+All schedules have the same complete-frame counts and zero payload
+mismatches. Measure elapsed time from the first start bit to the end
+of the final stop bit, with exactly 250,000 symbols/s and no boundary
+idle. The two interrupted schedules add equal total idle at different
+locations between frames.
+
+| Synthetic schedule | Extra high idle | Elapsed time (s) | Useful bit/s | Largest additional inter-frame idle |
+|---|---:|---:|---:|---:|
+| Continuous | 0 s | 21.3268 | 172,972.97 | 0 us |
+| 100 us at every frame boundary | 0.7204 s | 22.0472 | 167,321.02 | 100 us |
+| Same total idle at one boundary | 0.7204 s | 22.0472 | 167,321.02 | 720,400 us |
+
+Both interrupted examples have 3.27% lower useful goodput than the first.
+The last two have identical aggregate useful goodput, but different
+worst gaps. The arbitrary inserted gaps are not derived from execution
+time, hardware, or a prediction of firmware behavior. A long pause may
+also alter the meaning of time-dependent diagnostics such as `up`;
+the table equates delivery counts, not entire diagnostic logs.
+
+Reproduce the numbers using integer microseconds and exact fractions:
+
+```python
+from fractions import Fraction
+
+frames = 7205
+chars = frames * 74
+bits = frames * 64 * 8
+continuous_us = chars * 40
+distributed_us = (frames - 1) * 100
+concentrated_us = distributed_us
+assert (chars, bits, continuous_us) == (533170, 3688960, 21326800)
+assert continuous_us + distributed_us == 22047200
+for extra in (0, distributed_us, concentrated_us):
+    elapsed = Fraction(continuous_us + extra, 1000000)
+    print(float(elapsed), float(bits / elapsed))
+```
+
+For future physical evidence, predeclare the offered-load target,
+gap tolerance, timing resolution, and intended full-duplex overlap
+before collection. For each direction, distinguish these observations:
+
+- Complete transmitted frames and matching receiver outcomes, using
+  the existing pause/drain and epoch reconciliation.
+- Independently timed TX1 character starts and actual symbol period.
+  In 8N1, adjacent character starts at continuous transmission are
+  ten symbol periods apart. Report additional idle separately within
+  an OMA frame and between OMA frames, including the largest resolved
+  extra gap, total observed extra idle and the capture interval.
+  Do not classify a difference smaller than the timing uncertainty as
+  a resolved gap, or derive timebase accuracy from the same MCU clock.
+- Actual delivered payload rate over the specified independently
+  timed measurement epoch, not the nominal serialization ceiling.
+  Identify the common interval during which both directions were
+  active. Preserve planned pauses and unplanned gaps separately, and
+  report acquisition coverage. A sampled TX1 trace cannot establish
+  the absence of gaps elsewhere in a longer epoch.
+
+A clean receiver count can support the count-based conditional
+exposure calculation without qualifying sustained offered load.
+Separate source-side idle from receiver-side loss when analyzing
+a future authorized test. Under the intended A0 logic, high idle
+also means the LED drive is off (see [UART interface](../interfaces/prototype-uart.md)),
+so a nominal-rate assumption does not establish optical duty cycle
+or energy. No electrical trace, timing, duty cycle, energy or
+physical reliability has been measured by these controls.
+
 ## Optional raw capture consistency gate
 
 Before manually reconciling a candidate measurement epoch, the revised
