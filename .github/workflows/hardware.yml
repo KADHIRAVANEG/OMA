@@ -31,9 +31,12 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r cad/source/requirements.txt
       - name: Verify committed STEP geometry
-        run: python cad/source/verify_step.py
+        run: |
+          python cad/source/verify_step.py
+          python cad/source/verify_glb.py
       - run: python cad/source/prototype_assembly.py
       - name: Verify regenerated STEP geometry and negative controls
         run: |
           python cad/source/verify_step.py
           python cad/source/test_step_readback.py
+          python cad/source/verify_glb.py

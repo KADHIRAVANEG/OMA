@@ -8,8 +8,10 @@ footprint definitions in `tools/generate_prototype.py`. Run with Python 3.12 and
 
 Generated artifacts: assembled/exploded STEP with named colored solids, binary
 GLB assemblies, PCB STL, SVG dimension/placement drawing. OpenCascade uses mm;
-GLB export follows the writer's meter conversion (review units on import). Source
-coordinates are right-handed XYZ with Z above the PCB and PCB XY values retained;
+the GLB writer explicitly receives the millimeter input unit and exports meters.
+The flat engineering GLB retains the CAD basis (Z above PCB, PCB XY values
+retained); it is not a conventional Y-up presentation scene. Source coordinates
+are right-handed XYZ;
 SVG plots PCB positive Y downward. Board origin is one corner, not the earlier
 conceptual visualization's center. No claim of automatic scene synchronization
 with the earlier full-board website is made.
@@ -64,3 +66,29 @@ the assembly from source, then checks the fresh exports and negative
 controls. The signatures do not prove complete geometric equivalence,
 individual CAD labels, material properties, supplier geometry, mating
 clearance, physical print accuracy or production readiness.
+
+
+## GLB scale correction and binary readback
+
+The [glTF 2.0 specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html)
+defines linear units in meters. Before explicitly setting the XCAF document
+unit for GLB export, the stored PCB position floats extended to 80, 50, 1.6,
+which a meter-based importer interprets as an 80 m board. With the corrected
+unit the PCB extends to 0.08, 0.05, 0.0016 m. The STEP export takes place before
+this GLB-only setting; it remains in mm. There is no PCB geometry or fabrication
+change.
+
+```sh
+python cad/source/verify_glb.py
+```
+
+This readback decodes the actual little-endian float32 vertex positions using
+accessor offsets, buffer-view offsets and strides, not accessor min/max
+metadata. It checks each named mesh against the CAD review bounds in mm;
+the 0.1 mm cylinder tessellation tolerance and 0.001 mm box threshold are
+digital comparison controls, not physical tolerances. The older assembled GLB
+fails at the PCB (80000 x 50000 x 1600 mm); the corrected exploded GLB also
+fails if treated as the assembled file. Committed and regenerated GLBs are
+checked in CI. The check intentionally rejects hierarchy and node transforms
+outside the current flat export profile; it is neither a general glTF validator
+nor a physical fit test.
