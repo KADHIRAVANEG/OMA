@@ -464,6 +464,46 @@ remains the 13:25 IST check above. The reviewed manuscript is unchanged;
 venue eligibility, submission and DOI remain unconfirmed. Private author
 material, manuscript and correspondence are not replicated in this history.
 
+## 29-30 December 2026 technical evidence checkpoint
+
+The [30 December 14:09:49 IST cutoff](https://github.com/KADHIRAVANEG/OMA/commit/a81c108bee841600e60cb0b27d29ce1da6962de4)
+contains seven additional merged PRs after the previous technical
+cutoff, including its history checkpoint. The
+[continuation index](merged-pr-index.md#29-30-december-2026-continuation)
+records individual commit times and merge revisions. At this cutoff
+there are 642 retained non-merge commits, 228 first-parent entries and
+219 merged PR records, of which 214 have explicit merge messages and
+five are earlier squash records. There were 23 retained non-merge
+commits on 28 December, three on 29 December and three on 30 December
+up to this cutoff; #225 was committed on 29 December but merged on 30
+December. These are repository records, not experimental result counts.
+
+Both final exact-head
+[Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52713355333)
+and [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52713355352)
+checks succeeded. The hosted Python 3.12 job passed 1,518 tests.
+
+| Verified changes | Research value and limit |
+| --- | --- |
+| [#222](https://github.com/KADHIRAVANEG/OMA/pull/222) | Preserved the December 28 evening protocol, mechanical and reproducibility checkpoint. |
+| [#223](https://github.com/KADHIRAVANEG/OMA/pull/223) | [P1 finite-stream fault localization](../docs/research/oma-link-p1.md#fault-localization-in-a-finite-record-stream): 189 deletion positions and 190 single-zero insertion positions tested against an independent four-record fixture. Two distinct double-boundary controls at 81/82 encoded octets separate the observed FCS rejection and scanner cap. No general fault tolerance or physical BER claim. |
+| [#224](https://github.com/KADHIRAVANEG/OMA/pull/224) | [Target A native insertion sweep](../docs/verification/target-a-insertion-controls.md): 153,600 controls, independent CRC/PRBS encoder and byte-window oracle, zero failed controls under UBSan. Retained firmware behavior unchanged; the results do not measure physical errors or compare P1 rates. |
+| [#225](https://github.com/KADHIRAVANEG/OMA/pull/225) | [F1 local receipt roster](../docs/research/oma-fabric-f1.md#matched-dispatch-and-acceptance): reproduced acceptance of mutable or shape-compatible objects and rejected nonvalidated record/roster inputs. No transport authentication or arbitrary-process-memory security claim. |
+| [#226](https://github.com/KADHIRAVANEG/OMA/pull/226) | [CM5 M.2 lane map](../docs/interfaces/CM5-M2-LANE-MAP.md): native Revision 2 schematic and PCB agree on nine signal pairs; both data directions invert polarity within the pair, but the reference clock does not. Unresolved x2 catalog versus x1 controller card-width boundary; no card selection or compatibility proof. |
+| [#227](https://github.com/KADHIRAVANEG/OMA/pull/227) | [CM5 external root-host evidence](../docs/interfaces/CM5-ROOT-HOST-EVIDENCE.md): eight pinned Linux files distinguish the external one-lane root from the internal RP1 root; source configuration, endpoint enumeration, driver and optical service are separate gates. The 20 ms declared regulator delay is not measured power-good or reset timing. |
+| [#228](https://github.com/KADHIRAVANEG/OMA/pull/228) | [F1 offer-clock boundary](../docs/research/oma-fabric-f1.md#retain-the-time-before-admission): the constructed 128-offer trace preserves every receipt and final completion at 127.2 ms; a 20 ms stall gives 19.4 ms versus 0.2 ms p99 and 19 versus one late receipt depending on clock origin. It is a synthetic method control, not measured overlay latency. |
+
+The original matched-link output remains byte-identical at SHA-256
+`9c8179891332ad93c26bb77bd949290537eda73842381240dccd6734e4bdb19c`.
+The hardware-evidence manifest is unchanged. The source and software
+controls do not establish physical optical BER, a qualified external
+adapter, PCB readiness, measured link energy, or a deployed overlay.
+
+The targeted journal eligibility inquiries remain pending responses
+at the latest verified 30 December 13:26 IST check. The reviewed
+simulation manuscript remains unchanged and no submission, acceptance
+or DOI is verified. Author-private material remains separate.
+
 ## Maintaining the history
 
 Keep dated, verified entries in this folder as work proceeds. Keep important

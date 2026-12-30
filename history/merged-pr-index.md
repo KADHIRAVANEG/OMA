@@ -305,3 +305,24 @@ actual commit timestamps, not merge dates or experimental result counts.
 | 2026-12-28 18:09:54 | [#219](https://github.com/KADHIRAVANEG/OMA/pull/219) - Document bounded paper-template skew check and reproduce diagonal counterexample | [`7b782304f1`](https://github.com/KADHIRAVANEG/OMA/commit/7b782304f14f9a7f88b0a96892be86ca8a7fbb18) |
 | 2026-12-28 19:29:56 | [#220](https://github.com/KADHIRAVANEG/OMA/pull/220) - Implement approved OMA Fabric F1 offline matched-service reference | [`1889848c55`](https://github.com/KADHIRAVANEG/OMA/commit/1889848c55ae41434e445bf0dc205e635f7b0ee1) |
 | 2026-12-28 20:07:20 | [#221](https://github.com/KADHIRAVANEG/OMA/pull/221) - Reject undeclared F1 selector-tag pairs in independent receipt roster | [`7610157282`](https://github.com/KADHIRAVANEG/OMA/commit/76101572823e37522c04e408590970fe49e80aee) |
+
+## 29-30 December 2026 continuation
+
+Cutoff: [`a81c108bee`](https://github.com/KADHIRAVANEG/OMA/commit/a81c108bee841600e60cb0b27d29ce1da6962de4)
+on 30 December at 14:09:49 IST. Since the previous evidence cutoff,
+seven PRs retained seven non-merge commits. Cumulative totals: 642
+retained non-merge commits, 228 first-parent entries, 219 merged PR
+records (214 explicit merge messages and five earlier squashes).
+By actual committer date, the totals were 23 on 28 December, three
+on 29 December, and three on 30 December at this cutoff. The third
+commit on 29 December was merged on 30 December.
+
+| Merge time (IST) | Change | Main revision | Commit time (IST) | Retained commit |
+| --- | --- | --- | --- | --- |
+| 2026-12-28 22:08:00 | [#222](https://github.com/KADHIRAVANEG/OMA/pull/222) - Record December 28 evening protocol and mechanical research evidence | [`1e9e4e97b5`](https://github.com/KADHIRAVANEG/OMA/commit/1e9e4e97b5af0f5d61514d96da64fc0a8e88c818) | 2026-12-28 22:04:52 | [`ec6f1960fe`](https://github.com/KADHIRAVANEG/OMA/commit/ec6f1960fe6d76287853dd09f2fc0353d2c8a769) |
+| 2026-12-29 00:05:29 | [#223](https://github.com/KADHIRAVANEG/OMA/pull/223) - Reproduce finite P1 stream fault localization and exact recovery cap | [`9bedff7791`](https://github.com/KADHIRAVANEG/OMA/commit/9bedff7791701818e4063639835e7c815c77296c) | 2026-12-29 00:02:07 | [`7a45a13bf8`](https://github.com/KADHIRAVANEG/OMA/commit/7a45a13bf8ae618099ba0e842651c7a6dc972347) |
+| 2026-12-29 02:03:37 | [#224](https://github.com/KADHIRAVANEG/OMA/pull/224) - Replay independent Target A octet insertion controls | [`33881ac687`](https://github.com/KADHIRAVANEG/OMA/commit/33881ac687014a2f446fe171ce83550ce0f8d523) | 2026-12-29 01:59:48 | [`72ec8a8e00`](https://github.com/KADHIRAVANEG/OMA/commit/72ec8a8e00bd6130ad01cbda97fffd70654d067c) |
+| 2026-12-30 11:13:47 | [#225](https://github.com/KADHIRAVANEG/OMA/pull/225) - Reject unvalidated F1 roster and receipt objects | [`452953c14d`](https://github.com/KADHIRAVANEG/OMA/commit/452953c14da64d6ab3a621e3ee9c9e08ce228500) | 2026-12-29 04:05:48 | [`b3c36190ad`](https://github.com/KADHIRAVANEG/OMA/commit/b3c36190ad33462fcd20a38a996078708234124e) |
+| 2026-12-30 12:06:34 | [#226](https://github.com/KADHIRAVANEG/OMA/pull/226) - Trace CM5 reference data lanes and screen optical-card host width | [`f52a32cc06`](https://github.com/KADHIRAVANEG/OMA/commit/f52a32cc06f0f8736bba0519a827286ac3ee5857) | 2026-12-30 12:02:58 | [`212576172c`](https://github.com/KADHIRAVANEG/OMA/commit/212576172cc07ba3a34edf33f8d61e45e520d844) |
+| 2026-12-30 14:05:38 | [#227](https://github.com/KADHIRAVANEG/OMA/pull/227) - Document CM5 external PCIe root-host evidence boundary | [`4723a67587`](https://github.com/KADHIRAVANEG/OMA/commit/4723a67587c23e23593d9b0ae3aea48d392343dd) | 2026-12-30 14:03:07 | [`cd8487191c`](https://github.com/KADHIRAVANEG/OMA/commit/cd8487191cfdb74f4d59613341d484e223469790) |
+| 2026-12-30 14:09:49 | [#228](https://github.com/KADHIRAVANEG/OMA/pull/228) - Define F1 scheduled-offer latency measurement boundary | [`a81c108bee`](https://github.com/KADHIRAVANEG/OMA/commit/a81c108bee841600e60cb0b27d29ce1da6962de4) | 2026-12-30 14:07:18 | [`8a7ca72efb`](https://github.com/KADHIRAVANEG/OMA/commit/8a7ca72efb71a834bb97c045c12a14d99ebddc2a) |
