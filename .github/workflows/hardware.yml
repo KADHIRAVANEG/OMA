@@ -19,6 +19,8 @@ jobs:
             firmware/src/oma_protocol.c firmware/tests/insertion_sweep.c -o /tmp/oma-insertion-sweep
           /tmp/oma-insertion-sweep
       - run: iverilog -g2012 -s tb_prbs7 -o /tmp/oma-prbs.vvp fpga/rtl/oma_prbs7.v fpga/testbench/tb_prbs7.v && vvp /tmp/oma-prbs.vvp
+      - name: Replay independent PRBS7 phase controls
+        run: iverilog -g2012 -s tb_prbs7_phase -o /tmp/oma-prbs-phase.vvp fpga/rtl/oma_prbs7.v fpga/testbench/tb_prbs7_phase.v && vvp /tmp/oma-prbs-phase.vvp
       - run: pytest -q
   engineering-cad:
     runs-on: ubuntu-latest
