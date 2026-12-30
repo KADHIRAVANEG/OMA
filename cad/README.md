@@ -27,3 +27,40 @@ manufacturer's minimum bend radius; this approach distance is an engineering
 handling allowance, not a published optical alignment tolerance. Mounting hole
 and board tolerances must be agreed with the fabricator. Independent sample fit,
 connector access and optical insertion-loss repetition remain required.
+
+
+## STEP interchange readback
+
+In the isolated Python 3.12 CAD environment, execute:
+
+```sh
+python cad/source/verify_step.py
+python cad/source/test_step_readback.py
+```
+
+The readback compares all 20 solids in each file with reviewed geometric
+signatures, independent of their enumeration order. For the PCB it uses
+board dimensions and bore locations from design.json and the analytical
+volume after removing four through-holes. The 15 component body bounds
+and volumes come from mechanical.json; exploded bodies are translated
+20 mm upward. The four support dimensions and annular volumes follow the
+existing 6 mm OD/height and 3.2 mm ID review geometry. The actual STEP
+geometry supplies the bounds, integrated volume and cylindrical surface
+axes/radii, not the GLB mesh. Coordinates and volume use absolute numerical
+thresholds of 0.00001 mm and 0.0001 mm3, not tolerances for fabrication.
+
+The older valid-BRep-and-count check accepted both controlled mismatches:
+
+| Actual STEP negative | Still valid, 20 solids | Stronger result |
+|---|---|---|
+| Exploded file read as assembled | Yes | Reject shifted component placement |
+| First PCB bore shifted 0.25 mm | Yes, same PCB bounds and volume | Reject shifted cylinder axis |
+
+The second negative is actually exported and read through STEP in a
+temporary directory. It preserves the other 19 solids and the original
+bore radius; the count, volume and extents alone cannot detect the
+displaced center. CI verifies the committed STEP files, regenerates
+the assembly from source, then checks the fresh exports and negative
+controls. The signatures do not prove complete geometric equivalence,
+individual CAD labels, material properties, supplier geometry, mating
+clearance, physical print accuracy or production readiness.
