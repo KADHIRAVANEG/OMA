@@ -37,8 +37,9 @@ while len(b) < 254:
 assert b[:127] == b[127:]
 assert sum(b[:127]) == 64
 print("".join(map(str, b[:127])))
-assert [sum(a != c for a, c in zip(b[:127], b[k:k+127]))
-        for k in range(127)] == [0] + [64] * 126
+for k in range(127):
+    mismatches = sum(a != c for a, c in zip(b[:127], b[k : k + 127]))
+    assert mismatches == (0 if k == 0 else 64)
 ```
 
 | Controlled input | Evaluated valid bits | Mismatches |
