@@ -33,7 +33,7 @@
     "hardware/prototype/pcb/oma_link_adapter.kicad_pcb": "77a2a416140098633fb0050ed5e6a0c93923e45288f37e3ffa4ad2a71936fd23",
     "tools/generate_prototype.py": "ea7ea249458e095f3bd5c386b6a14d5cd734b6a0129ad3f3ab20f82dec4ea1b8",
     "tools/route_prototype.py": "d9ad3f615dff5b58f6e64126ee890e137d831850d8537d20da08ac35d8166866",
-    "cad/source/prototype_assembly.py": "2e58fd25b45f38a0ed33e5fd8b3b5fbff2abbf8228ea7a00d8d03800712ca115",
+    "cad/source/prototype_assembly.py": "eaf1b0bc4dd953038831b35d77c0fb680e23270d1675318bae704497204a7e6a",
     "firmware/include/oma_protocol.h": "8471030b1a0e3cdb7e9832b410e9f349b9322b59afbfb5a3b576241bbe2de415",
     "firmware/src/oma_protocol.c": "bd0bd7a1dae052505068e616e6268dfd7d90ddb8d5ff75d70c252a073c96517b",
     "firmware/src/mega2560.c": "5ce6e7133608a5e14736c5cfc104bacdb36c2c1fff450b7389775d35cf6a983c",

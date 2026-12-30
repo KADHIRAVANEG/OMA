@@ -99,6 +99,8 @@ def export(exploded: bool = False) -> dict[str, object]:
         raise RuntimeError("STEP transfer failed")
     if step.Write(str(ROOT / "cad/step" / f"{name}.step")) != IFSelect_RetDone:
         raise RuntimeError("STEP write failed")
+    # Input geometry is millimeters; glTF linear units are meters.
+    XCAFDoc_DocumentTool.SetLengthUnit_s(doc, 0.001)
     gltf = RWGltf_CafWriter(
         TCollection_AsciiString(str(ROOT / "cad/assemblies" / f"{name}.glb")), True
     )
