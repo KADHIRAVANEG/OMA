@@ -1,6 +1,7 @@
 """Independent F1 application-byte and exact-service controls."""
 
 import struct
+from types import SimpleNamespace
 
 import pytest
 
@@ -249,4 +250,37 @@ def test_unknown_result_cannot_reuse_known_correlation_to_credit_service():
     assert book.observe(Record(RESULT, 0xFFFF, 42, b"\xa1x")) == "oracle_mismatch"
     assert book.observe(Record(RESULT, 0x0102, 42, b"\xb2x")) == "oracle_mismatch"
     assert book.unique == 0 and book.missing == 1
+    assert book.observe(Record(RESULT, 0x0102, 42, b"\xa1x")) == "unique"
+
+
+def test_roster_and_receipt_types_cannot_bypass_declared_validation():
+    mutable_request = SimpleNamespace(kind=REQUEST, selector=0x0102, correlation=42, payload=b"x")
+    # A duck-typed mutable request once passed Expected, then changed
+    # selector after validation, allowing an undeclared result as unique.
+    with pytest.raises(ValueError, match="declared selector/tag"):
+        Expected(mutable_request, 0xA1)
+    unknown = Record(REQUEST, 0xFFFF, 42, b"x")
+    assert direct(unknown) is None and mapped(unknown) is None
+    with pytest.raises(ValueError, match="validated Expected"):
+        ReceiptBook((SimpleNamespace(request=unknown, tag=0xA1),))
+
+    class RecordSubclass(Record):
+        pass
+
+    class ExpectedSubclass(Expected):
+        pass
+
+    with pytest.raises(ValueError, match="declared selector/tag"):
+        Expected(RecordSubclass(REQUEST, 0x0102, 42, b"x"), 0xA1)
+    entry = Expected(Record(REQUEST, 0x0102, 42, b"x"), 0xA1)
+    with pytest.raises(ValueError, match="validated Expected"):
+        ReceiptBook((ExpectedSubclass(entry.request, entry.tag),))
+    book = ReceiptBook((entry,))
+    duck_result = SimpleNamespace(kind=RESULT, selector=0x0102, correlation=42, payload=b"\xa1x")
+    with pytest.raises(ValueError, match="validated Record"):
+        book.observe(duck_result)
+    with pytest.raises(ValueError, match="validated Record"):
+        book.observe(RecordSubclass(RESULT, 0x0102, 42, b"\xa1x"))
+    assert book.unique == 0 and book.missing == 1
+    assert book.observe(Record(RESULT, 0xFFFF, 42, b"\xa1x")) == "oracle_mismatch"
     assert book.observe(Record(RESULT, 0x0102, 42, b"\xa1x")) == "unique"
