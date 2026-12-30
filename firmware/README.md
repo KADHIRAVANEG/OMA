@@ -55,6 +55,9 @@ error injection, sequence loss/wrap and a 10000-frame stream. AVR compilation
 checks toolchain compatibility, not interrupts, sustainable throughput or hardware.
 Reported static RAM excludes stack; local frame/diagnostic/checker structures and
 ISR stack also consume RAM. Increase ring/diagnostic sizing only with a stack review.
+The [exact-build SRAM accounting](../docs/verification/target-a-sram-audit.md)
+separates static storage, bounded call paths and non-nesting interrupts;
+it does not establish measured high-water usage.
 
 ## Byte erasure recovery (host controls)
 
