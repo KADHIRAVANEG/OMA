@@ -38,7 +38,10 @@ both data directions. Innodisk's selection guide lists the exact
 W1/W2 single-SFP board at PCI Express 2 x2 despite the named controller's
 x1 limit. The card-specific direct versus bridged topology and
 one-lane support are unresolved independently of the driver claim.
-Do not select this card on keying alone.
+Do not select this card on keying alone. The
+[external root-host evidence](CM5-ROOT-HOST-EVIDENCE.md) also separates
+internal RP1 enumeration from external expansion configuration,
+endpoint recognition and actual optical service.
 
 
 Innodisk lists Linux driver "igc" for the I210-IS product. This is
