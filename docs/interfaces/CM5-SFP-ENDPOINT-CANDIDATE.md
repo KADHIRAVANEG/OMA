@@ -32,6 +32,15 @@ Do not substitute an unsupported Gen 3 host mode.
 
 ## A documentation conflict matters before selection
 
+The [revision 2 carrier lane readback](CM5-M2-LANE-MAP.md) confirms
+one external lane with intentional within-pair polarity inversion on
+both data directions. Innodisk's selection guide lists the exact
+W1/W2 single-SFP board at PCI Express 2 x2 despite the named controller's
+x1 limit. The card-specific direct versus bridged topology and
+one-lane support are unresolved independently of the driver claim.
+Do not select this card on keying alone.
+
+
 Innodisk lists Linux driver "igc" for the I210-IS product. This is
 inconsistent with upstream Linux v6.12: its igb PCI match table
 includes I210 copper, fiber, SerDes and SGMII device identifiers;
