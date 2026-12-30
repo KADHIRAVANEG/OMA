@@ -13,14 +13,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y iverilog gcc-avr avr-libc
       - run: python -m pip install -e '.[dev]'
       - run: make -C firmware test && make -C firmware avr
-      - name: Replay independent Target A octet-insertion controls
-        run: |
-          cc -O2 -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -Ifirmware/include \
-            firmware/src/oma_protocol.c firmware/tests/insertion_sweep.c -o /tmp/oma-insertion-sweep
-          /tmp/oma-insertion-sweep
-      - run: iverilog -g2012 -s tb_prbs7 -o /tmp/oma-prbs.vvp fpga/rtl/oma_prbs7.v fpga/testbench/tb_prbs7.v && vvp /tmp/oma-prbs.vvp
-      - name: Replay independent PRBS7 phase controls
-        run: iverilog -g2012 -s tb_prbs7_phase -o /tmp/oma-prbs-phase.vvp fpga/rtl/oma_prbs7.v fpga/testbench/tb_prbs7_phase.v && vvp /tmp/oma-prbs-phase.vvp
+      - name: Replay independent Target A and FPGA controls
+        run: tools/check_portable_digital.sh
       - run: pytest -q
   engineering-cad:
     runs-on: ubuntu-latest
@@ -30,13 +24,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r cad/source/requirements.txt
-      - name: Verify committed STEP geometry
-        run: |
-          python cad/source/verify_step.py
-          python cad/source/verify_glb.py
-      - run: python cad/source/prototype_assembly.py
-      - name: Verify regenerated STEP geometry and negative controls
-        run: |
-          python cad/source/verify_step.py
-          python cad/source/test_step_readback.py
-          python cad/source/verify_glb.py
+      - name: Verify committed and regenerated CAD geometry
+        run: tools/check_cad_replay.sh

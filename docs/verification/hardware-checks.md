@@ -47,6 +47,29 @@ READMEs for details. The new hardware CI workflow covers portable C/AVR/HDL/Pyth
 and CAD checks; its hosted status is tracked separately from the local evidence below.
 KiCad native checks are local and must be rerun after every design edit.
 
+### Shared portable replay (December 31)
+
+The local runner and hosted hardware workflow now call the same two
+entry points for the independent replay checks:
+
+- `tools/check_portable_digital.sh`: native UBSan octet-insertion witness,
+  aligned FPGA loopback and independent PRBS phase/valid-gating witness.
+  A relocated Icarus install may use `OMA_IVERILOG_LIBDIR` for both
+  compiler and runtime module paths. Each invocation has a private
+  temporary build directory.
+- `tools/check_cad_replay.sh`: verify the checked-in STEP and GLB geometry
+  before regenerating, then verify fresh STEP shape signatures, geometric
+  negative controls and binary GLB position bounds. Use
+  `OMA_CAD_PYTHON` for the pinned OCP environment.
+
+Run the CAD replay in a disposable checkout when the intention is to
+audit rather than refresh artifacts; it rewrites generated CAD files.
+Neither helper reports a physical verdict. The full local runner still
+adds KiCad, firmware, analytical evidence and Python tests, and updates
+recorded reports/board files as documented. A failed shared check now
+prevents the local runner or hosted job from reporting tool completion.
+
+
 Outstanding: exact fitted-part/vendor review, optical power/current closure, loaded
 rail/logic margin, solder/thermal/connector process review, fabricator rules and
 cost/availability quotes. Physical acceptance and all actual measurements remain
