@@ -123,5 +123,63 @@ including unsent offers, late receipts, missing receipts and incomplete
 observation separately. Compare dispatch-only cost separately from
 end-to-end delivery. Do not interpret equal byte counts as equal latency.
 
+### Retain the time before admission
+
+A fixed offer schedule must not silently become response-paced when the
+outstanding-request slots fill. Schroeder, Wierman and Harchol-Balter,
+[NSDI 2006, Sections 1-2](https://www.usenix.org/legacy/events/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html),
+show why independent arrivals and completion-triggered arrivals are
+different workload models. A response-paced experiment may be useful
+for a different service question, but it is not the same fixed workload.
+
+An invented, integer-time FIFO control isolates the timing boundary
+without changing an F1 record or using a transport. Predeclare 128
+offers at 1,000 microsecond intervals, one outstanding slot and a
+200 microsecond service duration. Compare an unstalled trace with one
+where offer 64 takes an extra 20,000 microseconds. In both traces
+retain every exact receipt. The following recurrence, with zero-based
+index i and initial previous receipt zero, reproduces the result:
+
+- Scheduled offer S(i) = 1,000 * i.
+- Admitted time A(i) = max(S(i), previous receipt).
+- Receipt R(i) = A(i) + 200 + D(i), where D(63) = 20,000 in
+  the stalled trace and D(i) = 0 otherwise.
+
+For each full trace calculate nearest-rank p99 (rank 127 of 128,
+ascending) separately for R-S and R-A. Count values strictly greater
+than an illustrative 5,000 microsecond deadline.
+
+| Synthetic trace | Clock origin | p99 (ms) | Late of 128 | Final receipt (ms) |
+| --- | --- | ---: | ---: | ---: |
+| Unstalled | Scheduled offer | 0.2 | 0 | 127.2 |
+| Unstalled | Slot admission | 0.2 | 0 | 127.2 |
+| One stall | Scheduled offer | 19.4 | 19 | 127.2 |
+| One stall | Slot admission | 0.2 | 1 | 127.2 |
+
+In the stalled trace, offers 64-82 miss their scheduled deadline;
+only offer 64 misses the admission-relative diagnostic deadline.
+The final receipt time and count are identical across traces. The
+stall is an arbitrary control, not a measured dispatch delay,
+and 5 ms is not an F1 acceptance target. The 97-fold p99 difference
+between clocks in this example only quantifies the constructed
+counterexample, not an expected real overlay penalty.
+
+The future harness should retain due time, actual admission and
+first exact receipt on one monotonic client clock, with identical
+offer IDs and planned due times in both arms. Record actual admission
+lag and admission-relative latency separately; the offered workload's
+end-to-end latency includes both. Do not rebase the deadline when an
+offer is admitted late. For an incomplete capture, distinguish offers
+whose due time has not arrived, absent admissions, and admitted
+offers without a receipt. If the scheduled deadline has not yet
+elapsed, the deadline outcome is unresolved, not passed. Report late
+receipts and matured missing deadlines separately from incomplete
+observations. Never calculate a full-roster latency percentile by
+silently omitting missing or unresolved receipts.
+
+This control uses no actual F1 dispatch, sockets, network paths or
+hardware. It supplies a check for future measurement methodology,
+not a timing result for either protocol arm.
+
 F1 is distinct from OMA Link P1, Target A, the physical Optical
 Communication Fabric and the frozen matched-link simulation.
