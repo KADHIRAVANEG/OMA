@@ -51,6 +51,38 @@ cases with `pytest -q tests/test_paired_link.py`. These verify unequal window
 durations, directional rate mismatch, uncertainty, and touching energy bounds;
 none are hardware data.
 
+## Dense meter readings are not independent trials
+
+Retain the original timestamps and held/repeated readings: export rows help
+check coverage, timing and stability, but their count is neither the number
+of independent reconnect pairs nor a justified sample size for the mean of
+one window. [Zhang, Metrologia (2006)](https://doi.org/10.1088/0026-1394/43/4/S15)
+addresses uncertainty of an autocorrelated measurement mean under stationarity.
+The [NIST autocorrelation handbook](https://itl.nist.gov/div898/handbook/eda/section3/eda35c.htm)
+assumes equally spaced observations; omitting missing timestamps does not
+make an irregular trace equally spaced.
+
+For an invented stationary sequence of n=600 equally spaced readings with
+common marginal variance and lag-k correlation r^k, the variance of the
+arithmetic mean relative to the independent-reading calculation is
+F = 1 + 2 sum(k=1..n-1) (1-k/n) r^k. Its standard-error ratio is sqrt(F).
+
+| Assumed r (not hardware data) | F | Standard-error ratio | Variance-equivalent count n/F |
+|---:|---:|---:|---:|
+| 0 | 1.00 | 1.00 | 600.00 |
+| 0.90 | 18.70 | 4.32 | 32.09 |
+| 0.99 | 166.08 | 12.89 | 3.61 |
+
+For this known covariance model, n/F is only a mean-variance comparison,
+not an estimated degrees of freedom or an independent experiment count.
+The numbers are not fitted to OMA hardware. Correlation does not invalidate
+an otherwise qualified integrated Wh point estimate, and this example
+does not reduce calibration, range, aperture or reconnect uncertainty.
+If a within-window statistical interval is needed, first justify a
+dependence-aware model and its observation conditions. Keep the medium
+comparison based on the qualified whole paired windows; no new bench
+step or acceptance threshold is imposed.
+
 ## When can a shared calibration error cancel?
 
 The default rectangular envelope deliberately allows each leg's energy
