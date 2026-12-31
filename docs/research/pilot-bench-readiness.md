@@ -71,7 +71,9 @@ These are planning lower bounds, not measurements or the later eight-run
 copper/fiber comparison block. If every accepted meter window is T seconds,
 the respective observation time alone is 8T or 16T. Add the actual
 reconnect, settle, workload transition, export and recovery time separately.
-Extra rejected attempts or additional profiles increase the budget.
+Extra rejected attempts or additional profiles increase the budget. The [Wh export slot screen](pilot-meter-display-export.md#screen-the-available-bench-slot)
+combines this roster with the instrument's documented increment and the
+allocated rounding term before reserving bench time.
 
 One common reconnect can support an idle and a loaded control for the same
 medium only when each has distinct before/after meter windows and the

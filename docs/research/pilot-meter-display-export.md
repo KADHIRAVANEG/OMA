@@ -53,3 +53,40 @@ microseconds without rounding down. This is not a prescribed trial
 duration or a detection threshold; longer windows do not remove fixed
 calibration errors, input confounds, or unbounded alignment. A service-only
 shakedown is still useful if the expected difference cannot be resolved.
+
+## Screen the available bench slot
+
+The [minimum same-medium shakedown roster](pilot-bench-readiness.md#reserve-the-shakedown-window-budget)
+requires eight separate accepted meter windows for one medium or sixteen for
+both, before the later comparison block. For equal windows and four
+nearest-rounded cumulative Wh readings with the same documented increment
+q, the paired mean-power rounding contribution is bounded by 7200q/T W
+(T in seconds). Allocate only a part of the reconnect allowance to this
+term; keep the other uncertainty and real variation separate.
+
+For an **illustrative** rounding contribution budget of 25 mW:
+
+| Documented increment | Minimum each window | Eight windows | Sixteen windows |
+| --- | ---: | ---: | ---: |
+| 0.01 Wh | 48 min | 6 h 24 min | 12 h 48 min |
+| 0.001 Wh | 4 min 48 s | 38 min 24 s | 1 h 16 min 48 s |
+
+These are observation-time lower bounds, excluding the dry reconnect,
+setup, settling, profile transitions, failed attempts, export and later
+comparison. They are not pilot specifications or measured durations.
+The reverse calculation is useful before booking: for an invented two-hour
+session with 30 min reserved for non-observation work, at most 5400 s is
+available for the windows. At the same illustrative 25 mW allocation,
+the common increment must be at most 0.00234375 Wh for eight equal windows,
+or 0.001171875 Wh for sixteen equal windows, from q <= (0.025 W)T/7200.
+A finer increment only clears this one arithmetic necessity.
+
+Before reserving a full comparison session, request or retain one
+representative timestamped active-Wh export from the actual instrument,
+including the documented step and rounding convention over the intended
+accumulator span (precision can change with magnitude). Confirm this step
+in the export, not a model name or a display photograph alone. If the
+rounding-only lower bound cannot fit, choose a finer verified export or
+use the available time for a rehearsal without ranking the media.
+Do not assume that sessions on different visits share a continuous
+accumulator epoch, setup or measurement boundary.
