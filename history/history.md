@@ -549,6 +549,67 @@ The latest recorded journal check remains 30 December 13:26 IST; the
 eligibility inquiries are awaiting replies and no new submission, acceptance
 or DOI is verified. No private manuscript or correspondence is reproduced.
 
+## 1 January 2027 roadmap evidence audit
+
+The [31 December 20:27:20 IST technical cutoff](https://github.com/KADHIRAVANEG/OMA/commit/aacd59a148a603656a3d66c6b45b91c6f310826d)
+contains ten additional merged PRs since the integration checkpoint.
+See the [continuation index](merged-pr-index.md#31-december-2026-final-audit-continuation)
+for exact revisions and committer times. Both exact-head
+[Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52985725847) and
+[Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52985725795) checks succeeded.
+
+| Verified changes | Research value and limit |
+| --- | --- |
+| [#238](https://github.com/KADHIRAVANEG/OMA/pull/238) | Updated the public integration checkpoint and roadmap status with exact evidence links. |
+| [#239](https://github.com/KADHIRAVANEG/OMA/pull/239) | [Directional settling control](../docs/research/pilot-transition-history.md#balanced-switch-counts-can-still-conceal-directional-residuals): balanced switch counts do not cancel direction-specific residuals. Constructed +10 mW observation is consistent with a -20 mW settled contrast; no measured settling time. |
+| [#240](https://github.com/KADHIRAVANEG/OMA/pull/240) | [Evidence matrix](../docs/verification/milestone-status.md) distinguishes failed, calculated and still-open acceptance evidence; no physical requirement promoted. |
+| [#241](https://github.com/KADHIRAVANEG/OMA/pull/241) | [Shakedown window budget](../docs/research/pilot-bench-readiness.md#reserve-the-shakedown-window-budget): minimum eight nonoverlapping windows for one medium/profile or sixteen for both, separate from the later matched comparison. No actual bench session. |
+| [#242](https://github.com/KADHIRAVANEG/OMA/pull/242) | [Meter increment screen](../docs/research/pilot-meter-display-export.md#screen-the-available-bench-slot): finite endpoint rounding can make a proposed bench slot too short for an illustrative 25 mW resolution goal. Not a selected meter or calibration. |
+| [#243](https://github.com/KADHIRAVANEG/OMA/pull/243) | [PW3335 export example](../docs/research/pilot-meter-display-export.md#conditional-export-example-hioki-pw3335): separates programmed time, elapsed time, raw status and scaling. Candidate only; no instrument data collected. |
+| [#244](https://github.com/KADHIRAVANEG/OMA/pull/244) | [Power-scope comparison](../docs/research/contribution-discriminator.md): published 56 Gb/s transmitter subtotal gives approximately 9.11 pJ per raw bit, excluding the receiver and laser; not a matched whole-link benchmark. |
+| [#245](https://github.com/KADHIRAVANEG/OMA/pull/245) | [Temperature-specific exposure](../docs/research/board-optics-evidence-boundaries.md#temperature-specific-coupling-and-error-exposure): published temperature-range results cannot replace per-condition bit/error exposure. Constructed unequal exposures illustrate why pooling can conceal a weak condition. |
+| [#246](https://github.com/KADHIRAVANEG/OMA/pull/246) | [Serial dependence](../docs/research/paired-link-measurements.md#dense-meter-readings-are-not-independent-trials): stationary synthetic examples show how repeated readings can understate uncertainty when correlated. No actual meter correlation estimated. |
+| [#247](https://github.com/KADHIRAVANEG/OMA/pull/247) | [Inactive optical module population](../docs/research/pilot-physical-path.md#freeze-inactive-module-population): seated but idle modules affect the measured system boundary; TX bias current is not whole-module supply current. No module power was measured. |
+
+### Roadmap outcome at the audit cutoff
+
+| Phase | Completed items | Evidence boundary |
+| --- | ---: | --- |
+| 0 - Research foundation | 5/5 | Structure, assumptions, bibliography, system model and disclosed boundaries |
+| 1 - Architecture modeling | 5/5 | Executable model and reproducible tests |
+| 2 - Comparative analysis | 5/5 | Assumption-bounded link and feasibility comparison |
+| 3 - Experimental prototype | 1/5 | Controlled experiment designed; not run on physical hardware |
+| 4 - Optical PCB research | 1/5 | Conceptual layer model; no qualified waveguide process or fabrication |
+| 5 - System integration | 2/5 | Multi-endpoint conceptual model and system architecture; no deployed protocol or board |
+
+19 of 30 roadmap deliverables are checked at their declared evidence level,
+not 63 percent of a physical motherboard. The controlled next experiment
+is a same-medium reconnect and repeatability shakedown on actual permitted
+equipment, before the matched copper/fiber comparison. Physical testing,
+qualification, manufacturing and full-board integration remain separate
+future gates.
+
+The fresh checkout reproduces the frozen 20-case JSON and CSV hashes
+recorded in the preceding checkpoint. The hardware evidence manifest
+verifies without modifying its contents. The fresh Python test suite passed 1,518 tests in 78.94 seconds.
+The December 31 full integration replay remains the separate native
+firmware, FPGA, CAD and package check; no physical performance claim
+follows from either run.
+
+Across 23-31 December inclusive, the repository retained 194 non-merge
+commits, including corrections and history records. Twelve were committed
+on 31 December. At this technical cutoff the full repository has 662
+retained non-merge commits and 238 merged PR records. This is a dated
+interim count rather than an assertion that every commit is a distinct
+scientific experiment. It excludes this audit's own later merge and
+any subsequent January 1 work.
+
+The approved 15-page simulation manuscript remains private and unchanged.
+The 31 December 13:25 IST journal check found no response to the pending
+eligibility inquiries; no submission, acceptance or DOI is verified.
+The paper remains simulation-only. No private manuscript, author
+correspondence, or editor contact details are reproduced here.
+
 ## Maintaining the history
 
 Keep dated, verified entries in this folder as work proceeds. Keep important

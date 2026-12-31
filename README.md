@@ -267,7 +267,7 @@ Simulation outputs must distinguish theoretical assumptions from experimentally 
 
 ## 11. Development Roadmap
 
-Status reviewed 31 December 2026 at the clean integration cutoff. A checked item means the stated research
+Status reviewed 1 January 2027 at the roadmap evidence audit cutoff. A checked item means the stated research
 deliverable exists at the indicated level of evidence. A model, conceptual CAD
 or local software test does not establish physical hardware performance.
 
@@ -329,10 +329,12 @@ acceptance gates.
 
 ## 12. Current Project Status
 
-**Evidence snapshot (31 December 2026, [integration cutoff](https://github.com/KADHIRAVANEG/OMA/commit/5a9cf7df1a86fccb3b0faedc9dc138f0ad15c0f9)):**
+**Evidence snapshot (1 January 2027, [audited technical cutoff](https://github.com/KADHIRAVANEG/OMA/commit/aacd59a148a603656a3d66c6b45b91c6f310826d)):**
 the assumption-bounded comparison reproduces from source, wheel and source
 distribution; the bench method has been rehearsed in software and the
 local and hosted offline hardware checks passed. Physical work remains pending. OMA is not a functioning optical motherboard.
+The [roadmap evidence audit](history/history.md#1-january-2027-roadmap-evidence-audit)
+records 19 of 30 deliverables at their declared evidence level.
 The [contribution comparison and experimental discriminator](docs/research/contribution-discriminator.md)
 positions the reproducible decision method against prior research without asserting
 a novel general crossover or measured hardware advantage.
@@ -349,7 +351,7 @@ a novel general crossover or measured hardware advantage.
 | Mechanical design | [CM5 fit screen](docs/mechanical/CM5-MOUNT-PITCH-SCREEN.md), [STEP/GLB readback](cad/README.md#step-interchange-readback) | Nominal CAD checks do not establish physical fit or a manufacturable optical PCB |
 | Experimental protocol references | [OMA Link P1](docs/research/oma-link-p1.md) and [OMA Fabric F1](docs/research/oma-fabric-f1.md) offline matched controls | Not deployed protocols, physical links or Internet standards |
 | Integrated replay | [Shared portable replay](docs/verification/hardware-checks.md#shared-portable-replay-december-31) and [history](history/history.md#30-31-december-2026-clean-integration-checkpoint) | Native software, CAD and package reproducibility only; no physical performance claim |
-| Verification | [Independent hardware verdicts](docs/verification/hardware-checks.md); [Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52835234089), [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52835233927), 1,518 Python tests at this evidence snapshot | Recorded ERC/DRC pass; optical reference window FAIL; requirement closure BLOCKED; physical validation NOT AVAILABLE; fabrication NOT RELEASED |
+| Verification | [Independent hardware verdicts](docs/verification/hardware-checks.md); [Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/52985725847), [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/52985725795), 1,518 Python tests at this evidence snapshot | Recorded ERC/DRC pass; optical reference window FAIL; requirement closure BLOCKED; physical validation NOT AVAILABLE; fabrication NOT RELEASED |
 
 ### Reproduce the matched-link study
 
