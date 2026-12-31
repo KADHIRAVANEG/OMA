@@ -33,3 +33,13 @@ Verified contextual optical-system sources (24 December 2026 IST):
 See [the OMA power-boundary analysis](../docs/research/optical-power-boundaries.md).
 These sources do not resolve the board-waveguide, electrical-channel or
 matched endpoint-calibration TODOs above.
+
+Verified contextual transmitter source (31 December 2026 IST):
+- T. Pannier et al., "56-Gb/s 3D-integrated silicon optical transmitter based on
+  micro-transfer printing," Optics Express 34(11), 20833-20842 (2026),
+  [DOI 10.1364/OE.586228](https://doi.org/10.1364/OE.586228);
+  [university publication record](https://biblio.ugent.be/publication/01KV57YYEMBWVC70WYMY0EZ9VD).
+  Section 4 separates driver and heater power at the reported line rate;
+  the [prior-art boundary review](../docs/research/contribution-discriminator.md#prior-art-versus-the-current-contribution)
+  records the measured transmitter subtotal and receive-side oscilloscope
+  equalization. This does not calibrate a matched copper/optical system.
