@@ -25,5 +25,11 @@ procedure. M4/M5 depend on supported processor/controller interfaces and qualifi
 optical PCB processes. The [CM5 staged Ethernet service](../interfaces/target-b-cm5-ethernet-stage.md)
 has a bounded local IPv4 replay, not physical Ethernet or processor interface
 validation. M6 remains a future engineering review, not this report.
-See requirements-traceability.csv and the release gate. No hardware has status
-Fabricated, Assembled, Tested or Validated in this iteration.
+See [requirements traceability](requirements-traceability.csv) and the release
+gate. The matrix records partial evidence, including failed calculations.
+In particular, A-05 is analytically checked and explicitly failed; the
+A-02 ideal throughput and A-09 assumed power are not measured acceptance
+evidence. The reference audit's `unresolved_evidence` list means rows with
+no evidence file cited. Other rows also have open acceptance gates.
+No hardware has status Fabricated, Assembled, Tested or Validated in this
+iteration.
