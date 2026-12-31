@@ -28,7 +28,9 @@ separate comparison.
    Leave headroom for the real link; it is not a throughput guarantee.
 2. **Test the measurement chain with the same medium.** Leave the
    instruments and access links fixed. Record linked idle and one load.
-   Disconnect/reconnect the same medium, restabilize and repeat. Bind raw
+   Disconnect/reconnect the same medium, restabilize and repeat both profiles.
+   Schedule at least two distinct reconnects per medium/profile; one successful
+   dry action alone is not a complete screen. Bind raw
    logs to the correct run using [capture records](pilot-capture-binding.md).
    Do not move to the comparison if meter resolution, clock alignment or
    reconnect variation can swamp the declared useful difference. Replay the
@@ -51,6 +53,38 @@ separate comparison.
    and withhold controls without requiring instrument access.
    Report separately a service failure, missing/invalid evidence, an
    unresolved energy difference, and a qualified saving; none are interchangeable.
+
+## Reserve the shakedown window budget
+
+The [reconnect plan and control reuse checks](../../src/oma/pilot_reconnect.py)
+require distinct, nonoverlapping meter observations: every attempt has its
+own before and after window, and the same physical event cannot be counted
+twice within a medium/profile. For the minimum two profiles (linked idle
+and one qualified load) and two controls per profile, reserve:
+
+| Declared scope | Minimum paired controls | Separate meter windows |
+| --- | ---: | ---: |
+| One medium only | 4 | 8 |
+| Copper and fiber | 8 | 16 |
+
+These are planning lower bounds, not measurements or the later eight-run
+copper/fiber comparison block. If every accepted meter window is T seconds,
+the respective observation time alone is 8T or 16T. Add the actual
+reconnect, settle, workload transition, export and recovery time separately.
+Extra rejected attempts or additional profiles increase the budget.
+
+One common reconnect can support an idle and a loaded control for the same
+medium only when each has distinct before/after meter windows and the
+complete event history supports both. For example, the ordering idle before,
+load before, witnessed reconnect, settled idle after, qualified load after
+uses four windows and one event; repeat with a separate event and new
+windows. Do not reuse the previous after window as the next before window
+or treat two port reports as two reconnects. If a shared event cannot be
+witnessed across both profiles, schedule separate physical actions.
+The [control-reuse regression tests](../../tests/test_pilot_reconnect.py)
+check these distinctions; the actual schedule and power resolution still
+require a real instrument and operator. If time or coverage is insufficient,
+finish the session as a rehearsal rather than reducing the roster.
 
 ## First-session exit note
 
