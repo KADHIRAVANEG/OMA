@@ -90,3 +90,44 @@ rounding-only lower bound cannot fit, choose a finer verified export or
 use the available time for a rehearsal without ranking the media.
 Do not assume that sessions on different visits share a continuous
 accumulator epoch, setup or measurement boundary.
+
+## Conditional export example: Hioki PW3335
+
+If a lab actually offers this candidate meter, consult its
+[communication manual PW3335A985-01](https://www.hioki.com/sites/default/files/2021-04/PW3335A985-01.pdf),
+printed pp. 13, 40, 68-69, 73-74 and 77. A representative trace from a
+supervised short test is needed before choosing the export format; no
+PW3335 access, configuration or readings are established here.
+
+| Read-only query candidate | Evidence to retain |
+| --- | --- |
+| `:INTEGrate:TIME?` | Programmed integration timer in hours and minutes, not elapsed acquisition |
+| `:MEAS? WP,TIME,STATUS` | Signed cumulative active energy (Wh), reported elapsed integration time in whole seconds, and instantaneous warning status |
+
+The second query follows the documented direct item-selection grammar;
+it is not a live-verified response. Preserve the exact command, raw
+response, separator and header settings, unit/channel, range and
+rectifier configuration, firmware, accumulator epoch, and host monotonic
+send/receive brackets. TIME contains internal commas, so splitting an
+entire raw reply at each comma cannot identify fields safely when the
+message separator is also a comma. Distinguish integrated-energy
+no-data (+/-7777.77E+9) and scaling-error (+/-8888.88E+9) encodings from
+real Wh before normalization. Inspect status and range evidence
+independently; a clear endpoint status does not attest to the whole
+interval or accumulator continuity.
+
+Have the operator preserve independent evidence of actual start/stop
+and verify progress in repeated raw replies. The manual describes 200 ms
+processing/display cycles, possible processing delays and communication
+overhead. These are not integration-window bounds. The query completion
+time, elapsed whole-second field and programmed timer cannot substitute
+for independent common-clock alignment with accepted traffic.
+
+For an illustrative constant 8 W, dividing energy from 119.8 s by a
+programmed 120 s instead of its actual duration yields 7.986667 W.
+Opposite 0.2 s mismatches about 120 s in otherwise identical windows
+produce an apparent 26.667 mW contrast. These invented mismatches are
+not PW3335 characteristics or uncertainty bounds. Apply the
+[coverage and provenance gates](pilot-meter-integration-provenance.md)
+and the slot screen above; use only a verified actual export and
+documented increment, not an assumed display precision.
