@@ -1,6 +1,6 @@
 # Board-level optical link evidence: channel, service and energy boundaries
 
-This review uses primary research reports, accessed 25 December 2026 IST.
+This review uses primary research reports, accessed 25 and 31 December 2026 IST.
 It is not a new measurement of OMA and does not calibrate the existing
 32 Gb/s matched-link parameters. No source figure or measurement trace is
 reproduced. Prior demonstrated optical PCBs constrain claims of novelty.
@@ -41,6 +41,46 @@ or product-compliance decision. A raw line-rate eye or BER observation is
 not matched useful data service. A real coupon program must separate cutback
 propagation from fixed couplings and compare repeated paths, not infer fixed
 coupling by comparing two best-channel samples.
+
+## Temperature-specific coupling and error exposure
+
+Sudo et al., ECTC 2026, pp. 642-647,
+[DOI 10.1109/ECTC51846.2026.00109](https://doi.org/10.1109/ECTC51846.2026.00109),
+describe a face-down silicon-photonic assembly with optimized mirror and
+polymer-waveguide coupling. The publisher abstract reports operation at
+32 Gb/s per lane without observed errors over its 0-70 C test range.
+The abstract does not establish per-condition bit counts, dwell times,
+simultaneous lane/direction exposure or matched copper energy. The detailed
+measurement table was not accessed. This is a different package prototype,
+not an OMA temperature rating, a zero BER guarantee or a model calibration.
+
+For future Target B qualification, retain each settled test condition
+and direction separately: sensor position and actual temperature band,
+assembly identity, active lanes/directions, elapsed and covered observation
+time, counted bits and errors, and missing or interrupted coverage.
+
+An illustrative independent-bit control (not a published or OMA measurement)
+shows why coverage matters. Assume zero observed bit errors at 32 Gb/s
+for three invented conditions, each continuously observed as follows.
+For a fixed condition and independent Bernoulli bit errors, the exact
+one-sided 95% upper bound at zero errors is 1 - 0.05^(1/N), with N the
+number of counted line bits.
+
+| Condition | Observed seconds | Counted line bits | Individual 95% upper bound |
+|---|---:|---:|---:|
+| A | 1 | 32,000,000,000 | 9.36e-11 |
+| B | 300 | 9,600,000,000,000 | 3.12e-13 |
+| C | 300 | 9,600,000,000,000 | 3.12e-13 |
+
+Combining the 601 s as one common-rate experiment gives 1.56e-13,
+but that cannot bound the worst of three potentially different error rates.
+For simultaneous 95% coverage of all three point bounds, a conservative
+equal Bonferroni allocation uses 0.05/3 instead of 0.05, giving 1.28e-10
+and 4.26e-13 for the short and each long exposure, respectively. This
+does not cover untested temperatures or burst-correlated errors. See the
+[NIST exact binomial interval background](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm).
+No temperature, duration or BER acceptance target is imposed on the initial
+Gigabit shakedown by these examples.
 
 ## Consistent accounting for future OMA evidence
 
