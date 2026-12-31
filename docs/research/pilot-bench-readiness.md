@@ -11,7 +11,7 @@ first-session stop conditions and the boundary of the optional local replay.
 
 | Record | Decision to write down before a comparison |
 | --- | --- |
-| Hardware | Two identified switches and traffic hosts; exact copper ports or modules, optical modules, fiber type and cable lengths. Record port electronics that differ. |
+| Hardware | Two identified switches and traffic hosts; exact copper ports or modules, optical modules, fiber type and cable lengths. Record port electronics that differ, and [each optical cage population plus administrative/link/traffic state in both arms](pilot-physical-path.md#freeze-inactive-module-population). |
 | Meter | Boundary, range, logging or display resolution, known timing offset, and accuracy at the actual load. Meter both switches together, including their AC supply losses; exclude traffic hosts unless both configurations are explicitly redefined. |
 | Service | Speed, duplex, frame/payload sizes and useful bytes, separate offered rates in each direction, accepted rate mismatch, allowed loss, loss/late-packet window, and link options. |
 | Decision | Smallest useful energy-per-bit saving, timing and settling bounds, independent block count, and the rerun or refusal rule. Preserve excluded rows. |

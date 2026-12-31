@@ -15,6 +15,35 @@ switch, firmware, module and operating conditions; this program does not
 use module names to guess support. [Cisco transceiver guidance](https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/Administration-Guide/catalyst-1200-admin-guide/status-and-statistics.html)
 is example manufacturer context, not a qualification of OMA's setup.
 
+## Freeze inactive module population
+
+For both copper and fiber arms, record each relevant optical cage as empty
+or occupied by the exact module alias, separately from its administrative,
+link and traffic states. Freeze one comparison question in advance:
+
+- Already dual-equipped switches: keep module population constant and
+  compare active paths under the declared configurations.
+- Separately provisioned switches: record the intended population in each
+  arm, including its settling conditions. Do not mix either population
+  halfway through a counterbalanced block.
+
+[INF-8074i, SFP MSA Table 1 and notes 2 and 8](https://members.snia.org/document/dl/26184#page=22)
+separates optical transmitter disable from the transmitter and receiver
+supply connections. Link down or laser off cannot establish zero draw for
+a seated module, nor prove the switch removed its supply. The
+[Catalyst 1200 PHY command reference](https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/cli/C1200-cli/phy-diagnostics-commands.html#show-fiber-ports-optical-transceiver)
+defines the displayed current as transmitter bias, not total module input
+current; multiplying by displayed supply voltage is not module input power.
+
+Invented equal-service example: two-switch copper AC power with empty
+cages 8.00 W, copper with inactive optical modules seated 8.20 W, active
+fiber 8.10 W. Fiber-minus-copper is +0.10 W for the separately provisioned
+question and -0.10 W for the dual-equipped question. These are not hardware
+readings; the 0.20 W difference is whole-system state change, not isolated
+module draw. Counterbalancing cannot repair a change in the comparison
+question. Do not subtract catalog power or assumed idle draw. This scope
+record adds no separate bench experiment or hardware compatibility claim.
+
 For each accepted half-open power window, supply a time-bound identity record
 tied to the declared clock and capture. Only a witnessed continuous interval
 can qualify a full window; two matching edge photos or polls are not proof.
