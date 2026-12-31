@@ -43,3 +43,10 @@ Verified contextual transmitter source (31 December 2026 IST):
   the [prior-art boundary review](../docs/research/contribution-discriminator.md#prior-art-versus-the-current-contribution)
   records the measured transmitter subtotal and receive-side oscilloscope
   equalization. This does not calibrate a matched copper/optical system.
+
+Verified contextual coupling source (31 December 2026 IST):
+- S. Sudo et al., "Development of a High-Efficiency, Wide-Temperature-Range
+  Optical Coupling Structure for CPO Modules," ECTC 2026, pp. 642-647,
+  [DOI 10.1109/ECTC51846.2026.00109](https://doi.org/10.1109/ECTC51846.2026.00109).
+  Publisher abstract reviewed; detailed exposure table not accessed.
+  See the [temperature-specific evidence boundary](../docs/research/board-optics-evidence-boundaries.md#temperature-specific-coupling-and-error-exposure).
