@@ -15,7 +15,18 @@ def test_current_traceability_references_exist():
     result = audit(ROOT)
     assert not result["missing_references"]
     assert result["requirements"] == 23
-    assert len(result["unresolved_evidence"]) == 11
+    # This list means no referenced evidence, not the set of open physical gates.
+    assert set(result["unresolved_evidence"]) == {
+        "A-01",
+        "A-08",
+        "A-10",
+        "A-12",
+        "A-14",
+        "A-15",
+        "B-01",
+        "B-02",
+        "B-03",
+    }
 
 
 def _fixture(tmp_path):
