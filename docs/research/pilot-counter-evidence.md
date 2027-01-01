@@ -38,6 +38,43 @@ no packet from the test was lost.
   the report to those bytes, not to the hardware or truth of the supplied
   declaration.
 
+## Conditional switch RMON evidence
+
+For the candidate Catalyst 1200, the [RMON CLI field definitions](https://www.cisco.com/c/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/cli/C1200-cli/remote-network-monitoring-commands.html#show-rmon-statistics)
+and [RFC 2819](https://www.rfc-editor.org/rfc/rfc2819.html) distinguish
+three length ranges for received frames with a bad FCS (including
+alignment errors). Length here counts the FCS but not physical framing.
+
+| Hypothetical defective frame length (octets) | Documented RMON category |
+| ---: | --- |
+| 63 | Fragments |
+| 64 | CRC Align Errors |
+| 1518 | CRC Align Errors |
+| 1519 | Jabbers |
+
+For example, an interval containing just the first and last defective
+frames could show a zero increase in CRC Align Errors but an increase
+of one in each of Fragments and Jabbers. These are definition-based
+examples, not injected traffic or switch measurements. A well-formed
+long frame is not a jabber under this definition.
+
+If optional per-port RMON evidence is available on the actual switch,
+retain all three named fields and their raw before/after snapshots.
+Apply the continuity and timing checks above independently. Do not
+combine them with potentially overlapping interface error totals or use
+them to attribute a defect to the offered stream. A probe's Dropped
+field counts resource-shortage events rather than necessarily counting
+individual lost packets.
+
+The RMON Octets field includes defective-frame bytes and FCS bytes;
+it is not successfully delivered useful payload. RFC 2819 defines the
+MIB's etherStatsOctets as Counter32; [RFC 2863](https://www.rfc-editor.org/rfc/rfc2863.html)
+defines separate 64-bit high-capacity interface octet counters. Neither
+fact establishes the width, reset behavior or scope of a particular
+CLI display. Record those as verified or unknown. A zero in an
+unqualified counter is not a physical link verdict. No extra bench
+run or configuration change is required for this optional diagnostic.
+
 ## Replay a checked synthetic example
 
 ```sh

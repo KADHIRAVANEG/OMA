@@ -30,7 +30,9 @@ using traffic-tool summaries to qualify a metered window.
 If using packet capture for diagnostics, check the
 [packet-capture evidence boundary](pilot-packet-capture.md) separately.
 Also screen [the analyzer egress budget](pilot-span-budget.md) before relying on
-a bidirectional trace for diagnostics.
+a bidirectional trace for diagnostics. If recording optional switch RMON
+statistics, [keep the scoped error categories separate](pilot-counter-evidence.md#conditional-switch-rmon-evidence);
+a zero CRC Align Errors delta alone does not cover every frame length.
 
 ## Optional: exercise the file path before connecting hardware
 
