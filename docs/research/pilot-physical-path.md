@@ -44,6 +44,35 @@ module draw. Counterbalancing cannot repair a change in the comparison
 question. Do not subtract catalog power or assumed idle draw. This scope
 record adds no separate bench experiment or hardware compatibility claim.
 
+## Separate module population from forwarding path
+
+For the first isolated two-switch bench, keep only the selected inter-switch
+path physically connected for the test VLAN in each arm. A seated unused SFP
+may stay in its cage without an attached fiber. Record the unused path state
+separately; do not disable loop protection. The
+[Cisco Catalyst 1200 spanning-tree guide](https://www.cisco.com/en/us/td/docs/switches/campus-lan-switches-access/Catalyst-1200-and-1300-Switches/Administration-Guide/catalyst-1200-admin-guide/spanning-tree.html#rstp-interface-settings)
+distinguishes a port that is blocked from forwarding from one that can forward;
+the state can also depend on the VLAN's spanning-tree instance. A carrier
+indicator is not evidence of the selected data path.
+
+If the two intended arms each deliver 100,000 exact records per direction
+and their invented AC powers are 8.00 W and 8.10 W, the observed +0.10 W can
+fit either of these histories:
+
+| Actual inter-switch forwarding path | Same observed service and power | Interpretation |
+| --- | --- | --- |
+| Copper, then fiber | Both windows fully delivered | Compare configured systems only if the other evidence gates pass |
+| Copper in both windows | Both windows fully delivered; unused path state changed | No qualified medium contrast |
+
+These are constructed alternatives, not switch readings or estimated module
+draw. If a later experiment deliberately permits parallel paths, bind the
+actual forwarding path for the test VLAN through the accepted interval and
+corroborate it with [scope-qualified counters](pilot-counter-evidence.md).
+Host receipts, whole-port totals and endpoint identity alone cannot identify
+the traversed medium. Withhold the ranking if attribution is incomplete
+or contradictory. Reuse the existing reconnect and path review; no extra
+metered control is implied.
+
 For each accepted half-open power window, supply a time-bound identity record
 tied to the declared clock and capture. Only a witnessed continuous interval
 can qualify a full window; two matching edge photos or polls are not proof.
