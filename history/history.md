@@ -610,6 +610,51 @@ eligibility inquiries; no submission, acceptance or DOI is verified.
 The paper remains simulation-only. No private manuscript, author
 correspondence, or editor contact details are reproduced here.
 
+## 1 January 2027 roadmap handoff
+
+The [19:28:29 IST technical cutoff](https://github.com/KADHIRAVANEG/OMA/commit/007c936564e15ac468ffd5e7c694138c79347998)
+retains the 19/30 evidence-level roadmap snapshot above. The
+[continuation index](merged-pr-index.md#1-january-2027-roadmap-handoff-continuation)
+records four additional PRs since the 31 December technical cutoff.
+
+| Verified change | Scope and outcome |
+| --- | --- |
+| [#248](https://github.com/KADHIRAVANEG/OMA/pull/248) | Reviewed all 30 roadmap items against actual evidence; distinguished complete software/model deliverables from open physical gates. Fresh 1,518-test replay and frozen output hashes verified. |
+| [#249](https://github.com/KADHIRAVANEG/OMA/pull/249) | [Forwarding-path attribution](../docs/research/pilot-physical-path.md#separate-module-population-from-forwarding-path): identical host receipts alone cannot distinguish the selected optical/copper forwarding path. Retain the actual path and inactive module state; no switch data collected. |
+| [#250](https://github.com/KADHIRAVANEG/OMA/pull/250) | [Scoped switch diagnostics](../docs/research/pilot-counter-evidence.md#conditional-switch-rmon-evidence): documented RMON frame-length categories show why a zero CRC Align Errors change alone is insufficient. No physical error-rate claim. |
+| [#251](https://github.com/KADHIRAVANEG/OMA/pull/251) | [Capture file-size ceiling](../docs/research/pilot-capture-storage.md#check-the-per-file-ceiling-as-well-as-free-space): total free space does not establish per-file feasibility. An illustrative full-payload file needs 3 GB binary or 6 GB ASCII hex for 30 s at 800 Mb/s in one direction. No storage or throughput measurement. |
+
+Both exact-head [Research foundation](https://github.com/KADHIRAVANEG/OMA/actions/runs/53148051567)
+and [Portable hardware design](https://github.com/KADHIRAVANEG/OMA/actions/runs/53148051561)
+checks passed on the last technical PR. The earlier native integration
+replay, 1,518-test suite, original 20-case model outputs and hardware
+evidence manifest retain their respective declared scope. None establishes
+physical performance.
+
+The 23 December to 1 January roadmap retained 198 non-merge commits at
+this cutoff (194 through 31 December; four on 1 January). The repository
+totals are 666 retained non-merge commits and 242 merged PR records,
+including corrections and documentation. These are repository counts,
+not counts of independent research findings. The handoff record itself
+and any later work are excluded from this exact cutoff.
+
+### Next evidence gates
+
+| Workstream | Evidence needed before advancing |
+| --- | --- |
+| Matched-link model | Keep frozen model and software checks reproducible; use measured endpoint or link parameters only after their scope and uncertainty are documented. |
+| Gigabit experiment | Confirm permitted equipment, capture/meter readiness and the [operator run card](../docs/research/pilot-operator-run-card.md). Complete the same-medium reconnect shakedown before matched copper/fiber measurements; withhold ranking if service or energy uncertainty fails its declared criterion. |
+| Target A | [Hardware checks](../docs/verification/hardware-checks.md) and [A1 review](../docs/architecture/target-a-a1-interface-review.md) retain the optical window FAIL and separate electrical/optical gates. No fabrication release or supervised hardware result yet. |
+| Carrier and PCB | [Mechanical interchange](../cad/README.md#step-interchange-readback) is verified digitally; supplier process, actual fit and physical link qualification still need evidence. |
+| OMA Link P1 and OMA Fabric F1 | [P1](../docs/research/oma-link-p1.md) and [F1](../docs/research/oma-fabric-f1.md) are offline experimental profiles, not physical interfaces or a new Internet standard. Future transport and hardware integration require separate qualification. |
+| Publication | Private approved 15-page simulation manuscript remains prepared, not submitted. The 1 January 13:25 IST mailbox check found no response to the pending eligibility inquiries. Journal-specific eligibility and reviewer-material permissions remain unresolved; no DOI or acceptance verified. |
+
+The offline roadmap review is complete at the stated evidence level.
+No physical test has been reported, the 32 Gb/s findings remain explicitly
+hypothetical, and publication remains pending. Do not infer a functioning
+optical motherboard or advance a physical requirement simply because
+a software check passed.
+
 ## Maintaining the history
 
 Keep dated, verified entries in this folder as work proceeds. Keep important

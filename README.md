@@ -334,7 +334,9 @@ the assumption-bounded comparison reproduces from source, wheel and source
 distribution; the bench method has been rehearsed in software and the
 local and hosted offline hardware checks passed. Physical work remains pending. OMA is not a functioning optical motherboard.
 The [roadmap evidence audit](history/history.md#1-january-2027-roadmap-evidence-audit)
-records 19 of 30 deliverables at their declared evidence level.
+records 19 of 30 deliverables at their declared evidence level. The
+[roadmap handoff](history/history.md#1-january-2027-roadmap-handoff)
+records the later cutoff and remaining evidence gates.
 The [contribution comparison and experimental discriminator](docs/research/contribution-discriminator.md)
 positions the reproducible decision method against prior research without asserting
 a novel general crossover or measured hardware advantage.
