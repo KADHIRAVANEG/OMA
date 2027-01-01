@@ -372,3 +372,20 @@ history, not a count of independent scientific findings.
 | 2026-12-31 16:27:58 | [#245](https://github.com/KADHIRAVANEG/OMA/pull/245) - Distinguish thermal coupling evidence from per-condition error exposure | [`1ed34910ac`](https://github.com/KADHIRAVANEG/OMA/commit/1ed34910acf7353a9a7f08118b78e85904d803df) | 2026-12-31 16:25:19 | [`0381336dd3`](https://github.com/KADHIRAVANEG/OMA/commit/0381336dd3db59eebd096858dddd1bab7c768681) |
 | 2026-12-31 18:26:23 | [#246](https://github.com/KADHIRAVANEG/OMA/pull/246) - Distinguish serially correlated meter readings from independent paired evidence | [`8d92343634`](https://github.com/KADHIRAVANEG/OMA/commit/8d92343634609c3edc6ed7d201e706e734d6fd37) | 2026-12-31 18:23:25 | [`d66004f8c0`](https://github.com/KADHIRAVANEG/OMA/commit/d66004f8c0fa366aba6b1d374a5127731abb6e3f) |
 | 2026-12-31 20:27:20 | [#247](https://github.com/KADHIRAVANEG/OMA/pull/247) - Freeze inactive optical module population in paired bench scope | [`aacd59a148`](https://github.com/KADHIRAVANEG/OMA/commit/aacd59a148a603656a3d66c6b45b91c6f310826d) | 2026-12-31 20:24:55 | [`66af7e69dd`](https://github.com/KADHIRAVANEG/OMA/commit/66af7e69dd678376e16c339b82a3d3850f07f092) |
+
+
+## 1 January 2027 roadmap handoff continuation
+
+Cutoff: [`007c936564`](https://github.com/KADHIRAVANEG/OMA/commit/007c936564e15ac468ffd5e7c694138c79347998)
+on 1 January at 19:28:29 IST. Four additional regular merges retained
+four non-merge commits. Cumulative totals: 666 retained non-merge commits,
+251 first-parent entries and 242 merged PR records (237 explicit merge
+messages plus five earlier squash records). This cutoff excludes the
+handoff record that refers to it.
+
+| Merge time (IST) | Change | Main revision | Commit time (IST) | Retained commit |
+| --- | --- | --- | --- | --- |
+| 2027-01-01 00:07:13 | [#248](https://github.com/KADHIRAVANEG/OMA/pull/248) - Record January 1 roadmap evidence audit and verified research history | [`1b40cd252a`](https://github.com/KADHIRAVANEG/OMA/commit/1b40cd252a69e1f7196c8052729143859784cca1) | 2027-01-01 00:03:43 | [`77f329f7e9`](https://github.com/KADHIRAVANEG/OMA/commit/77f329f7e94a0e88e94963db6c04a1c194a0c5b3) |
+| 2027-01-01 09:21:43 | [#249](https://github.com/KADHIRAVANEG/OMA/pull/249) - Separate pilot forwarding path attribution from equivalent host delivery | [`bd19e63b2f`](https://github.com/KADHIRAVANEG/OMA/commit/bd19e63b2f53c9c13262dfac53e4168a6a6f1c58) | 2027-01-01 09:18:36 | [`8e56c1a142`](https://github.com/KADHIRAVANEG/OMA/commit/8e56c1a142a38013922c7a7a962c656100d1341a) |
+| 2027-01-01 16:02:25 | [#250](https://github.com/KADHIRAVANEG/OMA/pull/250) - Distinguish pilot RMON error categories and octet scope | [`3c08e6cafc`](https://github.com/KADHIRAVANEG/OMA/commit/3c08e6cafcdd906656db3e04d066ab050960eb95) | 2027-01-01 15:58:28 | [`8b9c03d344`](https://github.com/KADHIRAVANEG/OMA/commit/8b9c03d344813ecb64fcc04c54b35699fe13be67) |
+| 2027-01-01 19:28:29 | [#251](https://github.com/KADHIRAVANEG/OMA/pull/251) - Screen capture and archive per-file limits independently | [`007c936564`](https://github.com/KADHIRAVANEG/OMA/commit/007c936564e15ac468ffd5e7c694138c79347998) | 2027-01-01 19:24:53 | [`f011b2c173`](https://github.com/KADHIRAVANEG/OMA/commit/f011b2c173baa3c194286e3a38d3f547231efb74) |
